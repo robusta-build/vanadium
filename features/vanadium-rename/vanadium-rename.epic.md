@@ -2,6 +2,7 @@
 epic: vanadium-rename
 infix: VANADIUM_RENAME
 version: MVP
+dependsOn: improve-resolve
 ---
 
 # Epic : RB Compound becomes Vanadium
@@ -85,7 +86,7 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — ready
 - [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — ready
 - [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — ready
-- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README migration section, repository rename, release — not-ready
+- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README migration section, repository rename, release — ready
 
 ## Structuring decisions
 
@@ -104,6 +105,7 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - 2026-12-21 — The documents already written in `features/` keep the former names; an ACTIVE story takes the new ones at its next update. Why: they record what was true when they were written. Decided by storyman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-10
 - 2026-12-21 — The automated search for former names is created in plugin-names, as a test of the Go suite, with its list of allowed places; executable-formats and license-prefix each add the names they retire, rename-release runs it complete. Why: each story protects what it has just renamed. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-11
 - 2026-12-21 — The stories are coded in a linked worktree; the checkout that serves the plugin to Nicolas's sessions keeps the former names until the release. Why: renaming a folder or the executable there would stop the agents and hooks doing the work. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-12
+- 2026-12-22 — The epic waits for the story improve-resolve of agent-iteration-4, which itself waits for linear-epicman: `dependsOn: improve-resolve` carries the earlier wait of OQ-AGENT_ITER_FOUR-2. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`; started in between, the rename would rewrite them under it. Decided by boss atw, not by Nicolas. Ref: OQ-IMPROVE_RESOLVE-7
 
 ## Out of scope
 

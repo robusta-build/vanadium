@@ -36,7 +36,7 @@ specification {
 model {
   rbc = app {
     #modified
-    description 'review-rounds, linear-epicman'
+    description 'review-rounds, linear-epicman, improve-resolve'
   }
   go = module {
     #modified
@@ -52,7 +52,7 @@ model {
 python3 measure.py <start> <end> --out <dir>   also writes, per window and review round: Reviews, objections by judgement, raised, kept, corrected, argued away, grave
 ```
 
-- library API of package `agents` in app `rbc` — modified (linear-epicman)
+- library API of package `agents` in app `rbc` — modified (linear-epicman, improve-resolve)
 
 Client code: the main session and boss.
 
@@ -62,6 +62,11 @@ epicman <epic>            creates the epic and stops there
 epicman resolve <epic>    carries the answers of the epic, of its stories and of their brainstorms, one after the other
 storyman resolve <epic>   writes nothing, names `epicman resolve <epic>`
 boss                      launches one epicman per epic for its stories, no longer one storyman per story
+boss resolve <source>     every epic the answers of the source name or change, one after the other, in one run
+    epic of an answer     the <epic> of its relay id <epic>/<…>#<key>, the source passed verbatim
+    report                one line per epic written, then only what needs Nicolas
+boss resolve <epic>       same scope as a source
+bulk resolve              same scope as a source
 ```
 
 - library API of package `skills/compound-routine` in app `rbc` — modified (linear-epicman)
@@ -87,6 +92,7 @@ rbc hook   SessionStart: the context holds the routine and the whole levels tabl
 
 - [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — ready
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
+- [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — brainstorm
 - levels-table — The main session receives the agent levels set in `rbc.yaml`, even with every agent overridden — not-ready
   - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `rbc.yaml` on 2026-12-17.
   - To write with `dependsOn: plugin-names`, which shortens the routine to about 9,000 characters, room for the largest table included.
@@ -104,6 +110,10 @@ rbc hook   SessionStart: the context holds the routine and the whole levels tabl
 - 2026-12-22 — Storyman keeps a story without epic, any single story, `submit`, `done` and `cancel`; as soon as several stories of an epic are to write, update or resolve, epicman does it. Why: for one story a launch costs the same either way, the saving starts at the second. Ref: OQ-AGENT_ITER_FOUR-5
 - 2026-12-22 — Epicman writes at most 8 stories per run, each file finished before the next; its report names the rest, and the caller launches another epicman after it. Why: an agent measures the context it has left badly and counts stories well; 8 is a first value, adjusted with use. Ref: OQ-AGENT_ITER_FOUR-6
 - 2026-12-22 — One epic per epicman run: several epics are several epicmen, one after the other. Replaces, for linear-epicman, the "several epics" of the agent-cost decision of 2026-12-17. Why: the saving comes from the sources the stories share, two epics share few, and a run already stops at 8 stories. Ref: Gap-LINEAR_EPICMAN-1
+- 2026-12-22 — `boss resolve <epic>` and a bulk resolve get the scope of a source: every epic their answers name or change, one scope for every form of the integration source. Why: the answers of one epic reach others too, as the wait of vanadium-rename came from an answer of this epic; two scopes would leave the same follow-ups unwritten. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-3
+- 2026-12-22 — The report of a resolve gives one line per epic written (its commit, the documents written outside the epics of the source, the keys of the reservations written), then only what needs Nicolas. Why: the run now writes epics Nicolas did not name, and he must see where; what needs him stays apart. Decided by boss atw. Ref: Gap-IMPROVE_RESOLVE-4
+- 2026-12-22 — Boss reads the epic of an answer in its relay id `<epic>/<…>#<key>`, the source passed verbatim by the main session, never regrouped under one `Epic:` line per epic; the `Epic:` line, then the last commit, place only the answers that name no epic. Why: the relay already writes that id, and a regrouping would rewrite the source before boss reads it. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-6
+- 2026-12-22 — vanadium-rename waits for improve-resolve, which itself waits for linear-epicman: the `dependsOn` of vanadium-rename names improve-resolve. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2, which ordered review-rounds and linear-epicman before the rename. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`, and the rename has not started. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-7
 
 ## Out of scope
 
