@@ -2,6 +2,7 @@
 feature: linear-epicman
 infix: LINEAR_EPICMAN
 status: ACTIVE
+resolved: '2026-12-22'
 ---
 
 # Story : Epicman writes the stories of its epic itself, one after the other
@@ -20,13 +21,13 @@ The time won by the parallel launch does not matter to Nicolas. What counts is f
 
 ## Who does what
 
-- epicman: creates, updates and resolves the stories of its epic, answers of the brainstorms included, and keeps their lines in the epic up to date in the same run.
+- epicman: creates, updates and resolves the stories of its epic, answers of the brainstorms included, and keeps their lines in the epic up to date in the same run. One epic per run: several epics are several epicmen, one after the other.
 - storyman: a story without epic, any single story, `submit`, `done` and `cancel`. Called on a whole epic, it writes nothing and names the epicman command.
 - boss: one epicman wherever it launches one storyman per story today: creation, brainstorms carried into the stories, answers.
 - main session: the stories of an epic go to one epicman, never to several storymen.
 - One reference holds the writing rules of a story, read by both agents. It also states the hierarchy boss → epicman → storyman → bsman, tddman, docman, reviewbot: who commands, not who must launch. Epicman may launch a storyman, which it cannot do today, but never needs to, and never several at once.
 
-Unchanged: storyman remains the owner of the story document, epicman receives the right to write it. The brainstorm and design steps are not touched, whatever the answer to OQ-AGENT_ITER_FOUR-4 of the epic.
+Unchanged: storyman remains the owner of the story document, epicman receives the right to write it. The brainstorm and design steps are not touched: one bsman and one designman per story, in parallel, as today. Ref: OQ-AGENT_ITER_FOUR-4
 
 Texts that say the opposite today, besides the documentation below:
 
@@ -38,7 +39,7 @@ Texts that say the opposite today, besides the documentation below:
 
 ## Acceptance Criteria
 
-- AC-LINEAR_EPICMAN-1 : Given an epic with several stories to write, When epicman writes them, in the run that creates the epic or on a later request (OQ-AGENT_ITER_FOUR-3), Then a single agent has worked, each story comes after those it depends on and otherwise in the order of To do, each file is complete and checked before the next one starts, and the epic links each story with its status.
+- AC-LINEAR_EPICMAN-1 : Given an epic with several stories to write, whose questions Nicolas has answered, When he asks epicman for its stories, Then a single agent has worked, each story comes after those it depends on and otherwise in the order of To do, each file is complete and checked before the next one starts, and the epic links each story with its status. The epicman that creates an epic stops at the epic and writes no story. Ref: OQ-AGENT_ITER_FOUR-3
 - AC-LINEAR_EPICMAN-2 : Given a problem met on one story that also concerns another story of the epic, When the run ends, Then both take it into account, the one already written included, and a doubt they share is asked once, in the epic, the stories citing its key.
 - AC-LINEAR_EPICMAN-3 : Given answers filled in an epic, in several of its stories and in their brainstorms, When Nicolas asks epicman to resolve the epic, Then a single agent carries them all, an answer of the epic reaching each story it names before it leaves the epic ; pending entries stay ; the report has one line per story and names the designs to resolve.
 - AC-LINEAR_EPICMAN-4 : Given `boss <epic>`, in rloq or in atw, with several stories to write, update or resolve, When it runs, Then its journal shows one epicman for them and no storyman, and in atw the epicman ends on the status and the keys boss has to decide, as storyman does.
@@ -75,8 +76,8 @@ model {
 Client code: the main session, and boss for epicman and storyman.
 
 ```
-epicman <epic>                           writes the epic, then its stories without a file, at most 8 per run
-                                         (same run or later request: OQ-AGENT_ITER_FOUR-3)
+epicman <epic>                           creates the epic and stops there (OQ-AGENT_ITER_FOUR-3)
+                                         later request: writes its stories without a file, at most 8 per run
 epicman update <epic> with brainstorms   carries the brainstorms of its stories into them
 epicman resolve <epic>                   carries the answers of the epic, of its stories and of their brainstorms
     report: one line per story written, resolved or left out; designs to resolve; stories left for another run
@@ -94,14 +95,6 @@ SKILL.md                    the stories of an epic go to one epicman, one after 
 references/story-rules.md   new: how a story is written and resolved, and the hierarchy of the agents
 ```
 
-## Open Questions & Gaps
-
-- Gap-LINEAR_EPICMAN-1: The decision of 2026-12-17 lets one epicman take several epics, boss refuses two epics in a run: one epic per epicman, or several?
-- Proposition: one epic per run. Several epics are several epicmen, one after the other.
-- Rationale: the saving comes from the sources the stories share, and two epics share few; a run already stops at 8 stories. Against it: two epics that rewrite the same files would gain from a single reader.
-- Rloq: true
-- Answer:
-
 ## Documentation updates
 
 - change §epicman, §storyman and §bulkman in `docs/agents.md` — why: who writes and resolves the stories of an epic
@@ -113,4 +106,5 @@ references/story-rules.md   new: how a story is written and resolved, and the hi
 
 ## Dependencies
 
-- None to start, on the Proposition of Gap-AGENT_ITER_FOUR-1. Answered the other way, the story takes `dependsOn: cost-baseline`.
+- None: the story starts now, without waiting for the cost command of agent-cost. Ref: Gap-AGENT_ITER_FOUR-1
+- The story goes before the rename to Vanadium, which rewrites the same agent files, and does not wait for its release. Ref: OQ-AGENT_ITER_FOUR-2
