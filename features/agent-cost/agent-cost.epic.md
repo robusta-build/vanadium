@@ -53,7 +53,7 @@ model {
 Client code : Nicolas au terminal, la session principale, les agents de l'app `rbc`.
 
 ```
-rbc cost --from <YYYY-MM-DD> --to <YYYY-MM-DD>   exit 0, stdout: cost per submitted story over the period (cost-baseline)
+rbc cost --from <YYYY-MM-DD> --to <YYYY-MM-DD>   exit 0, stdout: cost per submitted story and quality guard over the period, fixman passes per submitted story first (cost-baseline)
     reads the Claude Code transcripts and the status of the stories
 rbc config show | init                           an agent without a line in rbc.yaml shows its frontmatter level, no longer `session` (agent-levels)
 ```
@@ -82,7 +82,7 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 
 ## À faire
 
-- cost-baseline — commande `rbc` qui calcule le coût par story soumise sur une période, depuis les transcripts et le statut des stories — not-ready
+- cost-baseline — commande `rbc` qui calcule le coût par story soumise sur une période, depuis les transcripts et le statut des stories — ready
   - Hand-off : la base 2026-12-03 → 2026-12-17 est le fichier posé dans le dossier de l'epic par la session principale.
 - agent-levels — modèle et effort par défaut dans le frontmatter de chaque agent ; `rbc.yaml` ne porte plus que les surcharges par projet — not-ready
   - Niveaux : boss et designman Opus medium ; reviewbot Opus high ; tddman et codebot Sonnet high ; storyman, epicman, bsman et fixman Sonnet medium ; docman et donebot Haiku medium ; checkbot, bulkman et wkbot Haiku low.
@@ -103,11 +103,6 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 - 2026-12-21 — linear-epicman passe dans l'epic [agent-iteration-4](../agent-iteration-4/agent-iteration-4.epic.md), qui la porte seule. Les décisions du 2026-12-17 sur le travail en séquence et sur la source unique des règles d'écriture valent toujours pour elle ; son attente de cost-baseline se décide là-bas. Pourquoi : Nicolas a placé la demande dans cette epic.
 - 2026-12-21 — La commande de cost-baseline recalcule 2026-12-03 → 2026-12-17 et ce chiffre sert de base ; le fichier sauvegardé sert de contrôle, un écart est noté ici. Réf : OQ-AGENT_COST-2
 - 2026-12-21 — La fenêtre « après » s'ouvre le lendemain du jour où la dernière story de l'epic passe SUBMITTED ou `cancelled`, pour 14 jours. Réf : OQ-AGENT_COST-3
-
-## Open Questions & Gaps
-
-- Gap-AGENT_COST-1: Le Done compare aussi la qualité (objections de revue, tours de fix, stories rouvertes), qu'aucune story ne mesure : cost-baseline la mesure-t-elle aussi ?
-- Proposition : cost-baseline sort, sur la même période, les quatre compteurs du garde-fou qualité à côté du coût par story soumise.
-- Rationale : la comparaison avant/après se refait alors par une seule commande ; comptés à la main, les compteurs ne se reproduisent pas sur la seconde période.
-- Rloq : true
-- Answer:
+- 2026-12-22 — cost-baseline compte le garde-fou qualité de la décision « Mesure » sur la même période que le coût par story soumise, sans jugement manuel de Nicolas. Indicateur principal : passages de fixman par story soumise ; avant la soumission, un passage signale une question mal posée, donc une story mal réfléchie, après, une story rouverte. Objections de reviewbot et tours de fix baissent aussi quand le relecteur devient moins bon (modèle moins cher) : ils ne suffisent pas seuls. Réf : Gap-AGENT_COST-1
+- 2026-12-22 — L'historique hebdomadaire de `rbc cost` vit dans le dossier de données du plugin, hors de tout dépôt, jamais versionné : il porte des données tirées des logs. Remplace, pour l'historique, la décision « Base de référence » du 2026-12-17 ; docs/optimization garde la méthode et la base sauvegardée. Réf : OQ-COST_BASELINE-1
+- 2026-12-22 — Le rappel `rbc.yaml` de start-reminders ne s'affiche que dans un projet Compound, dont la racine du dépôt git a un dossier `features/`. Un autre dépôt git reçoit à la place, à sa première session interactive sur la machine, une ligne qui l'invite à devenir un projet Compound. Réf : OQ-START_REMINDERS-2
