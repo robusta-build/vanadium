@@ -49,7 +49,7 @@ The CLI of module `go` stays as it is: only its size and its place in the reposi
 - CLI API of app `vanadium` (the plugin, `rbc` today) — modified by listing-manifest, support-pages and plugin-folder: the folder the directory scans and the user installs
 
 ```
-<plugin folder>/                 OQ-PLUGIN_DIRECTORY-3
+<plugin folder>/                 its own folder of the repository; features/ stays outside
   .claude-plugin/plugin.json     adds version, supportUrl, documentationUrl
   .claude-plugin/icon.png        square, 512 to 2048 px, under 2 MB
   README.md  LICENSE  SECURITY.md
@@ -94,32 +94,10 @@ vanadium@synced                  added from the directory
 - 2026-12-21 — The plugin is listed in Anthropic's official directory before any advertising. Decided by Nicolas.
 - 2026-12-21 — The submission waits for the epic `vanadium-rename`; the preparation starts before it, except where a name is involved. Why: a plugin's name is its identifier in every install. Decided by Nicolas.
 - 2026-12-21 — A story that depends on a limit of the directory cites the official page it comes from. Why: the rules can change between the preparation and the submission.
-
-## Open Questions & Gaps
-
-- Gap-PLUGIN_DIRECTORY-1: The public addresses for support and for security reports are missing: which ones does Nicolas commit to answering?
-- Proposition: the GitHub issues of the repository for support, GitHub's private vulnerability reporting for security, which Nicolas turns on.
-- Rationale: the directory's policy requires both, and these two need no mailbox and no website page.
-- Rloq: true
-- Answer:
-
-- OQ-PLUGIN_DIRECTORY-2: Does the plugin keep its compiled executables, which can send every version to an Anthropic reviewer, or move to readable scripts only?
-- Proposition: it keeps them, with their Go sources and hashes in the same folder.
-- Rationale: scripts would mean rewriting the hooks, the bulk and the guards for each system; the cost of keeping them is a wait of unknown length at each release.
-- Rloq: true
-- Answer:
-
-- OQ-PLUGIN_DIRECTORY-3: Does the plugin get its own folder in the repository, or stay at the root, where a user also installs the 403 working documents of `features/`?
-- Proposition: its own folder; `features/` stays public in the repository, outside what is installed.
-- Rationale: the directory scans and installs only the plugin's folder, and that folder can no longer change once submitted.
-- Rloq: true
-- Answer:
-
-- OQ-PLUGIN_DIRECTORY-4: Is the first version in the directory `0.1.0`, which continues today's pre-releases, or `1.0.0`, which promises stable formats?
-- Proposition: `0.1.0`.
-- Rationale: the last tag is `v0.1.0-rc.3`, and the formats have just changed with the rename.
-- Rloq: true
-- Answer:
+- 2026-12-22 — Support goes through the GitHub issues of the repository and a `vanadium@` address, security reports through a dedicated `security@` or `safety@` address, both created at Robusta Build. The manifest carries a support link in `supportUrl` and has no security field; the contact email of the submission form is for Anthropic, not for users. Why: Nicolas's personal address appears nowhere, and the policy (§3 B) asks for verified contacts for product and security concerns without imposing an email or a GitHub link. Decided by Nicolas. Ref: Gap-PLUGIN_DIRECTORY-1
+- 2026-12-22 — The plugin keeps its compiled Go executables and accepts the review they can trigger at each version. The Go sources stay in the plugin, and the launcher checks the hash of the executable before running it. If, in use, the review wait blocks the releases, the executables give way to Node scripts, never Python. Why: the executables are the safest; Python is too risky, and Node blocks the users who do not have it. Decided by Nicolas. Ref: OQ-PLUGIN_DIRECTORY-2
+- 2026-12-22 — The plugin gets its own folder in the repository; `features/` stays public in the repository, outside what is installed. Why: `features/` has nothing to do on users' machines, and the directory scans and installs only the plugin's folder. Decided by Nicolas. Ref: OQ-PLUGIN_DIRECTORY-3
+- 2026-12-22 — The first version in the directory is `0.1.0`. Why: the last tag is `v0.1.0-rc.3`, and the formats have just changed with the rename. Decided by Nicolas. Ref: OQ-PLUGIN_DIRECTORY-4
 
 ## Out of scope
 
