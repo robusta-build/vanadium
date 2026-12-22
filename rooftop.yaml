@@ -1,0 +1,5 @@
+name: rb-compound
+infix: RB_COMPOUND
+modules:
+  - name: plugin
+    infix: PLUGIN

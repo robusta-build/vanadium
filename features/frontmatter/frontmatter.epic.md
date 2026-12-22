@@ -2,6 +2,7 @@
 epic: frontmatter
 infix: FRONTMATTER
 version: MVP
+module: plugin
 ---
 # Epic : Un frontmatter YAML standard sur les documents Compound
 
