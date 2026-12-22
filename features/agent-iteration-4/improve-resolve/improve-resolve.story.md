@@ -40,8 +40,8 @@ Texts that say the opposite today: `agents/boss.md` §Resolve (current epic, sev
 - AC-IMPROVE_RESOLVE-2 : Given answers that change what an epic plans (a story to add, a story file now written, a sub-bullet an answer settles, a wait between stories), When the epic is resolved, Then its To do has a line per story to do, links each written story with its status, has lost the settled sub-bullets, and each wait the answers decide is written in the story that waits.
 - AC-IMPROVE_RESOLVE-3 : Given an answer that changes another epic or one of its stories, named by the source or not, When the run ends, Then that document carries the change, written by its owner in the same run, and the report lists it among what was written.
 - AC-IMPROVE_RESOLVE-4 : Given an agent of the run that returns a reservation on what it wrote, When the run ends, Then the reservation is an entry of the document it concerns or a To do line of its epic, and the report cites the key or the line.
-- AC-IMPROVE_RESOLVE-5 : Given modified and uncommitted Compound documents in the epics the run resolves, When it runs, Then they stop nothing and are committed with the resolve, one commit per epic (OQ-IMPROVE_RESOLVE-1); a modified file outside those epics is never staged, is named in the report and stops nothing (OQ-IMPROVE_RESOLVE-2).
-- AC-IMPROVE_RESOLVE-6 : Given a finished run, When Nicolas reads the report, Then it lists only what needs him: the pending questions with their Proposition, the answers that could not be carried and why, the stops; nothing in it could have been written by the run.
+- AC-IMPROVE_RESOLVE-5 : Given modified and uncommitted Compound documents in the epics the run resolves, When it runs, Then they stop nothing and are committed with the resolve, one commit per epic, `docs(<epic>): resolve answers`, made before the next epic starts; a modified file outside those epics is never staged, is named in the report and stops nothing.
+- AC-IMPROVE_RESOLVE-6 : Given a finished run, When Nicolas reads the report, Then it lists only what needs him: the pending questions with their Proposition, the answers that could not be carried and why, the stops, the modified files it did not stage; nothing in it could have been written by the run.
 - AC-IMPROVE_RESOLVE-7 : Given the business edge cases, When they are replayed, Then an answer whose epic is not found, or whose key is in no document or in several, is named and the others are carried ; an answer that contradicts a criterion or a decision stays in its entry, is named, and the rest goes on ; an agent BLOCKED on one epic leaves that epic uncommitted and named, the epics before it committed and the next ones resolved ; a source whose answers name no epic resolves the epic the main session passes, whatever the last commit touched, else the epic of the last commit, else the run is refused and names the source ; the same source run a second time writes nothing.
 
 ## Boundaries
@@ -72,30 +72,11 @@ boss resolve <source>    every epic its answers name, untracked ones included, o
     writes               the answers, the index of each epic, the follow-ups on other epics, a trace per reservation
     stages               the documents of the epics it wrote, never another file
     report               only what needs Nicolas
-boss resolve <epic>      same scope as a source (OQ-IMPROVE_RESOLVE-3)
+boss resolve <epic>      same scope as a source: every epic its answers name or change
+bulk resolve             same scope as a source
 epicman resolve <epic>   also writes what the answers change in the index: To do lines, links, statuses, sub-bullets, the epic's dependsOn
 agent hand-back          a reservation is an entry or a To do line, never a sentence alone
 ```
-
-## Open Questions & Gaps
-
-- OQ-IMPROVE_RESOLVE-1: One resolve commit per epic, or one commit for the whole source?
-- Proposition: one per epic, `docs(<epic>): resolve answers`, made before the next epic starts.
-- Rationale: an epic that fails leaves those before it committed, and the log of an epic folder shows its own resolve.
-- Rloq: true
-- Answer:
-
-- OQ-IMPROVE_RESOLVE-2: A modified file outside the epics the run resolves: named in the report and left out, or does it still stop the run?
-- Proposition: named and left out; the run goes on and never stages it.
-- Rationale: staging by explicit path already keeps it out of the commit; a stop only sends Nicolas to commit a file the resolve does not touch.
-- Rloq: true
-- Answer:
-
-- OQ-IMPROVE_RESOLVE-3: Do `boss resolve <epic>` and a bulk resolve get the scope of a source, every epic their answers name or change?
-- Proposition: yes, one scope for every form of the integration source.
-- Rationale: the answers of one epic reach others too (the wait of vanadium-rename came from an agent-iteration-4 answer); two scopes would leave the same follow-ups unwritten.
-- Rloq: true
-- Answer:
 
 ## Documentation updates
 
