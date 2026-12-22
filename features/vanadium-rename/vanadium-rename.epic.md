@@ -1,0 +1,113 @@
+---
+epic: vanadium-rename
+infix: VANADIUM_RENAME
+version: MVP
+---
+
+# Epic : RB Compound becomes Vanadium
+
+## Feature Statement
+
+As the publisher of RB Compound, I want the product to be called Vanadium wherever a user or a program meets its name, so that it reaches the plugin directory under a final name that is its own.
+
+## Context
+
+"Compound" is very close to another well-known plugin, and `rbc` is a bank's brand. A plugin's name is its identifier in every install: it has to be final before the submission to Anthropic's plugin directory. The image: a small dose of vanadium makes steel much stronger; the product does the same for Claude, by settling doubts before the code.
+
+`vanadium` is the single word for the plugin, the executable, the project file and the version key. Unchanged: the agents' own names (boss, storyman, tddman…), the marketplace `robusta-build`, the subcommands of the executable, the document types and their `R-`, `AC-`, `OQ-` keys.
+
+Outside `features/` and `go/bin/`, `rbc` appears about 1,100 times in some 140 files, "Compound" and `rb-compound` in some 70 files each.
+
+Order and release:
+
+- The stories run one after the other, in the order of To do: they rewrite the same files (agents, hook, README, glossary).
+- They stay on one branch and reach `main` together, at the release: an install without a tag follows `main`, and stories shipped one by one would make users and the external client migrate twice.
+- plugin-names is one block: the manifests, the agents, the skill folder, the Go hook and the rebuilt `go/bin`. The hook recognises the agents by the prefix `rbc:`; renamed without it, the plugin loses its guards, run reports and agent levels without an error.
+- plugin-names also shortens the routine: 9,902 characters at session start today, about 10,200 once renamed, for a limit of 10,000 past which nothing is injected. The shortened text leaves room for the agent levels table of a project, already dropped today for lack of room. This is done here, not in the epic `agent-iteration-4`.
+- executable-formats is one block too: `go/bin`, `hooks/hooks.json` and the agents and skills that call `go/bin/rbc` by its path. The Go module path changes there, without waiting for the repository to be renamed: nothing imports the module from GitHub.
+- The new plugin name never reaches `main` without the `renames` entry of the marketplace manifest, otherwise existing installs no longer find their plugin. The entry is therefore written in plugin-names, and tried on a real install in rename-release.
+- license-prefix comes after the two others: it completes the search for former names they create and extend. It changes the Go hook, so it rebuilds `go/bin` too.
+
+## Boundaries
+
+```likec4
+specification {
+  element app
+  element module
+  element external
+  tag modified
+}
+model {
+  vanadium = app 'Vanadium' {
+    #modified
+    description 'plugin-names, license-prefix, rename-release'
+  }
+  go = module {
+    #modified
+    description 'plugin-names, executable-formats, license-prefix'
+  }
+  user = external 'Claude Code user'
+  clientTool = external 'external client'
+  vanadium -> go 'CLI'
+  user -> go 'CLI'
+  clientTool -> go 'CLI'
+}
+```
+
+- CLI API of app `vanadium` (the plugin, `rbc` today) — modified: what the user types in a session
+
+```
+/plugin marketplace add robusta-build/vanadium
+/plugin install vanadium@robusta-build
+/plugin configure vanadium@robusta-build     license_number: VAN-… or RBC-…
+/vanadium:start
+vanadium:<agent or skill> <request>
+```
+
+- CLI API of module `go` — modified: the executable is `vanadium`; subcommands, flags and exit codes stay those of `rbc`
+
+Client code: the hooks, agents and skills of app `vanadium`, the user, the external client.
+
+```
+vanadium version                  stdout: vanadium <os>/<arch> <version> <sources prefix>
+vanadium config init              writes vanadium.yaml, first key `vanadium: <version>`
+vanadium config check             names an rbc.yaml left in the project
+vanadium bulker <target> --yaml   writes the YAML bulk, format 0.3: version key `vanadium`
+vanadium bulker resolve <target>  reads formats 0.2 and 0.3
+```
+
+The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs read: the version key in first position is part of the contract.
+
+## Done
+
+## To do
+
+- [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — ready
+- [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — ready
+- [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — ready
+- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README migration section, repository rename, release — not-ready
+
+## Structuring decisions
+
+- 2026-12-21 — The product is called "Vanadium", one word, with neither "RB" nor "Robusta" in it. Within our products, Vanadium means this one and nothing else. Decided by Nicolas.
+- 2026-12-21 — The prefix is `vanadium`, not `v`: plugin `vanadium@robusta-build`, agents and skills `vanadium:<name>`, command `/vanadium:start`. Why: the user can already type an agent's name without any prefix, so a long one costs nothing. Decided by Nicolas, replacing his earlier choice of `v`.
+- 2026-12-21 — No dedicated domain name: the product lives on the publisher's website. Decided by Nicolas.
+- 2026-12-21 — The README and the welcome message both point to `https://www.robusta.build/vanadium`, served by the website before the release. Why: today they point to two addresses, both under the former name. Decided by Nicolas. Ref: Gap-VANADIUM_RENAME-1
+- 2026-12-21 — The executable is `vanadium`, the project file `vanadium.yaml`, the audit folder `vanadium-audit/`. Why: `v` is the command of another language's compiler. Decided by Nicolas. Ref: OQ-VANADIUM_RENAME-2
+- 2026-12-21 — The command `rbc` disappears at once, without an alias. Why: the installed plugin's folder carries its name, so the external client has to change its path anyway. Decided by Nicolas. Ref: OQ-VANADIUM_RENAME-3
+- 2026-12-21 — The version key becomes `vanadium` in the frontmatter, the project file and the YAML bulk, whose format goes from 0.2 to 0.3; `rbc` is still read as its former name. Why: no frontmatter of this repository carries the key yet, every user's documents will after publication. Decided by Nicolas. Ref: OQ-VANADIUM_RENAME-4
+- 2026-12-21 — New license numbers start with `VAN-`, issued by the website only once this version is released; `RBC-` numbers stay valid for good. Why: three letters keep the length and the check character, and older versions of the plugin refuse any prefix but `RBC`. Decided by Nicolas. Ref: OQ-VANADIUM_RENAME-5
+- 2026-12-21 — "Compound" disappears: Vanadium routine, Vanadium documents, and the skill `compound-routine` becomes `vanadium:routine`. Why: one product needs one name to learn. Decided by Nicolas. Ref: OQ-VANADIUM_RENAME-6
+- 2026-12-21 — Nicolas renames the GitHub repository `robusta-build/vanadium` just before the release; the Go module path follows. Why: the install command shows the repository's name, and GitHub redirects the former address as long as no new repository takes it. Decided by Nicolas. Ref: OQ-VANADIUM_RENAME-7
+- 2026-12-21 — An `rbc.yaml` left in a project is no longer read; the session start and `vanadium config check` name it and ask to rename it. Why: ignored in silence, it would lose its agent levels and its mandatory ticket. Decided by storyman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-8
+- 2026-12-21 — Existing users move by a marketplace update: the manifest declares `rbc` renamed to `vanadium` in its `renames` map, an entry kept for good. Why: Claude Code provides this map for a changed plugin name. Decided by storyman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-9
+- 2026-12-21 — The documents already written in `features/` keep the former names; an ACTIVE story takes the new ones at its next update. Why: they record what was true when they were written. Decided by storyman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-10
+- 2026-12-21 — The automated search for former names is created in plugin-names, as a test of the Go suite, with its list of allowed places; executable-formats and license-prefix each add the names they retire, rename-release runs it complete. Why: each story protects what it has just renamed. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-11
+- 2026-12-21 — The stories are coded in a linked worktree; the checkout that serves the plugin to Nicolas's sessions keeps the former names until the release. Why: renaming a folder or the executable there would stop the agents and hooks doing the work. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-12
+
+## Out of scope
+
+- The website and the infrastructure.
+- The external client, which switches to `vanadium` when it takes this version.
+- The submission to the plugin directory: epic `plugin-directory`, which waits for this one.
+- The trademark search and filing.
