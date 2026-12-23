@@ -1,18 +1,14 @@
 ---
 feature: run-trace
 infix: RUNTRACE
-status: IMPLEMENTED
-statusDate: '2026-12-12'
-commit: '44e6987'
+status: DRAFT
 sources: '[story](run-trace.story.md), [brainstorm](run-trace.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: the trace of a `boss` run in the audit journal
 
-Status note: validated by boss atw
-
 ## Goal
 
-`rbc hook` appends five new kinds of lines to the audit journal of [audit-journal](../audit-journal/audit-journal.design.md): agent start and end, hook decisions, running sub-agents, shell calls and test runs. A new package `internal/trace` builds them from the hook events and keeps a per-session live file to link a sub-agent to its launcher and a shell call to its duration. `rbc run start` gives every `boss` run, rloq included, an id kept in the run key of `.harness-state.json`; journal lines and run reports carry it. Why: [story](run-trace.story.md).
+`rbc hook` appends five new kinds of lines to the audit journal of [audit-journal](../audit-journal/audit-journal.design.md): agent start and end, hook decisions, running sub-agents, shell calls and test runs. A new package `internal/trace` builds them from the hook events and keeps a per-session live file to link a sub-agent to its launcher and a shell call to its duration. `rbc run start` gives every `boss` run, rloq included, an id kept in the run key of `.harness-state.json`; journal lines and run reports carry it. `harness write` refuses the state of another target while a run key is open, and `boss` closes the key of a run that ends with no story to pick. Why: [story](run-trace.story.md).
 
 ## Boundaries
 
@@ -60,7 +56,7 @@ Package `internal/audit`, `Journal`, `open(dataDir, version)`, the `rbc.yaml` ke
 
 - CLI API of module `go` (`rbc`) — modified
 
-Client code: Claude Code, which calls `rbc hook` and `rbc hook --audit`; `rbc:boss`, which calls `rbc run start` and `rbc harness finish`.
+Client code: Claude Code, which calls `rbc hook` and `rbc hook --audit`; `rbc:boss`, which calls `rbc run start`, `rbc harness write` and `rbc harness finish`.
 
 ```
 rbc run start <target> [--reset]
@@ -69,6 +65,10 @@ rbc run start <target> [--reset]
            5 refused: the run of another target is open in this worktree, nothing written
   stderr   one line `rbc run: <reason>` when exit is not 0; on 5 `rbc run: run <id> of <target> is open in this worktree`
   run id   <UTC yyyymmddThhmmssZ>-<4 hex>, e.g. 20261212T101500Z-3f9a; opaque to readers
+
+rbc harness write --preset atw|pmf --target <target> [--reset]
+  exit     0, 1, 2, 4 unchanged; 5 refused: the run key names another target, nothing written, unless --reset
+  stderr   on 5 `rbc harness: run <id> of <target> is open in this worktree`
 
 rbc harness finish   existing; also removes the run key, and deletes a file that holds only the run key
 
@@ -202,7 +202,7 @@ type RunKey = { id: string; target: string };
 type State = { version: number; target: string; run?: RunKey; /* … */ };
 type Measured = { start: string; end: string; seconds?: number; run: string };   // run: "" without run key
 type RunStart = { id: string; resumed: boolean };
-type RunOpenError = { id: string; target: string };   // the key of another target; errors.Is(err, ErrRunOpen)
+type RunOpenError = { id: string; target: string };   // the key of another target, refused by StartRun and Launch; errors.Is(err, ErrRunOpen)
 ```
 
 Interfaces:
@@ -216,7 +216,8 @@ interface StateStore {
   Run(): string | null;
   /** existing; a run-only file reads ErrAbsent */
   Read(): State;
-  /** existing; keeps the run key as found in every outcome, a run-only file read as no state */
+  /** existing; another target's run key: a RunOpenError, nothing written (state file, rollback tag, git exclusion),
+      unless reset. Keeps the run key as found in every outcome it writes, a run-only file read as no state. Errors: + RunOpenError */
   Launch(req: LaunchRequest): Launch;
   /** existing, error return kept; also removes the run key, and deletes a run-only file */
   Finish(): void;
@@ -243,6 +244,17 @@ try {
 } catch (e) { return e instanceof RunOpenError ? 5 : 4; } // stderr `rbc run: <reason>`
 ```
 
+Client code, in `cmd/rbc` (`rbc harness write`):
+
+```ts
+import { Open, RunOpenError } from 'internal/harness';
+
+try {
+  const launch = Open(cwd).Launch({ preset, target: args.target, reset: args.reset });
+  stdout.write(`${launch.outcome} ${args.target}\n`);     // output lines unchanged
+} catch (e) { return e instanceof RunOpenError ? 5 : harnessFailure(e); } // stderr `rbc harness: <reason>`
+```
+
 - library API of package `internal/audit` — modified
 
 ```ts
@@ -252,7 +264,12 @@ type Line = { kind: Kind; run: string | null; agentId: string | null; /* … aud
 
 `parent` is written `""` and absent as two distinct values; the other run-trace fields are omitted when absent.
 
-Prose client code: `agents/boss.md` runs `rbc run start <target>` once per run, every mode, after the branch and before `harness write`; `--reset` when the user wrote it. Exit 5 stops the run, its stderr line in the report; another non-zero exit is one report line and the run goes on. In rloq, `harness finish` ends every run, before the report. `boss resolve` and `boss prepare` run neither.
+Prose client code: `agents/boss.md` runs `rbc run start <target>` once per run, every mode, after `harness check clean`, alone in its shell call, and runs `harness write` only once it has read that exit; `--reset` on both when the user wrote it.
+
+- Exit 5 of `run start` or of `harness write` stops the run, its stderr line in the report, with no `harness stop` and no other write to the state: the open run of the other target stays as found. Another non-zero exit of `run start` is one report line and the run goes on.
+- `harness finish` closes a run whose every story is submitted; a run that ends with no story left to pick while every story not submitted waits, directly or through a story of the run, on a `dependsOn` outside the run; in rloq, every run, before the report. A run that ends with a story stopped keeps its key, for a resume.
+- `boss resolve` and `boss prepare` run neither.
+- Touched in `agents/boss.md`: the run id paragraph and the `harness write` and `harness finish` lines of §Pipeline Overview, the run stop rule of §Stop list, §Ends of run, not motives, the `harness write` exit line of §pmf.
 
 ## Technical Constraints
 
@@ -264,6 +281,7 @@ Prose client code: `agents/boss.md` runs `rbc run start <target>` once per run, 
 - SHA-256 over the exact bytes of `tool_input.command`, lowercase hex, no normalization.
 - The 4096-byte line limit of audit-journal applies: a `running` line whose lists exceed it is not written.
 - `.harness-state.json` and the reports are decoded with unknown fields refused: `run` is optional, and needs no schema version bump since the binary ships with the plugin. A run-only file is told apart before the required keys `version`, `presets`, `target` are checked, so the guards, `harness read` and `harness write` see no state in rloq.
+- `Launch` compares the run key to its target under the lock it writes under, the one `StartRun` takes: a `rbc run start` of another target cannot slip between the check and the write. The key is read as `StartRun` reads it, a run-only file included.
 
 ## Requirements
 
@@ -291,10 +309,10 @@ Shell and tests:
 Run id:
 
 - R-RUNTRACE-61: `rbc run start <target>` prints `resumed <id>` when the run key of the worktree has the same target, writes a new key and prints `created <id>` when there is none, and exits 5 without writing when the key has another target, unless `--reset`, which writes a new key. Without a state file it writes a run-only file.
-- R-RUNTRACE-62: `harness write` never writes the run key: it keeps it as found in every outcome. A run-only file reads as no state for `harness write`, `harness read` and the guards. `harness finish` removes the run key and deletes a run-only file.
+- R-RUNTRACE-62: `harness write` never writes the run key. When the key names another target, it exits 5 and writes nothing, state file, rollback tag and git exclusion unchanged, unless `--reset`; it keeps the key as found in every outcome it writes. A run-only file reads as no state for `harness write`, `harness read` and the guards. `harness finish` removes the run key and deletes a run-only file.
 - R-RUNTRACE-63: Every line `rbc hook` and `rbc hook --audit` append, audit-journal kinds included, carries `run`, the id of the run key of the worktree of `cwd`, else `null`; this replaces the `run` rule of R-AUDITJOURNAL-48, which set `run` to the `agent_id` of `rbc:boss`.
 - R-RUNTRACE-64: `ReportStore.Begin` records the run with the start of a report run; `Complete` and `Missing` write it as `measured.run`, `""` without run key.
-- R-RUNTRACE-65: `agents/boss.md` runs `rbc run start <target>` once per run in every mode, after the branch and before `harness write`, with `--reset` when the user wrote it; exit 5 stops the run, another failure is one report line and never stops it; in rloq, `harness finish` ends every run.
+- R-RUNTRACE-65: `agents/boss.md` runs `rbc run start <target>` once per run in every mode, alone in its shell call, after `harness check clean`, and runs `harness write` only once it has read that exit; `--reset` on both when the user wrote it. Exit 5 of either stops the run with nothing written to the state, `harness stop` included; another failure of `run start` is one report line and never stops it. `harness finish` closes a run whose every story is submitted, a run that ends with no story left to pick while every story not submitted waits, directly or through a story of the run, on a `dependsOn` outside the run, and in rloq every run.
 
 Robustness and privacy:
 
@@ -310,13 +328,16 @@ Robustness and privacy:
 - AC-RUNTRACE-3 : Given l'audit activé, When un rapport est exigé ou qu'un tour se termine, Then la ligne liste les sous-agents encore en cours, avec id, type et statut, et pour les tâches de fond leur type d'agent, sans commande ni description.
 - AC-RUNTRACE-4 : Given l'audit activé, When une commande shell expire (143), passe en arrière-plan ou laisse un processus après la fin de son agent, Then une ligne le note (un processus laissé est un shell d'arrière-plan non terminé à la fin de son agent), avec sa catégorie, le SHA-256 de la commande, sa durée et son code de sortie, sans jamais le texte de la commande.
 - AC-RUNTRACE-5 : Given l'audit activé, When une suite de tests tourne, Then le journal donne sa catégorie `tests`, sa durée, le nombre d'agents actifs et, sur Mac et Linux, la charge machine; sur Windows, la charge est absente.
-- AC-RUNTRACE-6 : Given un run de `boss`, When le harness, dont `rbc run start` crée l'identifiant de run au démarrage de `boss`, écrit `.harness-state.json`, les rapports de ses agents et le journal, Then tous portent le même identifiant de run, et une ligne du journal se rapproche de son rapport par cet identifiant et l'`agentId`.
+- AC-RUNTRACE-6 : Given un run de `boss`, When le harness, dont `rbc run start` crée l'identifiant de run au démarrage de `boss`, écrit `.harness-state.json`, les rapports de ses agents et le journal, Then tous portent le même identifiant de run, et une ligne du journal se rapproche de son rapport par cet identifiant et l'`agentId` ; un run qui finit faute de story à prendre, le reste attendant une dépendance hors du run, ferme son identifiant, et le `boss` suivant d'une autre cible démarre sans reset ; tant que le run d'une autre cible reste ouvert dans le worktree, `boss` s'arrête avant d'écrire l'état et laisse intact celui du run ouvert.
 - AC-RUNTRACE-7 : Given les cas limites, When ils sont rejoués, Then audit inactif: aucune ligne ni fichier de plus ; agent repris: une ligne de début par reprise, même `agentId`; agent sans parent (lancé par la session principale): parent vide; charge de hook sans `background_tasks`: liste vide, aucun échec; échec d'écriture: la décision du hook et la session restent intactes; aucune ligne ne contient prompt, message de commit, texte de commande ni description de tâche; hors `boss`: identifiant de run vide ; session tuée: un début sans fin se lit "fin inconnue", jamais "en cours" ; deux `boss` simultanés dans un projet: chacun garde son identifiant, aucun n'écrase l'autre ; `boss` repris le lendemain: il garde l'identifiant du run repris, un nouveau `boss` en reçoit un nouveau ; sous-agent lancé par un sous-agent: son parent est le sous-agent lanceur ; rapport tardif refusé après la fin de son agent: la ligne porte l'`agentId` de cet agent ; test lancé par un agent repris: la durée couvre le test seul ; commande identique lancée deux fois: même SHA-256 ; charge illisible: champ absent, ligne écrite ; champ inconnu dans `background_tasks`: seuls les quatre champs gardés apparaissent.
 
 Edge cases to test:
 
 - A `boss` run finished, then a new `boss` on the same target: `rbc run start` prints `created` with a new id, `harness write` resumes the state.
-- Two `boss` in one worktree on two targets: the second `rbc run start` exits 5, the first run's key is unchanged; on the same target, both print the same id.
+- Two `boss` in one worktree on two targets: the second `rbc run start` exits 5, the second `boss` runs neither `harness write` nor `harness stop`, the first run's key and state are unchanged; on the same target, both print the same id.
+- `harness write --target B` while the run key names A: exit 5, the state file byte for byte unchanged; with `--reset`, the state of B is written, the key kept as found.
+- A run that ends with no story left to pick, its last story waiting on a `dependsOn` outside the run: `harness finish` removes the key, and the next `boss` on another target gets `created` from `rbc run start`, without `--reset`.
+- A run that ends with no story left to pick while one of its stories is stopped: the key stays, and a resume on its target prints `resumed` with the same id.
 - An rloq run: `rbc run start` writes a run-only file, the guards read no state, `harness finish` deletes the file.
 - A run stopped by `harness stop`, resumed the next day on its target: `resumed` with the same id.
 - Two launches of the same agent type by two launchers in one session: each start takes the oldest pending launch of its type.
@@ -327,3 +348,4 @@ Edge cases to test:
 
 - Depends on: [audit-journal](../audit-journal/audit-journal.design.md) — journal writer, `rbc hook --audit`, audit key, `PostToolUse` registration, privacy rule.
 - Touches the guards of [run-report](../../harness-mechanics/__done/run-report/run-report.design.md) and the state store of `internal/harness`.
+- Fixes: FIX-HARNESSMECH-6 (R-RUNTRACE-65) and FIX-HARNESSMECH-7 (R-RUNTRACE-62, R-RUNTRACE-65) of [harness-mechanics.fix.md](../../harness-mechanics/harness-mechanics.fix.md).
