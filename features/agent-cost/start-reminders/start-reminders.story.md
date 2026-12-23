@@ -16,7 +16,7 @@ En tant qu'utilisateur de Compound, je veux qu'un démarrage de session me rappe
 
 Aucun projet Compound de la machine n'a de `rbc.yaml` : les agents tournent au niveau de la session et le journal d'audit ne s'écrit pas, faute de `audit: true`. Le message de bienvenue en parle une fois, à l'installation, puis plus rien.
 
-Le plugin peut s'installer pour tous les projets : le hook tourne aussi dans des dépôts qui ne sont pas des projets Compound. Un projet Compound a son dossier de features à la racine du dépôt git, `features/` sans `rbc.yaml` ; sans ce dossier, Compound ne fonctionne pas vraiment, d'où l'invitation.
+Le plugin peut s'installer pour tous les projets : le hook tourne aussi dans des dépôts qui ne sont pas des projets Compound. Un projet Compound a son dossier de features à la racine du dépôt git ; sans ce dossier, Compound ne fonctionne pas vraiment, d'où l'invitation. Son nom se règle par une clé `features:` de `rbc.yaml` ; sans la clé ou sans `rbc.yaml`, c'est `features/`. Cette story ne cherche le dossier que sans `rbc.yaml` (AC-START_REMINDERS-2) : `features/` lui suffit. La clé n'existe pas encore, `features/` est écrit en dur dans le module `go` ; une story dédiée la livre (Gap-START_REMINDERS-3).
 
 L'epic agent-cost vise −30 % sur le coût par story soumise. Nicolas veut regarder ses KPI chaque semaine KPI : du mercredi 07:00, heure locale, au mercredi suivant 07:00. La limite hebdomadaire de Claude se réinitialise le mercredi à 05:00.
 
@@ -64,10 +64,18 @@ rbc hook   stdin: SessionStart event   exit 0
 
 Le dossier de données du plugin (`CLAUDE_PLUGIN_DATA`) gagne, à côté de `welcome-shown`, un marqueur de la dernière semaine KPI rappelée et la liste des dépôts déjà invités ; leur format reste interne au package `hook`.
 
+## Open Questions & Gaps
+
+- Gap-START_REMINDERS-3 : `rbc.yaml` n'a pas de clé `features:` pour nommer le dossier de features : la livrer avec les rappels de démarrage, ou dans une story dédiée ?
+- Proposition : une story dédiée, `features-key`, dans l'epic agent-iteration-4 : la clé dans `rbc.yaml` (défaut `features/`), lue par chaque lecteur du dossier de features, le Go (harnais, hook d'audit) comme les agents et les skills ; start-reminders garde `features/` et n'attend pas cette story.
+- Rationale : la clé réécrit plusieurs modules, hors du sujet de l'epic agent-cost ; start-reminders n'en a pas besoin, puisqu'avec un `rbc.yaml` ni rappel `rbc.yaml` ni invitation ne s'affichent.
+- Rloq : true
+- Answer:
+
 ## Documentation updates
 
 - create le terme « KPI week » dans `skills/compound-routine/references/ubiquitous-language.md` — why: cost-baseline et le rappel hebdomadaire partagent ses bornes, mercredi 07:00 heure locale.
-- create le terme « Compound project » dans `skills/compound-routine/references/ubiquitous-language.md` — why: les rappels de démarrage le distinguent d'un autre dépôt par son dossier `features/` à la racine.
+- create le terme « Compound project » dans `skills/compound-routine/references/ubiquitous-language.md` — why: les rappels de démarrage le distinguent d'un autre dépôt par son dossier de features à la racine, `features/` sans `rbc.yaml`.
 - change le paragraphe `rbc.yaml` de `README.md` §Six agents — why: le rappel d'un projet Compound sans `rbc.yaml` et l'invitation d'un dépôt sans `features/`.
 - change la ligne `SessionStart` de `docs/boss.md` — why: deux rappels et une invitation de plus dans `systemMessage`, au démarrage interactif.
 - change `go/internal/hook/hook.archi.md` — why: `SessionStart` tire aussi les deux rappels et l'invitation.

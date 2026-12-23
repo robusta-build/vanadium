@@ -35,30 +35,33 @@ specification {
 }
 model {
   nicolas = external 'Nicolas (terminal)'
+  claude = external 'Claude Code'
   rbc = app {
     #modified
     description 'agent-levels, cache-ttl'
   }
   go = module 'go (rbc)' {
     #modified
-    description 'cost-baseline, agent-levels'
+    description 'cost-baseline, agent-levels, start-reminders'
   }
   nicolas -> go 'CLI'
+  claude -> go 'CLI'
   rbc -> go 'CLI'
 }
 ```
 
 - CLI API of module `go` (`rbc`) — modified
 
-Client code : Nicolas au terminal, la session principale, les agents de l'app `rbc`.
+Client code : Nicolas au terminal, la session principale, les agents de l'app `rbc` ; Claude Code au démarrage de session (`rbc hook`).
 
 ```
 rbc cost --from <YYYY-MM-DD> --to <YYYY-MM-DD>   exit 0, stdout: cost per submitted story and quality guard over the period, fixman passes per submitted story first (cost-baseline)
     reads the Claude Code transcripts and the status of the stories
 rbc config show | init                           an agent without a line in rbc.yaml shows its frontmatter level, no longer `session` (agent-levels)
+rbc hook                                         stdin: SessionStart event, exit 0; systemMessage gains the rbc.yaml reminder, the Compound invitation and the KPI week reminder, interactive start only (start-reminders)
 ```
 
-cost-baseline ajoute un package au module `go` ; agent-levels touche `go/internal/config` (table `agents` des niveaux proposés, source `session`).
+cost-baseline ajoute un package au module `go` ; agent-levels touche `go/internal/config` (table `agents` des niveaux proposés, source `session`) ; start-reminders touche `go/internal/hook`.
 
 - library API of package `agents` in app `rbc` — modified
 
@@ -82,8 +85,8 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 
 ## À faire
 
-- cost-baseline — commande `rbc` qui calcule le coût par story soumise sur une période, depuis les transcripts et le statut des stories — ready
-  - Hand-off : la base 2026-12-03 → 2026-12-17 est le fichier posé dans le dossier de l'epic par la session principale.
+- [cost-baseline](cost-baseline/cost-baseline.story.md) — commande `rbc` qui calcule le coût par story soumise sur une période, depuis les transcripts et le statut des stories — ready
+- [start-reminders](start-reminders/start-reminders.story.md) — rappels au démarrage de session : `rbc.yaml` absent, KPI de la semaine, invitation d'un dépôt à devenir projet Compound — not-ready
 - agent-levels — modèle et effort par défaut dans le frontmatter de chaque agent ; `rbc.yaml` ne porte plus que les surcharges par projet — not-ready
   - Niveaux : boss et designman Opus medium ; reviewbot Opus high ; tddman et codebot Sonnet high ; storyman, epicman, bsman et fixman Sonnet medium ; docman et donebot Haiku medium ; checkbot, bulkman et wkbot Haiku low.
   - La règle « un agent absent de la table prend le modèle de la session » est réécrite : `skills/compound-routine/SKILL.md`, entrée `rbc.yaml` de `ubiquitous-language.md`, table `agents` de `go/internal/config`.
@@ -93,7 +96,7 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 ## Décisions structurantes
 
 - 2026-12-17 — Par défaut, un agent travaille en séquence dans son propre contexte, sans lancer d'agents en parallèle.
-- 2026-12-17 — epicman écrit et résout lui-même les stories, l'une après l'autre, au lieu de lancer un storyman par story : même résultat, un seul départ, le cache se réutilise d'une story à l'autre. boss lance un seul epicman par lot (plusieurs stories, voire plusieurs epics). Lancer storyman reste un droit d'epicman, pas un passage obligé : commander n'oblige pas à déléguer. Hiérarchie : boss → epicman → storyman → bsman, tddman, docman, reviewbot.
+- 2026-12-17 — epicman écrit et résout lui-même les stories, l'une après l'autre, au lieu de lancer un storyman par story : même résultat, un seul départ, le cache se réutilise d'une story à l'autre. Lancer storyman reste un droit d'epicman, pas un passage obligé : commander n'oblige pas à déléguer. Hiérarchie : boss → epicman → storyman → bsman, tddman, docman, reviewbot.
 - 2026-12-17 — Les règles d'écriture d'une story (frontmatter, OQ, clé `resolved`) ont une seule source : une référence que storyman et epicman chargent tous les deux.
 - 2026-12-17 — Mesure : l'unité de travail est une story soumise. Indicateur : coût par story soumise, en équivalent prix API lu dans les transcripts, soit le coût des sessions qui ont lancé au moins un agent Compound divisé par le nombre de stories passées SUBMITTED sur la période. Comparaison 2 semaines avant / 2 semaines après ; le volume total ne compte pas. Garde-fou qualité : objections de reviewbot par story, tours de fix, stories rouvertes, fix ouverts dans les 2 semaines.
 - 2026-12-17 — Base de référence : 2026-12-03 → 2026-12-17, calculée et sauvegardée le 2026-12-17 dans [docs/optimization](../../docs/optimization/README.md) : 131 stories soumises, 23,84 $ par story ; méthode, historique et données y vivent.
@@ -106,3 +109,13 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 - 2026-12-22 — cost-baseline compte le garde-fou qualité de la décision « Mesure » sur la même période que le coût par story soumise, sans jugement manuel de Nicolas. Indicateur principal : passages de fixman par story soumise ; avant la soumission, un passage signale une question mal posée, donc une story mal réfléchie, après, une story rouverte. Objections de reviewbot et tours de fix baissent aussi quand le relecteur devient moins bon (modèle moins cher) : ils ne suffisent pas seuls. Réf : Gap-AGENT_COST-1
 - 2026-12-22 — L'historique hebdomadaire de `rbc cost` vit dans le dossier de données du plugin, hors de tout dépôt, jamais versionné : il porte des données tirées des logs. Remplace, pour l'historique, la décision « Base de référence » du 2026-12-17 ; docs/optimization garde la méthode et la base sauvegardée. Réf : OQ-COST_BASELINE-1
 - 2026-12-22 — Le rappel `rbc.yaml` de start-reminders ne s'affiche que dans un projet Compound, dont la racine du dépôt git a un dossier `features/`. Un autre dépôt git reçoit à la place, à sa première session interactive sur la machine, une ligne qui l'invite à devenir un projet Compound. Réf : OQ-START_REMINDERS-2
+- 2026-12-22 — boss lance un epicman par epic, pour les stories de cette epic ; plusieurs epics, ce sont plusieurs epicmen, l'un après l'autre. Remplace le « un seul epicman par lot (plusieurs stories, voire plusieurs epics) » de la décision du 2026-12-17. Pourquoi : le gain vient des sources que les stories partagent, et deux epics en partagent peu. Décidé dans l'epic [agent-iteration-4](../agent-iteration-4/agent-iteration-4.epic.md). Réf : Gap-LINEAR_EPICMAN-1
+- 2026-12-22 — L'epicman qui crée une epic s'arrête à l'epic : ses stories s'écrivent à un passage suivant d'epicman, une fois que Nicolas a répondu aux questions de l'epic. Pourquoi : ses réponses guident les stories. Décidé dans l'epic agent-iteration-4. Réf : OQ-AGENT_ITER_FOUR-3
+
+## Open Questions & Gaps
+
+- Gap-AGENT_COST-4 : docs/optimization versionne des agrégats par semaine et par changement, alors que les analytics doivent rester hors dépôt : les retirer ou les garder ?
+- Proposition : les garder, figés : `data/weekly/` et `data/by-change/` sont des mesures de measure.py, agrégats par semaine et par agent sans nom de projet ni texte de log, comme la base ; seul l'historique que `rbc cost` sauvegarde chaque semaine reste hors dépôt.
+- Rationale : la raison de Nicolas, les logs que portent les analytics, ne touche pas ces agrégats, et history.md cite les deux dossiers.
+- Rloq : true
+- Answer:
