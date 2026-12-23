@@ -183,3 +183,67 @@ Un check renommé reste appelable sous son ancien nom pendant au moins une versi
 - Contrainte : restes de l'ancien nom à traiter avec le renommage, `harness-mechanics.epic.md` (lignes 21, 38, 73) et `features/__future/boundaries-gate/*` (R-BOUNDARIESGATE-64).
 
 - Fixed:
+
+## FIX-HARNESSMECH-6 — Run fini sur Pick : sa clé de run reste ouverte (P1)
+
+### Problem
+
+Un run de boss qui finit faute de story à prendre doit libérer le worktree pour la cible suivante. Sa clé de run reste dans `.harness-state.json`, et `rbc run start` de toute autre cible sort en code 5 jusqu'à un `--reset` écrit par l'utilisateur.
+
+### Context
+
+    boss atw improve-resolve, run 20261222T081846Z-d6a5, 2026-12-22
+        │ Pick: its only story waits on dependsOn linear-epicman
+        ▼
+    run ends, not a motive (boss.md:136); no harness finish (boss.md:94)
+        │ .harness-state.json keeps run {target: improve-resolve}
+        ▼
+    2026-12-23: boss atw agent-cost ─► rbc run start agent-cost
+        │ StartRun (store.go:326): RunOpenError, exit 5
+        ▼
+    boss stops (boss.md:86): --reset only when the user wrote it
+
+La story d'improve-resolve est restée au design APPROVED. Hors `--reset`, seul `harness finish` retire la clé, et boss ne le lance que si toutes les stories du run sont soumises. Repro : `boss atw S1`, S1 dependsOn une story non soumise, jusqu'à la fin sur Pick, puis `boss atw <autre epic>`.
+
+### Intended fix
+
+Un run qui finit sans story à prendre, parce que le reste attend une dépendance hors du run, ferme sa clé de run. La cible suivante démarre alors sans reset.
+
+### Fix proposal
+
+- Retenu : boss lance `harness finish`, ou un équivalent qui retire la clé, quand le run finit sur Pick ; coût : amender boss.md:94 et R-RUNTRACE-65.
+- Voie possible, non tranchée : `run start` d'une autre cible reprend un run sans story running ni session vivante, au lieu de refuser.
+
+- Fixed:
+
+## FIX-HARNESSMECH-7 — `harness write` écrase l'état d'un run ouvert d'une autre cible (P1)
+
+### Problem
+
+L'état d'un run ouvert n'est jamais remplacé sous sa clé par celui d'une autre cible. `harness write` le remplace et garde la clé : le fichier finit avec `target` agent-cost et `run.target` improve-resolve.
+
+### Context
+
+    boss, one line: run start agent-cost, then harness write --target agent-cost
+        │ run start exits 5 (improve-resolve open); harness write runs anyway
+        ▼
+    store.Launch ─► nextState: other target ─► Replaced (store.go:197)
+        │ next.Run = runKey (store.go:161): key kept, its target unchecked
+        ▼
+    .harness-state.json: target agent-cost, run.target improve-resolve
+        │ cost-baseline, start-reminders running; improve-resolve state lost
+        ▼
+    harness stop --motive 7 "run start exit 5 … agent-cost not started"
+
+Suite de FIX-HARNESSMECH-6, sans fusion. Compteurs, stop et statuts des stories d'improve-resolve sont perdus. `harness write` garde la clé dans tout cas (R-RUNTRACE-62) sans comparer sa cible. boss n'a pas lu l'exit 5, qui arrête le run (boss.md:86). Aucun motif ne couvre un `run start` refusé. Repro : celle de FIX-HARNESSMECH-6, les deux commandes sur une ligne.
+
+### Intended fix
+
+L'écriture de l'état refuse, comme le démarrage du run, quand la clé de run nomme une autre cible, sauf reset demandé. Boss lit le résultat du démarrage avant d'écrire l'état.
+
+### Fix proposal
+
+- Retenu : `harness write` sort en code 5 quand la clé de run nomme une autre cible, sauf `--reset` ; coût : amender R-RUNTRACE-62.
+- Retenu : boss lance `run start` seul et lit son exit avant `harness write` ; coût : une phrase de boss.md:86.
+
+- Fixed:
