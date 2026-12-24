@@ -55,8 +55,69 @@ func TestRunStartOfAnotherTargetExitsFiveAndWritesNothing(t *testing.T) {
 		t.Fatal("the file changed")
 	}
 	code, out, _ = runRun(dir, "start", "other", "--reset")
-	if code != 0 || !createdLine.MatchString(out) {
+	closed, created, _ := strings.Cut(out, "\n")
+	if code != 0 || closed != "closed "+id+" feat" || !createdLine.MatchString(created) {
 		t.Fatalf("reset: %d %q", code, out)
+	}
+}
+
+func TestRunStartClosesTheRunOfAnotherTargetThatReadsOver(t *testing.T) {
+	dir := harnessRepo(t)
+	_, out, _ := runRun(dir, "start", "B6")
+	id := strings.TrimPrefix(strings.TrimSpace(out), "created ")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B6")
+	if code, _, errOut := runHarness(dir, "stop", "--motive", "4", "--detail", "x"); code != 0 {
+		t.Fatalf("stop: %d %q", code, errOut)
+	}
+	code, out, errOut := runRun(dir, "start", "B7")
+	closed, created, _ := strings.Cut(out, "\n")
+	if code != 0 || errOut != "" || closed != "closed "+id+" B6" || !createdLine.MatchString(created) {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B7"); code != 0 || out != "replaced B6 by B7\n" {
+		t.Fatalf("write: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessWriteOfAnotherTargetThanTheRunKeyExitsFiveUnlessReset(t *testing.T) {
+	dir := harnessRepo(t)
+	_, out, _ := runRun(dir, "start", "B6")
+	id := strings.TrimPrefix(strings.TrimSpace(out), "created ")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B6")
+	state := filepath.Join(dir, ".harness-state.json")
+	before, _ := os.ReadFile(state)
+	code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B7")
+	if code != 5 || out != "" || errOut != "rbc harness: run "+id+" of B6 is open in this worktree\n" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if after, _ := os.ReadFile(state); string(after) != string(before) {
+		t.Fatal("the file changed")
+	}
+	if code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B7", "--reset"); code != 0 || out != "reset B7\n" {
+		t.Fatalf("reset: %d %q %q", code, out, errOut)
+	}
+	if code, out, _ := runRun(dir, "start", "B6"); code != 0 || out != "resumed "+id+"\n" {
+		t.Fatalf("the key is kept as found: %d %q", code, out)
+	}
+}
+
+func TestARunEndingOnADependencyOutsideTheRunFinishesAndFreesTheWorktree(t *testing.T) {
+	dir := harnessRepo(t)
+	for _, s := range []struct{ folder, slug, dependsOn string }{{"other", "far", ""}, {"e", "a", "dependsOn: far\n"}} {
+		folder := filepath.Join(dir, "features", s.folder, s.slug)
+		_ = os.MkdirAll(folder, 0o755)
+		body := "---\nlastUpdate: 2026-12-01\nfeature: " + s.slug + "\ninfix: X\nstatus: ACTIVE\n" + s.dependsOn + "---\n"
+		_ = os.WriteFile(filepath.Join(folder, s.slug+".story.md"), []byte(body), 0o644)
+	}
+	runRun(dir, "start", "e")
+	if code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "e"); code != 0 || out != "fresh e\n" {
+		t.Fatalf("write: %d %q %q", code, out, errOut)
+	}
+	if code, _, errOut := runHarness(dir, "finish"); code != 0 {
+		t.Fatalf("finish: %d %q", code, errOut)
+	}
+	if code, out, _ := runRun(dir, "start", "B7"); code != 0 || !createdLine.MatchString(out) {
+		t.Fatalf("no run left to close: %d %q", code, out)
 	}
 }
 

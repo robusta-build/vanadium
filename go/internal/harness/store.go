@@ -42,10 +42,11 @@ type Launch struct {
 	Dirty     bool   // this call set the tag with uncommitted tracked changes
 }
 
-// RunStart is the result of StartRun.
+// RunStart is the result of StartRun; Closed is the key of another target this call replaced.
 type RunStart struct {
 	ID      string
 	Resumed bool
+	Closed  *RunKey
 }
 
 // StateStore reads and writes the state file of one worktree.
@@ -54,7 +55,8 @@ type StateStore interface {
 	Read() (State, error)
 	// Launch resolves the target, then creates, resumes, resets or replaces the state, syncs its stories,
 	// sets the rollback tag of a PMF state and adds the git exclusion. A *FieldError (preset, target)
-	// or a *LaunchRefusal leaves the state file, the tags and info/exclude unchanged.
+	// or a *LaunchRefusal leaves the state file, the tags and info/exclude unchanged, as does a *RunOpenError
+	// when the run key names another target and req.Reset is false. Keeps the run key as found.
 	Launch(req LaunchRequest) (Launch, error)
 	// Sync re-reads the stories of the target from features/ under the lock, writes and returns the state;
 	// ErrAbsent without a state file.
@@ -74,7 +76,8 @@ type StateStore interface {
 	// a *Refusal, a *FieldError or ErrAbsent leaves the file unchanged.
 	Attempt(bug, model, changed string) (remaining int, err error)
 	// StartRun resumes the run key of the same target, else writes a new key (a run-only file when no state file exists);
-	// the key of another target is ErrRunOpen (a *RunOpenError) and nothing is written, unless reset. Adds the git exclusion; ErrLocked.
+	// the key of another target is replaced and returned as Closed when its run reads over or on reset, else ErrRunOpen
+	// (a *RunOpenError) and nothing is written. Adds the git exclusion; ErrLocked.
 	StartRun(target string, now time.Time, reset bool) (RunStart, error)
 	// Run is the id of the run key; nil without it or when the file is unreadable, never fails.
 	Run() *string
@@ -151,12 +154,15 @@ func (s *store) Launch(req LaunchRequest) (Launch, error) {
 	var result Launch
 	var spent error
 	err = s.locked(func() error {
+		runKey := s.runKey()
+		if runKey != nil && runKey.Target != req.Target && !req.Reset {
+			return &RunOpenError{ID: runKey.ID, Target: runKey.Target}
+		}
 		old, readErr := s.Read()
 		if readErr != nil && !errors.Is(readErr, ErrAbsent) && !req.Reset {
 			return readErr
 		}
 		absent := readErr != nil
-		runKey := s.runKey()
 		next, outcome := s.nextState(cfg, req, old, absent)
 		next.Run = runKey
 		syncStories(s.root, &next)
@@ -321,21 +327,35 @@ func (s *store) Run() *string {
 func (s *store) StartRun(target string, now time.Time, reset bool) (RunStart, error) {
 	var out RunStart
 	err := s.locked(func() error {
-		if key := s.runKey(); key != nil && !reset {
-			if key.Target != target {
-				return &RunOpenError{ID: key.ID, Target: key.Target}
-			}
-			out = RunStart{ID: key.ID, Resumed: true}
+		old := s.runKey()
+		if old != nil && old.Target == target && !reset {
+			out = RunStart{ID: old.ID, Resumed: true}
 			return nil
 		}
+		var closed *RunKey
+		if old != nil && old.Target != target {
+			if !reset && !s.readsOver(*old) {
+				return &RunOpenError{ID: old.ID, Target: old.Target}
+			}
+			closed = old
+		}
 		key := &RunKey{ID: newRunID(now), Target: target}
-		out = RunStart{ID: key.ID}
 		if err := excludeFromGit(s.root, excludeLine); err != nil {
 			return err
 		}
-		return s.writeRun(key)
+		if err := s.writeRun(key); err != nil {
+			return err
+		}
+		out = RunStart{ID: key.ID, Closed: closed}
+		return nil
 	})
 	return out, err
+}
+
+// readsOver is true when the file holds a state of the key's target whose run is over; a decode error is not over.
+func (s *store) readsOver(key RunKey) bool {
+	st, err := s.Read()
+	return err == nil && st.Target == key.Target && RunOver(st)
 }
 
 // writeRun sets the run key on the existing state, or writes a run-only file when none exists.

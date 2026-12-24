@@ -76,7 +76,7 @@
 // Requirements: R-AUDITJOURNAL-01, R-AUDITJOURNAL-04, R-AUDITJOURNAL-82
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
-// Requirements: R-RUNTRACE-61
+// Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-66
 package main
 
 import (

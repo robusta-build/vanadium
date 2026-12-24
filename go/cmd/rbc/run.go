@@ -18,7 +18,7 @@ type runCommand struct{ Cwd string }
 
 func (runCommand) Name() string { return "run" }
 
-// Run is `rbc run start <target> [--reset]`: it prints `created <id>` or `resumed <id>`; exit 5 when the run of another target is open.
+// Run is `rbc run start <target> [--reset]`: it prints `closed <id> <target>` for a replaced run, then `created <id>` or `resumed <id>`; exit 5 when the run of another target is open.
 func (c runCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 || args[0] != "start" {
 		return runFail(stdio, exitUsage, "usage: run start <target> [--reset]")
@@ -42,6 +42,9 @@ func (c runCommand) Run(args []string, stdio cli.Stdio) int {
 		return runFail(stdio, exitRunRefused, open.Error())
 	case err != nil:
 		return runFail(stdio, exitWriteFailure, err.Error())
+	}
+	if started.Closed != nil {
+		fmt.Fprintf(stdio.Out, "closed %s %s\n", started.Closed.ID, started.Closed.Target)
 	}
 	verb := "created"
 	if started.Resumed {

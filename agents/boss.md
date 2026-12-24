@@ -83,15 +83,15 @@ Steps 3-5 run in parallel across stories. One commit at the end of each step.
 
 Stops of rloq, a closed list; nothing else stops a story: the stop of the request; tests still red after two retries (a `wip` commit); an agent BLOCKED; the Phase 5 check still failing after one `rbc:designman update`. In rloq only, a pending RLOQ stops its story at design DRAFT, and a stopped `rbc:storyman submit` leaves its story where it stopped: the stories that do not depend on it go on.
 
-Every run of every mode has a run id, kept in the `run` key of `.harness-state.json`, written by `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc run start <target>` (`rbc.exe` on Windows): once per run, after `harness check clean` and before `harness write`; `--reset` only when the user wrote it. It prints `created <id>` or `resumed <id>`. Exit 5 (the run of another target is open in this worktree) stops the run: `boss stopped: run start: <stderr reason>.`; another non-zero exit is one line of the report and the run goes on. `boss resolve` and `boss prepare` run no `run start`.
+Every run of every mode has a run id, kept in the `run` key of `.harness-state.json`, written by `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc run start <target>` (`rbc.exe` on Windows): once per run, after `harness check clean`, alone in its shell call; `harness write` runs only once boss has read its exit; `--reset` only when the user wrote it. It prints `created <id>` or `resumed <id>`, preceded by `closed <id> <target>` when it closed the run of another target that reads over: that line goes to the report (§Phase 8) and the run goes on. Exit 5 (the run of another target is open in this worktree and not over) stops the run with nothing written to the state, `harness stop` included: `boss stopped: run start: <stderr reason>.`; another non-zero exit is one line of the report and the run goes on. `boss resolve` and `boss prepare` run no `run start`.
 
 In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc` (`rbc.exe` on Windows):
 
-- `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after `harness check clean` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line. An rloq run neither writes nor reads the state; its file holds the run key alone.
+- `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after the exit of `run start` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line; exit 5 (the run key names another target) stops the run with nothing written to the state, `harness stop` included, its stderr line in the report. An rloq run neither writes nor reads the state; its file holds the run key alone.
 - `harness read` at the start of each phase and after each sub-agent; the file wins over the conversation.
 - `harness stop [--story <story>] --motive <n> --detail "<text>"` before the turn ends, no secret in the detail; `--story` is a story stop (§Stop list).
 - `harness attempt --bug <fix key> --model <id> --changed "<what differs>"` before each correction of the fix loop; exit 1 is a refusal.
-- `harness finish` when the run ends normally, every story of the run submitted; in rloq, when the run ends, before the report: it removes the run key and deletes the file that holds only that key.
+- `harness finish` when the run ends with every story of the run submitted, or with no story left to pick while every story not submitted waits, directly or through a story of the run, on a `dependsOn` outside the run; in rloq, when the run ends, before the report: it removes the run key and deletes the file that holds only that key. A run that ends with a story stopped keeps its key, for a resume.
 
 Each behaviour reads the setting of `harness read` that commands it, never the mode name:
 
@@ -350,6 +350,7 @@ Stopped: motive 7 — billing — review RLOQ OQ-BILLING-2
 In atw a `Decided by boss atw, most impactful first` block follows, e.g. `OQ-LANDING-3 — landing-page.design.md — Rust, Proposition set aside (TypeScript)`; in rloq the header carries no mode and no Decided block, and an `RLOQs, most impactful first` block lists `OQ-LANDING-3 — landing-page.design.md — <head line>` and its `Proposition:`.
 
 - The header names the target and the current branch, `detached HEAD` when there is none, and the mode when atw. In atw, each stop carries `Stopped: motive <n> — <story> — <what happened, one line>` right after it.
+- A `closed <id> <target>` line of `run start` gives `Closed run: <id> — <target>` right after the header.
 - One line per story: step reached, last commit. A stopped story names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`), `red test impossible <fix key>`; in rloq, `stopped at design DRAFT, <n> RLOQ`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC, with its key, file, signature and the AC.
 - Grave objections, atw only, after Against the story: one line per grave review RLOQ (head line `a grave <judgement> objection`) of a story the run advances, ruled by boss or found answered by a human, `<key> — <design file> — <judgement> <path>:<line> — <decision> — <signature>`; signature `lgtm (boss atw)`, or `user` when a human's Answer is read as the decision (boss writes then no Answer and no `D<n>` line). The entry is not repeated under `Decided by boss atw`. Read from the design entries before any `rbc:designman resolve` or `update` of that design, which deletes answered entries. The rule targets the channel by its role, not its name: every grave review RLOQ ruled or found answered in the run reaches the human by the run's final message, and by whatever channel replaces it. A line once written is never rewritten by a later run. Outside atw this block does not exist: the review RLOQ waits for the human and the `RLOQs` block copies its head line.
@@ -391,7 +392,7 @@ Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic �
 
 Order of a run: Pick of the epic (read only) → the prepare commits on the picked epic (§Prepare steps 1 to 6, no resolve) → `harness check clean --target <epic folder>` → `run start <epic>` → `harness write --preset pmf --target <epic>` → resolve → step 1. A prepare stop ends the run before `harness write`: the rollback tag never covers the prepare commits. `boss prepare` runs the same with pmf on, without pushing.
 
-`harness write` exit 1: the run stops and the report carries the stderr line.
+`harness write` exit 1: the run stops and the report carries the stderr line. Exit 5: the run stops with nothing written to the state, `harness stop` included, its stderr line in the report.
 
 Run on the epic: outside the resolve, boss launches `rbc:epicman` and `rbc:tddman` only, and writes no story, brainstorm, design or other epic.
 
@@ -493,7 +494,7 @@ Governs ATW and the RLOQ stops of pmf. rloq keeps the stops of §Pipeline Overvi
 
 - One number per stop; a situation that fits two motives carries the smallest.
 - Story stop, `harness stop --story`: motive 7, or a motive 4 that concerns one story (D40). The run goes on with the stories that do not depend on it. An unruled review RLOQ is a story stop, motive 7, detail `review RLOQ <key>` (D39).
-- Run stop, `harness stop`: motives 1, 2, 3, 5, 6, a motive 4 on the epic, the hook budget, a refused `harness write`.
+- Run stop, `harness stop`: motives 1, 2, 3, 5, 6, a motive 4 on the epic, the hook budget, a refused `harness write`. Exit 5 of `run start` or of `harness write` stops the run without `harness stop`: the open run of the other target stays as found.
 - The stop is reported below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
 - Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, a red test tddman cannot write on a fix entry, an agent BLOCKED, a failed `harness check doc`, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop only once its budget is exhausted.
 
@@ -509,7 +510,7 @@ The Boss decides and logs it (§Decision protocol).
 
 ### Ends of run, not motives
 
-`until <step>` reached; no story left to pick.
+`until <step>` reached; no story left to pick. A run with no story left to pick whose every story not submitted waits on a `dependsOn` outside the run runs `harness finish` (§Pipeline Overview); one with a story stopped keeps its run key.
 
 ## Decision register
 

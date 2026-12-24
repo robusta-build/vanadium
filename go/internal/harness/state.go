@@ -7,7 +7,7 @@
 // Requirements: R-PROJECTCONFIG-41, R-PROJECTCONFIG-42, R-PROJECTCONFIG-43, R-PROJECTCONFIG-44
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
-// Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-64
+// Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-64, R-RUNTRACE-66
 package harness
 
 import (
@@ -122,7 +122,7 @@ var (
 	ErrRunOpen         = errors.New("run of another target is open")
 )
 
-// RunOpenError is the refusal of StartRun: the run key of another target is open in the worktree.
+// RunOpenError is the refusal of StartRun and Launch: the run key of another target is open in the worktree.
 type RunOpenError struct{ ID, Target string }
 
 func (e *RunOpenError) Error() string {

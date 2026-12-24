@@ -145,6 +145,8 @@ func harnessFailure(stdio cli.Stdio, err error, notRepositoryCode int) int {
 		return exitUsage
 	case errors.Is(err, harness.ErrAbsent):
 		return harnessFail(stdio, exitAbsent, "no state file: run harness write first")
+	case errors.Is(err, harness.ErrRunOpen):
+		return harnessFail(stdio, exitRunRefused, err.Error())
 	case errors.As(err, &field), errors.As(err, &refusal), errors.Is(err, harness.ErrBudgetExhausted):
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
