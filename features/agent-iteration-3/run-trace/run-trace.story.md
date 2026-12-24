@@ -2,7 +2,9 @@
 feature: run-trace
 epic: agent-iteration-3
 infix: RUNTRACE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-24'
+commit: 'b085acb'
 dependsOn: audit-journal
 resolved: '2026-12-23'
 ---
@@ -15,11 +17,36 @@ En tant que Nicolas, je veux que le journal d'audit trace chaque sous-agent d'un
 
 ## Contexte & objectif
 
-Le run `boss atw peluche` a lancé 178 sous-agents et bloqué deux stories sur des refus de hooks, lisibles seulement dans les transcripts. Le journal de `audit-journal` reçoit cinq `kind` de plus (agent, decision, running, shell, test), et `rbc run start` donne à chaque run de `boss` un identifiant repris par le journal et les rapports `.harness-reports/`. La trace ne garde jamais prompt, texte de commande ni description de tâche; AC-AUDITJOURNAL-5 reste telle quelle: l'empreinte SHA-256 n'est pas le texte de la commande.
+Le run `boss atw peluche` a lancé 178 sous-agents et bloqué deux stories sur des refus de hooks, lisibles seulement dans les transcripts. Le journal de `audit-journal` reçoit cinq `kind` de plus (agent, decision, running, shell, test), et `rbc run start` donne à chaque run de `boss` un identifiant repris par le journal et les rapports `.harness-reports/`, sans jamais garder prompt, texte de commande ni description de tâche (l'empreinte SHA-256 n'est pas le texte de la commande, AC-AUDITJOURNAL-5). Rouverte le 2026-12-23 par FIX-HARNESSMECH-6 et FIX-HARNESSMECH-7 : un run fini ferme sa clé, le `boss` d'une autre cible ferme un run resté ouvert mais fini, et l'état d'un run qui travaille n'est jamais remplacé par celui d'une autre cible.
 
-Rouverte le 2026-12-23 par FIX-HARNESSMECH-6 et FIX-HARNESSMECH-7 (`features/harness-mechanics/harness-mechanics.fix.md`). Le run d'improve-resolve a fini faute de story à prendre, sa seule story attendant une dépendance hors du run, sans retirer sa clé de run : le lendemain, `rbc run start agent-cost` est sorti en code 5, et `harness write`, lancé dans la même ligne, a remplacé l'état d'improve-resolve sous sa clé. Un run fini faute de story à prendre ferme sa clé ; un run resté ouvert mais fini (arrêté, ou aucune story en cours) est fermé par le `boss` d'une autre cible, et l'état d'un run qui travaille encore n'est jamais remplacé par celui d'une autre cible.
+## Livré
 
-## Acceptance Criteria
+### Requirements
+
+- R-RUNTRACE-01: With the audit on, each `SubagentStart` appends one `agent` line, verb `start`, with agent type, `agentId`, `parent`, `origin`, `toolUseId` and `launcher`, the type of the launcher; a resumed agent adds one more start line with the same `agentId`.
+- R-RUNTRACE-02: `parent` is the launcher's `agentId` recorded at its `PreToolUse` on `Agent`, `""` for the main session, absent when no pending launch matches.
+- R-RUNTRACE-03: Each `SubagentStop` that no guard blocks appends one `agent` line, verb `end`, with `status` and `seconds`; a blocked one appends its `decision` line only.
+- R-RUNTRACE-04: No line states that an agent is running; a start without a later end is read as unknown end, and only the session's own live file feeds `active`.
+- R-RUNTRACE-21: Each verdict that blocks or denies, each stub written for a missing report and each run stop on the relaunch budget appends one `decision` line with `event`, `guard`, `reason`, `blocked`, `agentId` and agent type.
+- R-RUNTRACE-22: A report refused at the hand-back has reason `report-refused`, one refused at `SubagentStop` has `report-late`, and both carry the `agentId` of the reporting agent, even after its end.
+- R-RUNTRACE-23: `Stop`, `SubagentStop` and `PreToolUse` on `SubagentHandback` each append one `running` line with `active` from the live file and `tasks` from `background_tasks`: `id`, `type`, `status`, `agentType`, nothing else; `[]` when the payload has none.
+- R-RUNTRACE-41: `PreToolUse` on `Bash` or `PowerShell` records the start of the call by `toolUseId`, no line; `PostToolUse` and `PostToolUseFailure` append one line, verb `done` or `background`, with `category`, `sha256`, `seconds`, `exit` and, for a background call, `taskId`.
+- R-RUNTRACE-42: The category comes from a fixed table over the simple commands of the shell reader of `internal/hook`: `tests` if one is a test command (`go test`, `npm test`, `npx vitest|jest`, `pytest`, `mvn test|verify`, `gradle test`, `cargo test`), else `build`, else `git` (`git`, `gh`, `glab`), else `other`.
+- R-RUNTRACE-43: A background shell still listed running in `background_tasks` after its owner's end appends one `shell` line, verb `left`, once per task; without `background_tasks` nothing is inferred.
+- R-RUNTRACE-44: A call of category `tests` writes kind `test` instead of `shell`, with `active`, the count of active agents of the session.
+- R-RUNTRACE-45: Every line of the five kinds carries `load`, absent on Windows or when the read fails; the line is written either way.
+- R-RUNTRACE-61: `rbc run start <target>` prints `resumed <id>` when the run key of the worktree has the same target, and writes a new key and prints `created <id>` when there is none. When the key has another target, it closes that run if it reads over (R-RUNTRACE-66), else exits 5 without writing, unless `--reset`, which closes it whatever its state. Without a state file it writes a run-only file.
+- R-RUNTRACE-62: `harness write` never writes the run key. When the key names another target, it exits 5 and writes nothing, state file, rollback tag and git exclusion unchanged, unless `--reset`; it keeps the key as found in every outcome it writes. A run-only file reads as no state for `harness write`, `harness read` and the guards. `harness finish` removes the run key and deletes a run-only file.
+- R-RUNTRACE-63: Every line `rbc hook` and `rbc hook --audit` append, audit-journal kinds included, carries `run`, the id of the run key of the worktree of `cwd`, else `null`; this replaces the `run` rule of R-AUDITJOURNAL-48, which set `run` to the `agent_id` of `rbc:boss`.
+- R-RUNTRACE-64: `ReportStore.Begin` records the run with the start of a report run; `Complete` and `Missing` write it as `measured.run`, `""` without run key.
+- R-RUNTRACE-65: `agents/boss.md` runs `rbc run start <target>` once per run in every mode, alone in its shell call, after `harness check clean`, and runs `harness write` only once it has read that exit; `--reset` on both when the user wrote it. A `closed <id> <target>` line of `run start` is named in the `boss` report, run id and target, and the run goes on. Exit 5 of either stops the run with nothing written to the state, `harness stop` included; another failure of `run start` is one report line and never stops it. `harness finish` closes a run whose every story is submitted, a run that ends with no story left to pick while every story not submitted waits, directly or through a story of the run, on a `dependsOn` outside the run, and in rloq every run.
+- R-RUNTRACE-66: The open run of another target reads over when the state file holds a state of the key's target whose `RunOver` is true: a valid run stop, or at least one story and none `running`. A run-only file, an unreadable state or a state of another target than the key's is not over. Closing replaces the key with the new run's, leaves the rest of the file as found and prints `closed <id> <target>` of the replaced key before `created <new id>`, `--reset` included. No live session is read.
+- R-RUNTRACE-81: No line and no live file holds a prompt, a commit message, a command text, a task description, a tool input or response, an error text or an agent message.
+- R-RUNTRACE-82: A trace failure or panic changes neither the exit code nor the stdout of `rbc hook`, and writes nothing on stderr.
+- R-RUNTRACE-83: With the audit off, no line, no live file, no load read and no state read beyond the guards'.
+- R-RUNTRACE-84: `hooks/hooks.json` adds `Agent|SendMessage` to the synchronous `PreToolUse` matcher of `rbc hook`, and registers `rbc hook --audit` async, timeout 10, on `PostToolUseFailure` with matcher `Bash|PowerShell`; the `PostToolUse` entry of audit-journal already covers `Bash|PowerShell`.
+
+### Acceptance Criteria
 
 - AC-RUNTRACE-1 : Given l'audit activé et un run de sous-agents, When un sous-agent démarre puis se termine, Then le journal porte pour lui un début et une fin avec statut, durée, `agentId`, agent parent et appel d'origine.
 - AC-RUNTRACE-2 : Given l'audit activé, When un hook bloque ou refuse (fin de tour, rapport, statut), Then une ligne donne l'événement, le nom du garde, la raison et l'`agentId` concerné, et un rapport refusé ou tardif s'y distingue par son code de raison.
@@ -87,8 +114,8 @@ Package `internal/trace` (new) construit les lignes; `.harness-state.json` reço
 - change la liste des sous-commandes (`rbc run start`) in `go/go.archi.md` — why: nouvelle sous-commande du CLI
 - change `go/cmd/rbc/rbc.archi.md` (`rbc run`) et `go/internal/hook/hook.archi.md` (`hook.Deps.Trace`) — why: dépendances nouvelles
 - create `go/internal/trace/trace.archi.md` — why: nouveau package `internal/trace`
-- change `harness write` et `harness finish` in `go/internal/harness/README.md` — why: `write` sort en code 5 quand la clé de run nomme une autre cible, sauf `--reset`, au lieu de garder la clé dans tout cas ; un run fini faute de story à prendre ferme aussi sa clé
-- change `rbc run start` in `go/internal/harness/README.md` — why: il ferme le run fini d'une autre cible et l'affiche ; le code 5 ne reste qu'au run qui travaille encore ou n'a aucune story
+- changed `harness write` (code 5 sur la clé de run d'une autre cible, sauf `--reset`) et `harness finish` in `go/internal/harness/README.md`
+- changed `rbc run start` in `go/internal/harness/README.md` (ferme le run fini d'une autre cible, ligne `closed`, code 5 au run qui travaille encore ou n'a aucune story)
 
 ## Dependencies
 

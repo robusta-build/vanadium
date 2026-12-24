@@ -37,10 +37,9 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — submitted
 - [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — submitted
 - [epic-done](__done/epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — done
+- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — submitted
 
 ## To do
-
-- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — design-file
 
 ## Décisions structurantes
 
@@ -61,6 +60,8 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - 2026-12-12 — un epic porte une clé optionnelle `status`, seule valeur `cancelled`, absente sinon, sans `statusDate` ni `commit`. Réf : Gap-EPICDONE-1
 - 2026-12-12 — Une story `cancelled` porte `statusDate` seul (ni `commit`, ni `branch`). Réf : OQ-EPICDONE-3
 - 2026-12-11 — ordre : les dépendances d'abord (document-access avant integration, project-config avant audit-journal et ticket-key, lgtm-ok avant no-slang) ; les stories ready avant celles qui attendent une réponse.
+- 2026-12-23 — un run de `boss` qui finit faute de story à prendre, le reste attendant une dépendance hors du run, ferme sa clé de run (`harness finish`) ; la cible suivante démarre sans reset. Réf : FIX-HARNESSMECH-6
+- 2026-12-23 — `harness write` sort en code 5 sans rien écrire quand la clé de run nomme une autre cible, sauf `--reset` ; `boss` lance `rbc run start` seul et lit sa sortie avant `harness write`. Réf : FIX-HARNESSMECH-7
 - 2026-12-23 — `rbc run start` d'une autre cible ferme un run resté ouvert dont l'état se lit fini (arrêt de run valide, ou des stories et aucune en cours), puis ouvre le sien, et le rapport de `boss` nomme le run fermé et sa cible ; un run sans story (rloq compris) ou avec une story en cours sans arrêt garde le refus et `--reset`. Réf : OQ-RUNTRACE-4
 
 ## Hors scope
