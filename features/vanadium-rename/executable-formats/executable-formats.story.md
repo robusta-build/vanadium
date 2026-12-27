@@ -29,6 +29,8 @@ Two parts fail without an error when they are forgotten:
 - the audit recognises the plugin's own commands by the program name `rbc`
 - the build links the version through the Go module path: with the former path, the executable reports `0.0.0-dev` and writes it in every document
 
+The internal names follow, so that the search for former names lists no place for nothing: entry point `go/cmd/vanadium`, launcher `vanadium.sh`, its note `vanadium.archi.md`, package `rbcversion` renamed `version`. The audit recognises only the program name `vanadium`: a call to the `rbc` of a former plugin folder is the former product's action.
+
 ## YAML bulk: from 0.2 to 0.3
 
 What changes in `<epic>.bulk.yaml`:
@@ -55,9 +57,9 @@ To switch, it changes the path of the executable and the name of the version key
 - AC-EXECUTABLE_FORMATS-2 : Given a project whose `vanadium.yaml` turns the audit on, When a session works in it, Then `vanadium-audit/` receives the same lines as before the rename, those of the `vanadium bulker` commands included.
 - AC-EXECUTABLE_FORMATS-3 : Given a document or a YAML bulk written before the rename, answers filled or not, When an agent or the executable reads or rewrites it, Then it is neither refused nor reported, its content and Answers are kept, and once rewritten by the executable it carries the version key once per block or entry, as `vanadium`.
 - AC-EXECUTABLE_FORMATS-4 : Given an external client that still calls `rbc` in the installed plugin, When it runs its command, Then the call fails visibly with the system's "file not found", exit 127 in a POSIX shell, and no document changes.
-- AC-EXECUTABLE_FORMATS-5 : Given a project that still has an `rbc.yaml`, When a session starts or `vanadium config check` runs, Then a message names the file and asks to rename it `vanadium.yaml`, `vanadium config check` fails with exit 1 and one line as for an invalid file, and none of its settings apply until then.
+- AC-EXECUTABLE_FORMATS-5 : Given a project that still has an `rbc.yaml`, When a session starts, `vanadium config check` or `vanadium config init` runs, Then a message names the file and asks to rename it `vanadium.yaml`, `vanadium config check` fails with exit 1 and one line as for an invalid file, `vanadium config init` fails with exit 1 and one line and writes nothing, and none of its settings apply until then, the audit included: nothing is journaled.
 - AC-EXECUTABLE_FORMATS-6 : Given every tracked file outside `features/`, file names included, When the test suite runs, Then the search for former names also covers `rbc` alone and `rb-compound`, finds them only in the listed places that read or explain them, and fails as soon as one appears elsewhere. Ref: OQ-VANADIUM_RENAME-11
-- AC-EXECUTABLE_FORMATS-7 : Given the business edge cases, When they are replayed, Then a document or a bulk that carries both version keys is accepted and keeps only `vanadium` once rewritten ; an `rbc.yaml` renamed by hand is valid as it is, its `rbc` version key included ; an `rbc.yaml` next to a `vanadium.yaml` is still named, and only `vanadium.yaml` applies ; a 0.2 bulk whose sources have not changed becomes 0.3 at the first run, and the second run writes nothing.
+- AC-EXECUTABLE_FORMATS-7 : Given the business edge cases, When they are replayed, Then a document or a bulk that carries both version keys is accepted and keeps only `vanadium` once rewritten ; an `rbc.yaml` renamed by hand is valid as it is, its `rbc` version key included ; an `rbc.yaml` next to a `vanadium.yaml` is still named, and only `vanadium.yaml` applies ; a 0.2 bulk whose sources have not changed becomes 0.3 at the first run, and the second run writes nothing ; an agent that rewrites the body of a document carrying `rbc` leaves the key as found, it becomes `vanadium` only when the executable rewrites the block ; a call to the `rbc bulker` of a former plugin folder still on the machine is not journaled.
 
 ## Boundaries
 
@@ -87,7 +89,7 @@ Client code: the hooks, agents and skills of app `vanadium`, the user, the exter
 
 ```
 vanadium version                       stdout: vanadium <os>/<arch> <version> <sources prefix>
-vanadium config init [<project>]       writes vanadium.yaml, first key `vanadium: <version>`
+vanadium config init [<project>]       writes vanadium.yaml, first key `vanadium: <version>` | 1 rbc.yaml left: one line, nothing written
 vanadium config check [<project>]      0 valid | 1 invalid vanadium.yaml, or rbc.yaml left: one line on stdout
 vanadium frontmatter migrate <target>  writes the version key `vanadium`
 vanadium frontmatter check <target>    no finding on `vanadium` nor on `rbc`
@@ -114,7 +116,7 @@ questions:
 - change the version key, its order and its former name in `frontmatter.md` of the routine skill — why: other programs read the frontmatter
 - change the executable, `vanadium.yaml`, the audit folder, §External clients and the repository address in `README.md` — why: commands and paths a user copies
 - change the entries `rbc.yaml`, `rbc-audit`, version key and marketplace in `ubiquitous-language.md` of the routine skill — why: one meaning per word, under the new names
-- change the executable's name and path in `go/README.md`, `go/go.archi.md`, the archi file of `go/cmd/rbc`, `go/internal/bulker/README.md`, `go/internal/harness/README.md`, `hooks/README.md`, `hooks/hooks.archi.md`, `docs/boss.md` and the archi file at the root — why: they give the commands to run
+- change the executable's name and path in `go/README.md`, `go/go.archi.md`, the archi file of the entry point (`go/cmd/vanadium`), `go/internal/bulker/README.md`, `go/internal/harness/README.md`, `hooks/README.md`, `hooks/hooks.archi.md`, `docs/boss.md` and the archi file at the root — why: they give the commands to run
 
 ## Dependencies
 

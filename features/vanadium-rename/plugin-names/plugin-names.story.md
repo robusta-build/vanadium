@@ -2,6 +2,7 @@
 feature: plugin-names
 infix: PLUGIN_NAMES
 status: ACTIVE
+resolved: '2026-12-27'
 ---
 
 # Story : The plugin, its agents and its texts say Vanadium
@@ -22,6 +23,10 @@ The text of the routine is shortened in this story. Claude Code accepts 10,000 c
 - The table is already dropped today, with a warning, as soon as a project sets one level in `rbc.yaml`: the main session then launches the agents without their levels.
 - The largest table the code can write, all 14 agents overridden, is 982 characters under the new prefix, 987 once executable-formats has renamed `rbc.yaml`. The routine, its first line and the plugin's paths included, therefore holds in about 9,000 characters: some 1,200 come out of it.
 
+The hook recognises only `vanadium:` on its input: Claude Code passes the installed plugin's name, and journal lines already written are read as they are.
+
+An existing user sees the welcome message once more after the rename, since its marker follows the plugin's name: it names Vanadium and announces the rename.
+
 The code is written in a linked worktree (OQ-VANADIUM_RENAME-12 of the epic).
 
 ## Names that change
@@ -37,17 +42,17 @@ Left to the next stories, and unchanged here:
 
 - executable-formats: `rbc` alone, `rbc.yaml`, the version key and the error lines, both written `rbc:` then a space, and `rb-compound` as repository address and Go module path
 - license-prefix: the `RBC-` numbers and the messages about their prefix
-- rename-release: the README section for existing users, the trial on a real install
+- rename-release: the README section for existing users, the trial on a real install, which checks that a license number configured under `rbc@robusta-build` still applies; if Claude Code drops it, Nicolas configures it again, with no README migration step for it
 
 ## Acceptance Criteria
 
 - AC-PLUGIN_NAMES-1 : Given a session with the plugin, When the user names an agent, with the prefix `vanadium:` or without it, Then the same agent as before launches, with the same model levels, guards and audit lines, which name it `vanadium:<agent>`.
 - AC-PLUGIN_NAMES-2 : Given a boss run in atw, When a sub-agent ends without its status or its run report, or boss ends its turn before the run is over, Then the hook sends it back to work, as it did under the former name.
-- AC-PLUGIN_NAMES-3 : Given a project whose `rbc.yaml` overrides every agent, When a session starts, Then it holds the whole routine, once, under the name `vanadium:routine`, and the whole levels table, with no warning, and the welcome message and the free-version reminder say Vanadium.
-- AC-PLUGIN_NAMES-4 : Given the renamed plugin, When Claude Code lists it, Then it is displayed as "Vanadium" under the identifier `vanadium@robusta-build`, and `claude plugin validate .` accepts both manifests, `renames` entry included.
-- AC-PLUGIN_NAMES-5 : Given every tracked file outside `features/`, file names included, When the test suite runs, Then a search for "RB Compound", "Compound", `compound-routine` and `rbc:` followed by a name finds them only in the places that read or explain them, listed one by one in the test, and fails as soon as one appears elsewhere.
+- AC-PLUGIN_NAMES-3 : Given a project whose `rbc.yaml` overrides every agent, When a session starts, Then it holds the whole routine, once, under the name `vanadium:routine`, and the whole levels table, with no warning, and the welcome message and the free-version reminder say Vanadium; a user who saw the welcome under `rbc` sees it once more, under Vanadium.
+- AC-PLUGIN_NAMES-4 : Given the renamed plugin, When Claude Code lists it, Then it is displayed as "Vanadium" under the identifier `vanadium@robusta-build`, and `claude plugin validate .` accepts both manifests, `renames` entry included, a check run by hand or in CI, outside the Go suite.
+- AC-PLUGIN_NAMES-5 : Given every tracked file outside `features/`, file names included, When the test suite runs, Then a search for "RB Compound", "Compound" (case-sensitive, so `rb-compound` and the English word pass), `compound-routine` and `rbc:` followed by a name finds them only in the places that read or explain them, listed one by one in the test, and fails as soon as one appears elsewhere.
 - AC-PLUGIN_NAMES-6 : Given sessions run under `rb-compound:`, `rbc:` and `vanadium:`, When the cost measure of `docs/optimization` covers them, Then all are counted, and an agent has one line whatever its prefix.
-- AC-PLUGIN_NAMES-7 : Given the business edge cases, When they are replayed, Then a path into `features/` that carries a former name is kept and still leads to its file ; a test fixture copied from a document written before the rename is kept as written ; a routine that no longer leaves room for the largest levels table fails the test suite, for an installed plugin's folder as well as for this checkout ; `/vanadium:start` does not load the routine a second time when the session already holds it ; audit lines already written under `rbc:` are not rewritten.
+- AC-PLUGIN_NAMES-7 : Given the business edge cases, When they are replayed, Then a path into `features/` that carries a former name is kept and still leads to its file ; a test fixture copied from a document written before the rename is kept as written ; a routine that no longer leaves room for the largest levels table fails the test suite, for an installed plugin's folder as well as for this checkout ; `/vanadium:start` does not load the routine a second time when the session already holds it ; audit lines already written under `rbc:` are not rewritten ; an ATW run opened under `rbc:boss` before the update does not bind a session of the renamed plugin ; a rule taken out of the routine to make room is found in a reference file the routine names.
 
 ## Boundaries
 
@@ -83,7 +88,7 @@ claude --agent vanadium:boss "<request>"
 Client code: the hooks of app `vanadium`.
 
 ```
-stdin    agent_type `vanadium:<agent>` is one of the plugin's agents
+stdin    agent_type `vanadium:<agent>` is one of the plugin's agents; the former prefix `rbc:` is no longer recognised
 stdout   session context, first line: vanadium:routine is loaded below; do not load it again with the Skill tool.
          then the whole routine, then the whole levels table, one row per overridden agent:
                                       - vanadium:<agent>: <model>, <effort>

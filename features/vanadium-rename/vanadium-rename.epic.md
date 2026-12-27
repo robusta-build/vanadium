@@ -70,7 +70,7 @@ Client code: the hooks, agents and skills of app `vanadium`, the user, the exter
 
 ```
 vanadium version                  stdout: vanadium <os>/<arch> <version> <sources prefix>
-vanadium config init              writes vanadium.yaml, first key `vanadium: <version>`
+vanadium config init              writes vanadium.yaml, first key `vanadium: <version>` | 1 rbc.yaml left: one line naming it, nothing written
 vanadium config check             names an rbc.yaml left in the project
 vanadium bulker <target> --yaml   writes the YAML bulk, format 0.3: version key `vanadium`
 vanadium bulker resolve <target>  reads formats 0.2 and 0.3
@@ -82,10 +82,10 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 
 ## To do
 
-- [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — ready
-- [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — ready
-- [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — ready
-- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README migration section, repository rename, release — ready
+- [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — brainstorm
+- [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — brainstorm
+- [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — brainstorm
+- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README pinning example, repository rename, release — brainstorm
 
 ## Structuring decisions
 
@@ -106,6 +106,9 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - 2026-12-21 — The stories are coded in a linked worktree; the checkout that serves the plugin to Nicolas's sessions keeps the former names until the release. Why: renaming a folder or the executable there would stop the agents and hooks doing the work. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-12
 - 2026-12-22 — The epic waits for the story improve-resolve of agent-iteration-4, which itself waits for linear-epicman: `dependsOn: improve-resolve` carries the earlier wait of OQ-AGENT_ITER_FOUR-2. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`; started in between, the rename would rewrite them under it. Decided by boss atw, not by Nicolas. Ref: OQ-IMPROVE_RESOLVE-7
 - 2026-12-27 — The rename starts now, before linear-epicman, improve-resolve, boss-fix and the work on harness2; the epic waits for nothing. Replaces the decisions of 2026-12-22 (OQ-AGENT_ITER_FOUR-2, OQ-IMPROVE_RESOLVE-7) and of 2026-12-24 on the order. Why: the chain linear-epicman → improve-resolve → boss-fix holds back a rename wanted today; the stories of agent-iteration-4 still to code are written with the new names. Decided by Nicolas.
+- 2026-12-27 — The hook recognises only the prefix `vanadium:` on its input, `rbc:` no longer; journal lines already written are read as they are. Decided by boss atw, not by Nicolas. Ref: OQ-PLUGIN_NAMES-2
+- 2026-12-27 — rename-release ships no README migration section; it changes only the pinning example. Why: Nicolas is the only user and the `renames` map does the move. Decided by boss atw, not by Nicolas. Ref: Gap-RENAME_RELEASE-3
+- 2026-12-27 — `vanadium config init` refuses when an `rbc.yaml` is left in the project: exit 1, one line naming the file, nothing written. Decided by boss atw, not by Nicolas. Ref: OQ-EXECUTABLE_FORMATS-1
 
 ## Out of scope
 
