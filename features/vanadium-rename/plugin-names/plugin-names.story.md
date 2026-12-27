@@ -104,3 +104,4 @@ journal  `agent` and `launcher` hold vanadium:<agent>
 - change the header line, the path of the routine, the agent prefix and the room kept for the levels table in `go/internal/hook/hook.archi.md` — why: it describes the hook's API
 - change the scope of the measure in `docs/optimization/method.md` — why: `vanadium:` counts next to the former prefixes
 - change the names in `docs/agents.md`, `docs/boss.md` and `docs/CLAUDE.template.md` — why: they cite `rbc:` agents and commands
+- change the path of the routine's references in `go/README.md`, the agents and "Compound" in `go/internal/bulker/README.md`, "Compound documents" in `go/internal/harness/README.md` — why: they name the product, its agents or the routine skill (R-PLUGIN_NAMES-42)

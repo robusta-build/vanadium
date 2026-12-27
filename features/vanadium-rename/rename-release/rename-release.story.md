@@ -22,6 +22,8 @@ The marketplace manifest declares `rbc` renamed to `vanadium`, so his install ch
 
 The release carries the tag `v0.1.0-rc.4`; the final version number belongs to the submission to the plugin directory. Ref: OQ-RENAME_RELEASE-2
 
+`rooftop.yaml` keeps the project name `rb-compound` until the repository rename: it keys the skyscraper registry, outside the repository. It moves to `vanadium` with the repository, at step 4, and leaves the allowed places of the former-names search. Ref: OQ-EXECUTABLE_FORMATS-1
+
 Out of scope: the website, the external client, the submission to the plugin directory, a README migration section, since no other user has an install to migrate.
 
 ## Release sequence
@@ -33,7 +35,7 @@ By Nicolas, by hand, in this order; a step starts once the check of the previous
 1. Make sure the website serves the product page. Check: `https://www.robusta.build/vanadium` opens.
 2. Close the Claude Code sessions, merge the branch into `main` in the checkout that serves them, tag `v0.1.0-rc.4` and rebuild `go/bin` as the README says. Check: the release check passes on the tagged commit.
 3. Update the marketplace, then correct his two personal skills, outside this repository: `compound-update`, which updates `rbc@robusta-build`, and `start`, which calls `rbc:start`. Enter again the license number and the settings that did not follow, with `/plugin configure vanadium@robusta-build`. Check: in a new session `/plugin` lists `vanadium` and not `rbc`, `/vanadium:start` and `/start` answer, and the license number configured under `rbc` still applies.
-4. Rename the GitHub repository to `robusta-build/vanadium` and point the checkout's `origin` to it. Check: `git fetch` answers at the new address, and the former address redirects to it.
+4. Rename the GitHub repository to `robusta-build/vanadium` and point the checkout's `origin` to it. On `main`, rename the project of `rooftop.yaml` to `vanadium` and remove `rooftop.yaml` from the allowed places of the former-names search. Check: `git fetch` answers at the new address, the former address redirects to it, and the release check passes on `main`.
 5. Push `main` and the tag. Check: the tags page of `robusta-build/vanadium` lists `v0.1.0-rc.4`.
 6. Let the website issue `VAN-` numbers and the external client take this version; this order alone keeps any `VAN-` number from existing before the push, no test of this repository sees the website. Check: a `VAN-` number issued by the website is accepted at session start.
 
@@ -57,7 +59,7 @@ Client code: the Claude Code user.
 
 ## Documentation updates
 
-- change the pinning example in §Versions of `README.md` — why: the tag shown today serves `rbc`
+- change the pinning example and the tags page link in §Versions of `README.md` — why: both point to `rb-compound`, whose tag serves `rbc`
 
 ## Dependencies
 
