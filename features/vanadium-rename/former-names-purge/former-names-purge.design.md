@@ -1,8 +1,9 @@
 ---
 feature: former-names-purge
 infix: FORMER_NAMES_PURGE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-27'
+commit: '6e0ffff'
 sources: '[story](former-names-purge.story.md), [brainstorm](former-names-purge.brainstorm.md), [epic](../vanadium-rename.epic.md)'
 ---
 
