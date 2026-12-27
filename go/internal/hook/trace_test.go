@@ -23,11 +23,11 @@ type tracedRepo struct {
 	tr   func(Deps) trace.Tracer
 }
 
-func newTraced(t *testing.T, rbcYaml string) *tracedRepo {
+func newTraced(t *testing.T, configYaml string) *tracedRepo {
 	t.Helper()
 	dir, _ := enforcedRepo(t)
-	if rbcYaml != "" {
-		if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(rbcYaml), 0o644); err != nil {
+	if configYaml != "" {
+		if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}

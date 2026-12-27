@@ -17,7 +17,7 @@ func decode(top *yaml.Node) (Config, error) {
 	for _, s := range sections {
 		var err error
 		switch s.name {
-		case version.Key, version.FormerKey:
+		case version.Key:
 			continue
 		case "agents":
 			err = decodeSection("agents", s.value, func(e entry) error { return c.decodeAgent(e) })

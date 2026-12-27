@@ -12,10 +12,10 @@ const (
 	freeVersion = "This is the free version, for noncommercial use. Commercial license: https://robusta.build"
 )
 
-var licensePrefixes = []string{"VAN", "RBC"}
+const licensePrefix = "VAN"
 
 var reasonWords = map[string]string{
-	"prefix":    "it starts with neither VAN nor RBC",
+	"prefix":    "it does not start with " + licensePrefix,
 	"length":    "wrong number of characters",
 	"character": "a character outside 0-9 and A-Z",
 	"check":     "wrong check character",
@@ -59,7 +59,7 @@ func readLicense(raw string) licenseState {
 	if number == "" {
 		return licenseState{kind: "absent"}
 	}
-	if !hasLicensePrefix(number) {
+	if !strings.HasPrefix(number, licensePrefix) {
 		return licenseState{"refused", "prefix"}
 	}
 	if len([]rune(number)) != totalLength {
@@ -75,15 +75,6 @@ func readLicense(raw string) licenseState {
 		return licenseState{"refused", "check"}
 	}
 	return licenseState{kind: "valid"}
-}
-
-func hasLicensePrefix(number string) bool {
-	for _, p := range licensePrefixes {
-		if strings.HasPrefix(number, p) {
-			return true
-		}
-	}
-	return false
 }
 
 func interactive(env Env) bool {

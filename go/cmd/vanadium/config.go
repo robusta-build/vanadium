@@ -79,10 +79,6 @@ func (c configCommand) root(rest []string, stdio cli.Stdio) (string, bool) {
 }
 
 func configCheck(root string, stdio cli.Stdio) int {
-	if _, ok := config.Former(root); ok {
-		fmt.Fprintln(stdio.Out, config.FormerLine())
-		return 1
-	}
 	if _, err := config.Load(root); err != nil {
 		fmt.Fprintln(stdio.Out, config.Line(err))
 		return 1
@@ -141,10 +137,6 @@ func (c configCommand) get(args []string, stdio cli.Stdio) int {
 
 func configInit(root string, stdio cli.Stdio) int {
 	path, err := config.Init(root, config.Template(harness.Effective(config.Config{})))
-	if errors.Is(err, config.ErrFormer) {
-		fmt.Fprintln(stdio.Err, config.FormerLine())
-		return 1
-	}
 	if errors.Is(err, config.ErrExists) {
 		fmt.Fprintf(stdio.Err, "%s exists: %s\n", config.File, path)
 		return 1

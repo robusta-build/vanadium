@@ -18,8 +18,6 @@ type hookCommand struct{}
 
 func loadConfig(cwd string) (config.Config, error) { return config.Load(config.Root(cwd)) }
 
-func formerConfig(cwd string) (string, bool) { return config.Former(config.Root(cwd)) }
-
 func (hookCommand) Name() string { return "hook" }
 
 // Run is the hook command; with `--audit` it journals the event (RunAudit) and nothing else; else SessionStart, the ATW guards, the run report guards, the push guard and the refusal journal; arguments after `hook` are ignored.
@@ -30,7 +28,7 @@ func (hookCommand) Run(args []string, stdio cli.Stdio) int {
 		return hook.RunAudit(stdio, deps)
 	}
 	deps := hook.Deps{Env: os.LookupEnv, Executable: os.Executable, Draw: rand.Float64, Open: harness.Open, Reports: harness.OpenReports,
-		Journal: harness.OpenJournal, Now: time.Now, Config: loadConfig, Former: formerConfig, Audit: audit.Open, AuditConfig: config.Load, Version: version.Current()}
+		Journal: harness.OpenJournal, Now: time.Now, Config: loadConfig, Audit: audit.Open, AuditConfig: config.Load, Version: version.Current()}
 	deps.Trace = hook.NewTracer(deps)
 	return hook.Run(stdio, deps)
 }

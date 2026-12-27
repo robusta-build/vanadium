@@ -79,7 +79,7 @@ type sourceDoc struct {
 	path     string
 	kind     docKind
 	infix    string // "" when none
-	version  string // the frontmatter version key, else its former name, "" when none
+	version  string // the frontmatter version key, "" when none
 	text     string
 	section  *docSection
 	warnings []string
@@ -100,7 +100,7 @@ type bulkFile struct {
 	lastUpdate string     // Markdown `**Last update:**`
 	epicSlug   string     // Markdown `**Epic:**`
 	epicInfix  string     // Markdown `# Epic`
-	version    string     // YAML version key, else its former name, "" when absent or not a scalar
+	version    string     // YAML version key, "" when absent or not a scalar
 	extras     yamlFields // project, module and the unknown keys of the bulk
 	docs       []*bulkDoc
 }

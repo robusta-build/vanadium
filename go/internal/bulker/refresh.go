@@ -41,7 +41,7 @@ func bulkEntryOf(source *entry, previous *entry, sourceVersion string) *entry {
 	copied.fields = append(fields, answer)
 	copied.extras = nil
 	if previous != nil {
-		copied.extras = previous.extras.without(versionKey, formerKey)
+		copied.extras = previous.extras.without(versionKey)
 	}
 	if sourceVersion != "" {
 		copied.extras = append(yamlFields{{versionKey, plainString(sourceVersion)}}, copied.extras...)

@@ -13,7 +13,7 @@ Back to [optimization](README.md). The changes made to Vanadium to cut its cost,
 - 2026-12-08 — lean-epic (939d438): the epic is one line per story, so agents stop re-reading up to 2.6 MB of epic each turn.
 - 2026-12-08 — lean-reading (80a2fe3): agents read by grep or line range, give orders of magnitude, and boss trusts a green checkbot.
 - 2026-12-08 — boundaries-likec4 (f35a1ea): the boundaries skill is pruned.
-- 2026-12-12 — project-config (b971fe6): the agent levels move to `rbc.yaml` and every agent becomes `model: inherit`, with no effort. No project has an `rbc.yaml`: from then on every agent runs on the session's model and effort, Opus 5.5 high on the measuring machine.
+- 2026-12-12 — project-config (b971fe6): the agent levels move to the project configuration file and every agent becomes `model: inherit`, with no effort. No project has that file: from then on every agent runs on the session's model and effort, Opus 5.5 high on the measuring machine.
 - 2026-12-12 — review-security (e6cfc68) and grave-objections (47c341d): reviewbot gives four judgements instead of two.
 
 ## Measured windows

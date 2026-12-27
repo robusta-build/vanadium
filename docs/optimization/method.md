@@ -11,7 +11,7 @@ The indicator is the cost per submitted story over a window: the cost of the win
 ## Cost
 
 - Source: the Claude Code transcripts of the machine, `~/.claude/projects/*/*.jsonl` for the main sessions and `~/.claude/projects/*/*/subagents/agent-*.jsonl` for the sub-agents. Claude Code deletes them after 30 days (`cleanupPeriodDays`).
-- Scope: every billed message, main session and sub-agents, of the sessions that launched at least one Vanadium agent in the window. A Vanadium agent is an `attributionAgent` prefixed `vanadium:`, `rbc:` or `rb-compound:`, the three prefixes of the plugin, or one of the bare names the plugin used before its prefix (`boss`, `tddman`, `codeman`, `checker`…).
+- Scope: every billed message, main session and sub-agents, of the sessions that launched at least one Vanadium agent in the window. A Vanadium agent is an `attributionAgent` prefixed `vanadium:`, the prefix of the plugin, or one of the bare names the plugin used before its prefix (`boss`, `tddman`, `codeman`, `checker`…).
 - A message counts once. The transcript writes it again for each content block, with the same usage: rows are deduplicated by message id. Counting lines instead overstates the cost about three times.
 - A message belongs to the window of its timestamp.
 - Price: the public list price per million tokens, applied to the five counters of the usage block: input, cache write 5 min, cache write 1 h, cache read, output.
@@ -42,7 +42,7 @@ Fix rounds per story are not measured yet.
 - `start`, `end`: the window, local dates, `end` excluded.
 - `sessions`: sessions with at least one Vanadium agent and one message in the window.
 - `costUSD`, `storiesSubmitted`, `costPerStoryUSD`.
-- `compoundAgentsUSD`, `mainUSD`, `otherAgentsUSD`: the cost split between the Vanadium agents, the main sessions and the other sub-agents (Explore, general-purpose…).
+- `vanadiumAgentsUSD`, `mainUSD`, `otherAgentsUSD`: the cost split between the Vanadium agents, the main sessions and the other sub-agents (Explore, general-purpose…).
 - `opusShare`: the share of the cost billed on Opus 5.5.
 - `outputTokensPerStory`, `cacheWriteTokensPerStory`, `cacheReadTokensPerStory`.
 - `agentRuns`: Vanadium agent runs (distinct agent ids).
@@ -64,4 +64,4 @@ python3 docs/optimization/measure.py 2026-11-16 2026-12-17 --step 7 --out docs/o
 python3 docs/optimization/measure.py 2026-12-03 2026-12-17 --out docs/optimization/data/baseline-2026-12-03
 ```
 
-`--rows <file.csv.gz>` also writes one line per billed message: the raw data, kept outside the repository because its `cwd` names the projects. The rows from 2026-11-16 to 2026-12-16 are saved in `~/code/robusta/rbc-cost/` on the measuring machine.
+`--rows <file.csv.gz>` also writes one line per billed message: the raw data, kept outside the repository because its `cwd` names the projects. The rows from 2026-11-16 to 2026-12-16 are saved in a folder outside the repository on the measuring machine.

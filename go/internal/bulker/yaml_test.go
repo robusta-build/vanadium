@@ -9,6 +9,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/robusta-build/vanadium/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 const craneEpic = "---\nepic: crane-watch\ninfix: CRANE_WATCH\n---\n# Epic : Watch the cranes\n\n## Feature Statement\n\nAs a dispatcher, I want…\n\n" +
@@ -760,70 +761,37 @@ func TestAliasBombsSpreadOverTheMarkdownLinesShareOneBudget(t *testing.T) {
 	unchanged(t, before, f.dir)
 }
 
-// formerYAML is craneYAML in format 0.2: the version key under its former name, at the root and in the entry.
-var formerYAML = strings.ReplaceAll(craneYAML, "vanadium:", "rbc:")
+// formerYAML is craneYAML with the version key under its former name, at the root and in the entry.
+var formerYAML = strings.ReplaceAll(craneYAML, "vanadium:", formernames.Abbrev()+":")
 
-func TestABulkInFormat02IsRewrittenIn03AtTheFirstRunAndNotAtTheSecond(t *testing.T) {
+func TestAFormerVersionKeyInABulkIsKeptAsAnUnknownKey(t *testing.T) {
 	f := cranes(t)
 	write(t, f.path("feat.bulk.yaml"), formerYAML)
-
-	first := bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
-	if first.ExitCode != 0 || first.BulkYaml.Action != "written" || len(first.Warnings) != 0 {
-		t.Fatalf("%+v", first)
-	}
-	eq(t, "rewritten in 0.3", f.read("feat.bulk.yaml"), craneYAML)
-	if again := bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4")); again.BulkYaml.Action != "unchanged" {
-		t.Fatalf("%+v", again.BulkYaml)
-	}
-}
-
-func TestABulkRewrittenByAFormerPluginKeepsTheVersionKeyOnly(t *testing.T) {
-	f := cranes(t)
-	former := strings.Replace(formerYAML, "questions:\n", "vanadium: 0.1.0-rc.4\nquestions:\n", 1)
-	former = strings.Replace(former, "    rbc: 0.1.0-rc.3\n", "    rbc: 0.1.0-rc.3\n    vanadium: 0.0.1\n", 1)
-	write(t, f.path("feat.bulk.yaml"), former)
 
 	bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
 
-	eq(t, "version key only", f.read("feat.bulk.yaml"), craneYAML)
-}
-
-func TestTheEntryCarriesTheSourceVersionReadUnderEitherName(t *testing.T) {
-	for name, block := range map[string]string{
-		"former key": "rbc: 0.1.0-rc.3\n",
-		"both keys":  "rbc: 0.0.1\nvanadium: 0.1.0-rc.3\n",
-	} {
-		t.Run(name, func(t *testing.T) {
-			story := strings.Replace(craneStory, "vanadium: 0.1.0-rc.3\n", block, 1)
-			f := newFeature(t, map[string]string{"feat.epic.md": craneEpic, "feat.story.md": story})
-			bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
-			eq(t, "yaml form", f.read("feat.bulk.yaml"), craneYAML)
-		})
-	}
-}
-
-func TestResolveReadsABulkInFormat02WithoutWarningAndRewritesItIn03(t *testing.T) {
-	f := cranes(t)
-	write(t, f.path("feat.bulk.yaml"), formerYAML)
-	f.setFormerAnswer("OQ-CRANE_FEED-3", "The newest wins.")
-
-	report := bulker.Resolve(f.dir, f.opts())
-
-	if report.ExitCode != 0 || len(report.Warnings) != 0 {
-		t.Fatalf("%+v", report)
-	}
-	if !strings.Contains(f.read("feat.story.md"), "- Answer: The newest wins.\n") {
-		t.Errorf("%s", f.read("feat.story.md"))
-	}
-	if text := f.read("feat.bulk.yaml"); strings.Contains(text, "rbc:") || !strings.HasPrefix(text, "vanadium: ") {
+	text := f.read("feat.bulk.yaml")
+	if !strings.HasPrefix(text, "vanadium: 0.1.0-rc.4\n") || !strings.Contains(text, "\n"+formernames.Abbrev()+": 0.1.0-rc.4\n") || !strings.Contains(text, "\n    "+formernames.Abbrev()+": 0.1.0-rc.3\n") {
 		t.Errorf("%s", text)
 	}
 }
 
-// setFormerAnswer gives the entry of key in a 0.2 bulk an `answer` line before its former version key.
-func (f fixture) setFormerAnswer(key, value string) {
-	text := f.read("feat.bulk.yaml")
-	at := strings.Index(text, `key: "`+key+`"`)
-	i := at + strings.Index(text[at:], "    rbc:")
-	write(f.t, f.path("feat.bulk.yaml"), text[:i]+"    answer: \""+value+"\"\n"+text[i:])
+func TestResolveKeepsAFormerVersionKeyAsAnUnknownKey(t *testing.T) {
+	f := cranes(t)
+	write(t, f.path("feat.bulk.yaml"), formerYAML)
+
+	report := bulker.Resolve(f.dir, f.opts())
+
+	if text := f.read("feat.bulk.yaml"); report.ExitCode != 0 || !strings.Contains(text, "\n"+formernames.Abbrev()+": 0.1.0-rc.4\n") {
+		t.Fatalf("%+v\n%s", report, text)
+	}
+}
+
+func TestTheEntryCarriesNoSourceVersionFromAFormerVersionKey(t *testing.T) {
+	story := strings.Replace(craneStory, "vanadium: 0.1.0-rc.3\n", formernames.Abbrev()+": 0.1.0-rc.3\n", 1)
+	f := newFeature(t, map[string]string{"feat.epic.md": craneEpic, "feat.story.md": story})
+
+	bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
+
+	eq(t, "yaml form", f.read("feat.bulk.yaml"), strings.Replace(craneYAML, "    vanadium: 0.1.0-rc.3\n", "", 1))
 }

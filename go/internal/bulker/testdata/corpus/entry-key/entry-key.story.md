@@ -7,7 +7,7 @@
 
 ## Story
 
-As the maintainer of the Compound repo, I want every entry of an `## Open Questions & Gaps` section to carry a key of its own, so that a question can be found again by lookup instead of by matching its prose word for word.
+As the maintainer of the Vanadium repo, I want every entry of an `## Open Questions & Gaps` section to carry a key of its own, so that a question can be found again by lookup instead of by matching its prose word for word.
 
 ## Contexte & objectif
 

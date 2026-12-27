@@ -35,6 +35,9 @@
 //
 // Design: features/vanadium-rename/license-prefix/license-prefix.design.md
 // Requirements: R-LICENSE_PREFIX-01, R-LICENSE_PREFIX-02, R-LICENSE_PREFIX-03, R-LICENSE_PREFIX-04, R-LICENSE_PREFIX-05
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-21, R-FORMER_NAMES_PURGE-43, R-FORMER_NAMES_PURGE-44
 package hook
 
 import (
@@ -90,7 +93,6 @@ type Deps struct {
 	Journal     func(dir string) (harness.RefusalJournal, error) // nil: nothing journaled
 	Now         func() time.Time
 	Config      func(cwd string) (config.Config, error)     // config.Load(config.Root(cwd)); nil: no table, no warning
-	Former      func(cwd string) (string, bool)             // config.Former(config.Root(cwd)); nil: no warning
 	Audit       func(dataDir, version string) audit.Journal // nil: nothing journaled
 	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid vanadium.yaml
 	Version     string                                      // the Vanadium version written in each audit line

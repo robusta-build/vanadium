@@ -9,6 +9,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func str(s string) *string { return &s }
@@ -153,7 +155,7 @@ func TestALineWrittenUnderTheFormerPrefixIsNeverRewritten(t *testing.T) {
 	dir := t.TempDir()
 	at := time.Date(2026, 12, 27, 9, 0, 0, 0, time.UTC)
 	month := filepath.Join(dir, "vanadium-audit", "2026-12.jsonl")
-	former := `{"v":"0.1.0","at":"2026-12-26T09:00:00Z","project":"/p","session":"s0","kind":"call","agent":"rbc:tddman","verb":null,"target":null,"feature":null,"launcher":"rbc:boss","run":null,"agentId":null}` + "\n"
+	former := `{"v":"0.1.0","at":"2026-12-26T09:00:00Z","project":"/p","session":"s0","kind":"call","agent":"` + formernames.Abbrev() + `:tddman","verb":null,"target":null,"feature":null,"launcher":"` + formernames.Abbrev() + `:boss","run":null,"agentId":null}` + "\n"
 	if err := os.MkdirAll(filepath.Dir(month), 0o755); err != nil {
 		t.Fatal(err)
 	}

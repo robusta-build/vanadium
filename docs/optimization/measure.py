@@ -9,7 +9,7 @@ import argparse, collections, csv, datetime, glob, gzip, json, os, re, subproces
 PRICE = {  # USD per million tokens: input, cache write 5 min, cache write 1 h, cache read, output (Haiku: prompts under 100k)
     "claude-fable-5-2": (8, 10, 16, 0.20, 40), "claude-opus-5-5": (4, 5, 8, 0.20, 20),
     "claude-sonnet-5-5": (2, 2.5, 4, 0.10, 10), "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50)}
-PLUGINS = ("vanadium:", "rbc:", "rb-compound:")  # stripped in this order
+PLUGINS = ("vanadium:",)
 BARE = {"boss", "storyman", "bsman", "designman", "tddman", "codebot", "codeman", "checkbot", "checker", "reviewbot", "docman",
         "donebot", "doneman", "epicman", "fixman", "bulkman", "wkbot", "wkman", "archiman"}
 SUBMITTED = re.compile(r"^\+(status:\s*'?SUBMITTED|.*\*\*(Statut|Status)\s*:?\*\*.*\b(SUBMITTED|LANDED)\b)")
@@ -133,7 +133,7 @@ def main():
     when = lambda iso: datetime.datetime.fromisoformat(iso).timestamp()
 
     os.makedirs(o.out, exist_ok=True)
-    cols = ["start", "end", "sessions", "costUSD", "storiesSubmitted", "costPerStoryUSD", "compoundAgentsUSD", "mainUSD",
+    cols = ["start", "end", "sessions", "costUSD", "storiesSubmitted", "costPerStoryUSD", "vanadiumAgentsUSD", "mainUSD",
             "otherAgentsUSD", "opusShare", "outputTokensPerStory", "cacheWriteTokensPerStory", "cacheReadTokensPerStory",
             "agentRuns", "reviewbotRuns", "reviewsRefused", "fixEntriesOpened", "storiesReopened"]
     with open(f"{o.out}/windows.csv", "w", newline="") as w, open(f"{o.out}/agents.csv", "w", newline="") as g:
@@ -152,7 +152,7 @@ def main():
             out.writerow({
                 "start": s.date(), "end": e.date(), "sessions": len({r["session"] for r in ws}), "costUSD": round(total, 2),
                 "storiesSubmitted": n, "costPerStoryUSD": round(total / n, 2) if n else "",
-                "compoundAgentsUSD": round(sum(v for k, v in agents.items() if k not in ("main", "other")), 2),
+                "vanadiumAgentsUSD": round(sum(v for k, v in agents.items() if k not in ("main", "other")), 2),
                 "mainUSD": round(agents["main"], 2), "otherAgentsUSD": round(agents["other"], 2),
                 "opusShare": round(sum(cost(r) for r in ws if r["model"] == "claude-opus-5-5") / total, 3) if total else "",
                 "outputTokensPerStory": per(sum(r["out"] for r in ws)),

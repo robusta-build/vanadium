@@ -24,8 +24,8 @@ func TestCurrentGivesTheLinkedVersion(t *testing.T) {
 	}
 }
 
-func TestKeyIsVanadiumAndTheFormerKeyIsRbc(t *testing.T) {
-	if Key != "vanadium" || FormerKey != "rbc" {
-		t.Errorf("got %q, %q", Key, FormerKey)
+func TestKeyIsVanadium(t *testing.T) {
+	if Key != "vanadium" {
+		t.Errorf("got %q", Key)
 	}
 }

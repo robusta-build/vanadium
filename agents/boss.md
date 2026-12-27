@@ -335,7 +335,7 @@ Invoking boss authorizes the commits of this run, only those. Never push, pmf ap
 The last message, nothing else:
 
 ```
-boss atw compound-plugins-epic — feat/plugins
+boss atw my-epic — feat/my-epic
 Resolve: storyman, designman landing-page, epicman — commit 4f2a9c1
 Stopped: motive 7 — landing-page — tests red after two retries
 Stopped: motive 7 — billing — review RLOQ OQ-BILLING-2

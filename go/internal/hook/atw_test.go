@@ -15,7 +15,7 @@ import (
 	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
-const testRoot = "/opt/rb compound"
+const testRoot = "/opt/my project"
 
 type ev map[string]any
 

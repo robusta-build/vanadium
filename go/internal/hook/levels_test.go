@@ -176,33 +176,3 @@ func TestWelcomeSkippedWhenTheMarkerCannotBeWritten(t *testing.T) {
 		t.Fatalf("%d %v", code, out)
 	}
 }
-
-func formerAt(path string) func(string) (string, bool) {
-	return func(string) (string, bool) { return path, path != "" }
-}
-
-func TestSessionStartNamesAFormerFileAndTheTableStillApplies(t *testing.T) {
-	d := levelsDeps(t, nil, fixed(overridden()))
-	d.Former = formerAt("/p/" + config.FormerFile)
-	_, out := runEvent(t, d, `{"hook_event_name":"SessionStart","source":"resume"}`)
-	if out["systemMessage"] != config.FormerLine() || !strings.Contains(contextOf(out), "Agent levels") {
-		t.Fatalf("%v", out)
-	}
-}
-
-func TestSessionStartWithoutAFormerFileAddsNoMessage(t *testing.T) {
-	d := levelsDeps(t, nil, fixed(config.Config{}))
-	d.Former = formerAt("")
-	if _, out := runEvent(t, d, `{"hook_event_name":"SessionStart","source":"resume"}`); out["systemMessage"] != nil {
-		t.Fatalf("%v", out["systemMessage"])
-	}
-}
-
-func TestSubagentStartNamesAFormerFile(t *testing.T) {
-	d := levelsDeps(t, nil, fixed(config.Config{}))
-	d.Former = formerAt("/p/" + config.FormerFile)
-	_, out := runEvent(t, d, `{"hook_event_name":"SubagentStart","agent_id":"a","agent_type":"x"}`)
-	if out["systemMessage"] != config.FormerLine() {
-		t.Fatalf("%v", out)
-	}
-}

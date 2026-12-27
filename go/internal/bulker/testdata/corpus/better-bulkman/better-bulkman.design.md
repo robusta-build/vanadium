@@ -10,7 +10,7 @@ Three points are settled by the story and taken as given here: phase two is full
 
 ## Goal
 
-Move the two bulk phases out of an opus subagent into `bulker`, a command that parses the `## Open Questions & Gaps` sections of Compound documents, rebuilds `<epic>.bulk.md` from them, and pushes filled Answers back into their source document. The command owns everything mechanical; the agent keeps only path answer and reading the report. Why this matters is in the story.
+Move the two bulk phases out of an opus subagent into `bulker`, a command that parses the `## Open Questions & Gaps` sections of Vanadium documents, rebuilds `<epic>.bulk.md` from them, and pushes filled Answers back into their source document. The command owns everything mechanical; the agent keeps only path answer and reading the report. Why this matters is in the story.
 
 ## Ubiquitous Language
 
@@ -193,7 +193,7 @@ declare function applyEdits(edits: FileEdit[]): Promise<Result<void, IoFailure>>
 - R-BULKER-67: `resolve` writes no registry, no roadmap and no document outside the sources it integrates and the bulk; recording a Business Rule stays with `epicman`.
 - R-BULKER-81: `code/bulker` is a TypeScript ESM project built with Vite and tested with Vitest, its only runtime dependency `@masala/parser` 2.0.0.
 - R-BULKER-82: the package is published as `@robusta/bulker` and exposes the binary `bulker` on macOS and Windows 11, whether installed from the registry or from a local path.
-- R-BULKER-83: the Vitest suite replays both phases on copies of real Compound documents, the French-spaced epic and this feature's own story included.
+- R-BULKER-83: the Vitest suite replays both phases on copies of real Vanadium documents, the French-spaced epic and this feature's own story included.
 - R-BULKER-84: `agents/bulkman.md` keeps only path answer, the call and the read-back of the report.
 
 ## Acceptance Criteria

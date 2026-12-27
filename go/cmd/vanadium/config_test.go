@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func runConfig(t *testing.T, cwd string, args ...string) (int, string, string) {
@@ -155,33 +156,30 @@ func TestConfigCheckNamesAnInvalidAuditValue(t *testing.T) {
 
 func putFormer(t *testing.T, dir string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "rbc.yaml"), []byte("audit: true\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, formernames.Abbrev()+".yaml"), []byte("audit: true\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
 
-const formerLine = "rbc.yaml: no longer read, rename it vanadium.yaml\n"
-
-func TestConfigCheckNamesAFormerFileFirst(t *testing.T) {
+func TestConfigCheckIgnoresAFormerFile(t *testing.T) {
 	dir := t.TempDir()
 	putFormer(t, dir)
-	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != formerLine {
-		t.Fatalf("alone: %d %q", code, out)
+	if code, out, errs := runConfig(t, dir, "check"); code != 0 || out != "" || errs != "" {
+		t.Fatalf("alone: %d %q %q", code, out, errs)
 	}
 	putConfig(t, dir, "bad: 1\n")
-	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != formerLine {
+	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != "vanadium.yaml: bad: 1: unknown key\n" {
 		t.Fatalf("next to an invalid file: %d %q", code, out)
 	}
 }
 
-func TestConfigInitRefusesNextToAFormerFileAndWritesNothing(t *testing.T) {
+func TestConfigInitWritesTheFileNextToAFormerFile(t *testing.T) {
 	dir := t.TempDir()
 	putFormer(t, dir)
-	code, out, errs := runConfig(t, dir, "init")
-	if code != 1 || out != "" || errs != formerLine {
-		t.Fatalf("%d %q %q", code, out, errs)
+	if code, _, errs := runConfig(t, dir, "init"); code != 0 || errs != "" {
+		t.Fatalf("%d %q", code, errs)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "vanadium.yaml")); !os.IsNotExist(err) {
-		t.Fatalf("vanadium.yaml written: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "vanadium.yaml")); err != nil {
+		t.Fatalf("vanadium.yaml not written: %v", err)
 	}
 }

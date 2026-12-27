@@ -34,11 +34,8 @@ func Template(harnessDefaults []Value) string {
 	return b.String()
 }
 
-// Init creates <root>/vanadium.yaml exclusively and returns its path; ErrFormer next to a FormerFile and ErrExists write nothing.
+// Init creates <root>/vanadium.yaml exclusively and returns its path; ErrExists writes nothing.
 func Init(root, content string) (string, error) {
-	if former, ok := Former(root); ok {
-		return former, ErrFormer
-	}
 	path := filepath.Join(root, File)
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if errors.Is(err, os.ErrExist) {

@@ -1,11 +1,5 @@
-// Package formernames — a test that keeps the former names of the plugin in the tracked places that read or explain them.
+// Package formernames — test support: the former names of the plugin, built at call time, and the guard that keeps them out of every tracked file outside features/.
 //
-// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
-// Requirements: R-PLUGIN_NAMES-61, R-PLUGIN_NAMES-62, R-PLUGIN_NAMES-63, R-PLUGIN_NAMES-64, R-PLUGIN_NAMES-65
-//
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
-// Requirements: R-EXECUTABLE_FORMATS-82
-//
-// Design: features/vanadium-rename/license-prefix/license-prefix.design.md
-// Requirements: R-LICENSE_PREFIX-41, R-LICENSE_PREFIX-42
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-01, R-FORMER_NAMES_PURGE-02, R-FORMER_NAMES_PURGE-03
 package formernames

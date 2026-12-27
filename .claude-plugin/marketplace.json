@@ -10,8 +10,5 @@
       "source": "./",
       "description": "Vanadium, the documentation-first workflow of Robusta Build: its agents and the shared skills."
     }
-  ],
-  "renames": {
-    "rbc": "vanadium"
-  }
+  ]
 }

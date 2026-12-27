@@ -26,6 +26,9 @@
 //
 // Design: features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-61, R-EXECUTABLE_FORMATS-62, R-EXECUTABLE_FORMATS-63, R-EXECUTABLE_FORMATS-64
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-42
 package bulker
 
 import (

@@ -80,6 +80,9 @@
 //
 // Design: features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-01, R-EXECUTABLE_FORMATS-02, R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-04, R-EXECUTABLE_FORMATS-22
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-43
 package main
 
 import (

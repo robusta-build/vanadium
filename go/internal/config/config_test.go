@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 	"github.com/robusta-build/vanadium/go/internal/version"
 )
 
@@ -275,69 +276,54 @@ func TestTemplateCarriesTheAuditKeyCommented(t *testing.T) {
 }
 
 func TestFileNamesAndSource(t *testing.T) {
-	if File != "vanadium.yaml" || FormerFile != "rbc.yaml" || FromFile != "vanadium.yaml" {
-		t.Errorf("%q %q %q", File, FormerFile, FromFile)
+	if File != "vanadium.yaml" || FromFile != "vanadium.yaml" {
+		t.Errorf("%q %q", File, FromFile)
+	}
+}
+
+func formerFile() string { return formernames.Abbrev() + ".yaml" }
+
+func putFormerFile(t *testing.T, dir, content string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, formerFile()), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 
 func TestLoadNeverReadsAFormerFileAlone(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, FormerFile), []byte("audit: true\nagents:\n  bsman: {model: fable}\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	c, err := Load(dir)
-	if err != nil || c.Audit != nil || len(c.Agents) != 0 {
+	putFormerFile(t, dir, "audit: true\nagents:\n  bsman: {model: fable}\n")
+	if c, err := Load(dir); err != nil || c.Audit != nil || len(c.Agents) != 0 {
 		t.Fatalf("%+v %v", c, err)
-	}
-	if path, ok := Former(dir); !ok || path != filepath.Join(dir, FormerFile) {
-		t.Errorf("%q %v", path, ok)
 	}
 }
 
-func TestAFormerFileNextToTheFileChangesNothingToLoadAndIsStillFound(t *testing.T) {
+func TestAFormerFileNextToTheFileChangesNothingToLoad(t *testing.T) {
 	dir := write(t, "audit: true\n")
-	if err := os.WriteFile(filepath.Join(dir, FormerFile), []byte("audit: false\nbad: 1\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	c, err := Load(dir)
-	if err != nil || c.Audit == nil || !*c.Audit {
+	putFormerFile(t, dir, "audit: false\nbad: 1\n")
+	if c, err := Load(dir); err != nil || c.Audit == nil || !*c.Audit {
 		t.Fatalf("%+v %v", c, err)
 	}
-	if _, ok := Former(dir); !ok {
-		t.Error("former file not found")
-	}
 }
 
-func TestFormerIsFalseWithoutAFormerFile(t *testing.T) {
-	if path, ok := Former(write(t, "audit: true\n")); ok || path != "" {
-		t.Errorf("%q %v", path, ok)
-	}
-}
-
-func TestFormerLine(t *testing.T) {
-	if got := FormerLine(); got != "rbc.yaml: no longer read, rename it vanadium.yaml" {
-		t.Errorf("%q", got)
-	}
-}
-
-func TestInitRefusesNextToAFormerFileAndWritesNothing(t *testing.T) {
+func TestInitWritesTheFileNextToAFormerFile(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, FormerFile), []byte("audit: true\n"), 0o644); err != nil {
-		t.Fatal(err)
+	putFormerFile(t, dir, "audit: true\n")
+	path, err := Init(dir, "audit: false\n")
+	if err != nil || path != filepath.Join(dir, File) {
+		t.Fatalf("%q %v", path, err)
 	}
-	if _, err := Init(dir, "audit: false\n"); !errors.Is(err, ErrFormer) {
-		t.Fatalf("%v", err)
-	}
-	if _, err := os.Stat(filepath.Join(dir, File)); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("%s written: %v", File, err)
+	if got, err := os.ReadFile(path); err != nil || string(got) != "audit: false\n" {
+		t.Errorf("%q %v", got, err)
 	}
 }
 
-func TestAFormerFileRenamedByHandIsValidItsVersionKeyIncluded(t *testing.T) {
-	for _, text := range []string{"rbc: 0.1.0\naudit: true\n", "vanadium: 0.2.0\nrbc: 0.1.0\naudit: true\n"} {
-		if c, err := Load(write(t, text)); err != nil || c.Audit == nil || !*c.Audit {
-			t.Errorf("%q: %+v %v", text, c, err)
-		}
+func TestTheFormerVersionKeyIsAnUnknownKey(t *testing.T) {
+	text := formernames.Abbrev() + ": 0.1.0\naudit: true\n"
+	_, err := Load(write(t, text))
+	var keyErr *KeyError
+	if !errors.As(err, &keyErr) || keyErr.Key != formernames.Abbrev() || keyErr.Reason != "unknown key" {
+		t.Errorf("%v", err)
 	}
 }
 

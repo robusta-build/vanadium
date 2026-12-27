@@ -22,7 +22,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - bulk — the one-pass arbitration worklist of an epic. Its Markdown form, `<epic>.bulk.md`, is edited by hand; its other form is described by `vanadium:bulkman`. A productivity tool, not a source of truth: the source document owns the question and the Answer, the bulk carries an Answer until it is copied.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: one entry per bug. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
 - document owner — the agent whose `Owns:` (`## Document access` of its file in `agents/`) names the genre of a document. A brainstorm and a bulk have none: a brainstorm content goes to storyman.
-- version key — the `vanadium` key, first in the frontmatter or the YAML document, holding the semver of the Vanadium version that wrote it (`0.1.0-rc.3`). Written by the Go only. Its former name `rbc` is read too. Evidence: `go/internal/version/version.go`.
+- version key — the `vanadium` key, first in the frontmatter or the YAML document, holding the semver of the Vanadium version that wrote it (`0.1.0-rc.3`). Written by the Go only. Evidence: `go/internal/version/version.go`.
 - archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
 
@@ -87,7 +87,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - skill — a procedure under `skills/`, loaded into the caller's context rather than delegated.
 - command — a slash entry under `commands/`.
 - plugin — a Claude Code package of skills, agents, hooks and commands, installed from a marketplace. Its skills are listed as `<plugin>:<skill>`.
-- marketplace — a catalogue of plugins that a machine adds once, then updates. `robusta-build` is the repository `robusta-build/vanadium`, its catalogue in `.claude-plugin/marketplace.json`, whose `renames` map points the plugin name `rbc` to `vanadium`.
+- marketplace — a catalogue of plugins that a machine adds once, then updates. `robusta-build` is the repository `robusta-build/vanadium`, its catalogue in `.claude-plugin/marketplace.json`.
 - `vanadium` — the plugin Vanadium, `vanadium@robusta-build`, in the repository `robusta-build/vanadium`, under PolyForm Noncommercial 1.0.0. It carries every workflow agent, each with its method as body, the skills `brainstorm`, `routine` and `commit`, the shared skills and the command `/vanadium:start`. Its agents and skills are called `vanadium:<name>`.
 - routine — the skill `routine`, the pipeline of Vanadium as the main session reads it. The `SessionStart` hook injects it into the session context under the header `vanadium:routine is loaded below`, with the levels table of `vanadium.yaml`; without hooks it loads by its description.
 

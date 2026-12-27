@@ -4,7 +4,7 @@
 **Feature:** roadmap-skill
 **Infix:** ROADMAP
 **Status:** APPROVED (2026-07-29 — validated by `lfg`, implemented the same day)
-**Sources:** [design-pipeline.epic.md](design-pipeline.epic.md) (item 5 of À faire), [agents/roadmap.md](../../agents/roadmap.md), [CLAUDE.md](../../CLAUDE.md) (§nxt behavior, §Code Routine), [skills/bulk/SKILL.md](../../skills/bulk/SKILL.md) and [skills/open-question/SKILL.md](../../skills/open-question/SKILL.md) (target shape of a Compound skill). No story, no brainstorm for this feature.
+**Sources:** [design-pipeline.epic.md](design-pipeline.epic.md) (item 5 of À faire), [agents/roadmap.md](../../agents/roadmap.md), [CLAUDE.md](../../CLAUDE.md) (§nxt behavior, §Code Routine), [skills/bulk/SKILL.md](../../skills/bulk/SKILL.md) and [skills/open-question/SKILL.md](../../skills/open-question/SKILL.md) (target shape of a Vanadium skill). No story, no brainstorm for this feature.
 
 ## Goal
 
@@ -12,7 +12,7 @@ Turn `agents/roadmap.md` into `skills/roadmap/SKILL.md`: the roadmap stops being
 
 ## Ubiquitous Language
 
-Terms used here, as the Compound pipeline defines them. The `.claude` project has no glossary file yet (Gap 1).
+Terms used here, as the Vanadium pipeline defines them. The `.claude` project has no glossary file yet (Gap 1).
 
 - Skill — a procedure in `skills/<name>/SKILL.md`, loaded into the caller's context. Not an agent: no isolated context, no report handed back.
 - Agent — a file in `agents/<name>.md`, launched through the Task tool in its own context, returning a report.
@@ -143,7 +143,7 @@ Claude Code skill mechanics, and what they cost here:
 ## Acceptance Criteria
 
 - AC-ROADMAP-01: Given Moka in a project with a `ROADMAP.md`, when she runs `/roadmap sync`, then the statuses are recomputed in her own session with no subagent launched, and the run ends on a proposed `chore(roadmap):` message with nothing committed.
-- AC-ROADMAP-02: Given Moka in `.claude` where no `ROADMAP.md` exists, when she runs `roadmap add compound-cli`, then the file is created with the `# Roadmap` header and the entry; when she instead runs `roadmap next`, then she gets "no ROADMAP.md" and no file is written.
+- AC-ROADMAP-02: Given Moka in `.claude` where no `ROADMAP.md` exists, when she runs `roadmap add vanadium-cli`, then the file is created with the `# Roadmap` header and the entry; when she instead runs `roadmap next`, then she gets "no ROADMAP.md" and no file is written.
 - AC-ROADMAP-03: Given a feature whose story is LANDED, when `roadmap done <feature>` runs, then the item and its fields are removed, the dependents it unblocks are listed, and no `status: done` is written anywhere.
 - AC-ROADMAP-04: Given a v2 item with no `depends_on:` and no `on_hold:` while a v0.8 item is still todo, when `roadmap next` runs, then the v2 item is among the candidates.
 - AC-ROADMAP-05: Given an item carrying `on_hold: waiting for the partner API docs` whose story is now ACTIVE, when `roadmap sync` runs, then the hold and its reason are untouched and the status stays `on_hold`.

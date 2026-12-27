@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 const repoRoot = "../../.."
@@ -17,13 +18,18 @@ func formerAgent(e ev, agentType string) ev {
 	return e
 }
 
+var (
+	formerBoss   = formernames.Abbrev() + ":boss"
+	formerTddman = formernames.Abbrev() + ":tddman"
+)
+
 func TestTheFormerPrefixIsClassifiedOther(t *testing.T) {
 	cases := map[string]Caller{
-		"vanadium:boss":    Boss,
-		"vanadium:tddman":  PluginAgent,
-		"rbc:boss":         Other,
-		"rbc:tddman":       Other,
-		"rb-compound:boss": Other,
+		"vanadium:boss":                    Boss,
+		"vanadium:tddman":                  PluginAgent,
+		formerBoss:                         Other,
+		formerTddman:                       Other,
+		formernames.Repository() + ":boss": Other,
 	}
 	for agentType, want := range cases {
 		if got := classify(Event{AgentID: "a", AgentType: agentType}); got != want {
@@ -34,8 +40,8 @@ func TestTheFormerPrefixIsClassifiedOther(t *testing.T) {
 
 func TestTheTurnEndGuardLetsAFormerBossThrough(t *testing.T) {
 	dir, store := enforcedRepo(t)
-	assertSilent(t, dir, formerAgent(turnEnd(ev{"hook_event_name": "SubagentStop"}), "rbc:boss"))
-	assertSilent(t, dir, formerAgent(tool("SubagentHandback", ev{"message": "done"}), "rbc:boss"))
+	assertSilent(t, dir, formerAgent(turnEnd(ev{"hook_event_name": "SubagentStop"}), formerBoss))
+	assertSilent(t, dir, formerAgent(tool("SubagentHandback", ev{"message": "done"}), formerBoss))
 	if relaunches(t, store) != 0 {
 		t.Error("counted")
 	}
@@ -43,20 +49,20 @@ func TestTheTurnEndGuardLetsAFormerBossThrough(t *testing.T) {
 
 func TestTheQuestionGuardLetsAFormerBossThrough(t *testing.T) {
 	dir, _ := enforcedRepo(t)
-	assertSilent(t, dir, formerAgent(tool("AskUserQuestion", ev{}), "rbc:boss"))
+	assertSilent(t, dir, formerAgent(tool("AskUserQuestion", ev{}), formerBoss))
 }
 
 func TestTheStatusGuardLetsAFormerAgentThrough(t *testing.T) {
 	dir, _ := enforcedRepo(t)
-	assertSilent(t, dir, formerAgent(tool("SubagentHandback", ev{"message": "no status"}), "rbc:tddman"))
-	assertSilent(t, dir, formerAgent(ev{"hook_event_name": "SubagentStop", "last_assistant_message": "no status"}, "rbc:tddman"))
+	assertSilent(t, dir, formerAgent(tool("SubagentHandback", ev{"message": "no status"}), formerTddman))
+	assertSilent(t, dir, formerAgent(ev{"hook_event_name": "SubagentStop", "last_assistant_message": "no status"}, formerTddman))
 }
 
 func TestTheRunReportGuardsLetAFormerAgentThrough(t *testing.T) {
 	dir, _ := enforcedRepo(t)
 	for _, e := range []ev{
-		formerAgent(ev{"hook_event_name": "SubagentStart"}, "rbc:tddman"),
-		formerAgent(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"}), "rbc:tddman"),
+		formerAgent(ev{"hook_event_name": "SubagentStart"}, formerTddman),
+		formerAgent(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"}), formerTddman),
 	} {
 		code, out, errOut := runAt(t, dir, clock, e)
 		silent(t, code, out, errOut)
@@ -76,11 +82,12 @@ func TestARunOwnedByAnotherSessionDoesNotBindTheRenamedBoss(t *testing.T) {
 	}
 }
 
-func TestTheWelcomeNamesVanadiumAndTheRename(t *testing.T) {
-	for _, want := range []string{"Welcome to Vanadium", "https://www.robusta.build/vanadium", "rbc"} {
-		if !strings.Contains(welcomeMessage, want) {
-			t.Errorf("welcome lacks %q: %q", want, welcomeMessage)
-		}
+func TestTheWelcomeNamesVanadiumAndNoFormerName(t *testing.T) {
+	if !strings.HasPrefix(welcomeMessage, "Welcome to Vanadium: https://www.robusta.build/vanadium. ") {
+		t.Errorf("%q", welcomeMessage)
+	}
+	if strings.Contains(strings.ToLower(welcomeMessage), formernames.Abbrev()) {
+		t.Errorf("welcome names the former plugin: %q", welcomeMessage)
 	}
 	if welcomeMarker != "welcome-shown" {
 		t.Errorf("marker %q", welcomeMarker)

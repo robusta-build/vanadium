@@ -32,6 +32,9 @@
 //
 // Design: features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-61, R-EXECUTABLE_FORMATS-62
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-41
 package frontmatter
 
 import (
@@ -105,7 +108,7 @@ const versionKey = version.Key
 
 var keys = []string{versionKey, "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 
-var legacyNames = map[string][]string{"resolved": {"reintegration"}, versionKey: {version.FormerKey}}
+var legacyNames = map[string][]string{"resolved": {"reintegration"}}
 
 // Keys returns the 14 known keys in writing order.
 func Keys() []string { return append([]string(nil), keys...) }

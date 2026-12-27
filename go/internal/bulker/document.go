@@ -9,7 +9,7 @@ import (
 )
 
 // frontmatterOf reads the metadata only: Parse runs on the whole text, its repairs are ignored, a refusal or an infix outside
-// the grammar is one warning and the body is read instead. sourceVersion is the version key, else its former name, "" when absent.
+// the grammar is one warning and the body is read instead. sourceVersion is the version key, "" when absent.
 func frontmatterOf(text, path string) (found, sourceVersion string, warnings []string) {
 	doc, _, err := frontmatter.Parse(text)
 	if err != nil {

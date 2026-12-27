@@ -194,7 +194,6 @@ The Go executables compile in `go.yaml.in/yaml/v3` v3.0.6, licensed under MIT an
 Set the license number in a session with `/plugin configure vanadium@robusta-build` (masked input), or from a shell with `claude plugin configure vanadium@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
 
 - The `/plugin install` dialog shows the `license_number` field, optional: leave it empty for noncommercial use.
-- Form: `VAN-XXXXX-XXXXX-XXXXX-C`. Case, spaces and dashes are ignored. A number in `RBC-XXXXX-XXXXX-XXXXX-C` stays valid: `RBC-<body>` and `VAN-<body>` are the same license.
-- A `VAN-` number needs this version or a later one. An older version refuses it with the reminder `it does not start with RBC`: update the plugin.
+- Form: `VAN-XXXXX-XXXXX-XXXXX-C`. Case, spaces and dashes are ignored.
 - A number never expires. The hook reads it locally, with no network and no server.
 - Without a valid number, about one session in 40 shows a one-line reminder at startup, never in `claude -p` or CI. Nothing is blocked.

@@ -11,25 +11,19 @@ import (
 
 const (
 	welcomeMarker  = "welcome-shown"
-	welcomeMessage = "Welcome to Vanadium, the plugin formerly named rbc: https://www.robusta.build/vanadium. An optional vanadium.yaml at the project root sets agent levels and harness defaults; vanadium config init writes its template."
+	welcomeMessage = "Welcome to Vanadium: https://www.robusta.build/vanadium. An optional vanadium.yaml at the project root sets agent levels and harness defaults; vanadium config init writes its template."
 )
 
-// levels reads vanadium.yaml at this event: the table of the overridden agents, the warning of an invalid file, and the line of a former file left.
+// levels reads vanadium.yaml at this event: the table of the overridden agents and the warning of an invalid file.
 func levels(deps Deps, cwd string) (table, warning string) {
-	var former string
-	if deps.Former != nil {
-		if _, ok := deps.Former(cwd); ok {
-			former = config.FormerLine()
-		}
-	}
 	if deps.Config == nil {
-		return "", former
+		return "", ""
 	}
 	cfg, err := deps.Config(cwd)
 	if err != nil {
-		return "", joinLines(former, config.Line(err)+"; agent levels not injected")
+		return "", config.Line(err) + "; agent levels not injected"
 	}
-	return levelsTable(cfg), former
+	return levelsTable(cfg), ""
 }
 
 func levelsTable(cfg config.Config) string {

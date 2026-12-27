@@ -8,6 +8,9 @@
 //
 // Design: features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-02, R-EXECUTABLE_FORMATS-04, R-EXECUTABLE_FORMATS-61
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-41
 package version
 
 // Version is semver without the v of the tag: "0.1.0-rc.3".
@@ -15,9 +18,6 @@ type Version = string
 
 // Key is the name of the key that opens the YAML documents the Go writes.
 const Key = "vanadium"
-
-// FormerKey is the former name of Key: read, never written.
-const FormerKey = "rbc"
 
 // Dev is the version of an executable built outside a tag.
 const Dev Version = "0.0.0-dev"

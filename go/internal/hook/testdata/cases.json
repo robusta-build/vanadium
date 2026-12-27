@@ -164,15 +164,6 @@
     "draw": 0
   },
   {
-    "name": "lic-valid",
-    "skill": "basic",
-    "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789Z-T"
-    },
-    "stdin": "{\"source\":\"startup\"}",
-    "draw": 0
-  },
-  {
     "name": "lic-lower",
     "skill": "basic",
     "env": {
@@ -191,28 +182,10 @@
     "draw": 0
   },
   {
-    "name": "lic-en-dash",
-    "skill": "basic",
-    "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC–12345—ABCDE‐6789Z‑T"
-    },
-    "stdin": "{\"source\":\"startup\"}",
-    "draw": 0
-  },
-  {
     "name": "lic-nbsp",
     "skill": "basic",
     "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC 12345 ABCDE 6789Z T"
-    },
-    "stdin": "{\"source\":\"startup\"}",
-    "draw": 0
-  },
-  {
-    "name": "lic-bom",
-    "skill": "basic",
-    "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "﻿RBC-12345-ABCDE-6789Z-T"
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN 12345 ABCDE 6789Z T"
     },
     "stdin": "{\"source\":\"startup\"}",
     "draw": 0
@@ -222,33 +195,6 @@
     "skill": "basic",
     "env": {
       "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBX-12345-ABCDE-6789Z-T"
-    },
-    "stdin": "{\"source\":\"startup\"}",
-    "draw": 0
-  },
-  {
-    "name": "lic-refused-length",
-    "skill": "basic",
-    "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-1234-ABCDE-6789Z-T"
-    },
-    "stdin": "{\"source\":\"startup\"}",
-    "draw": 0
-  },
-  {
-    "name": "lic-refused-character",
-    "skill": "basic",
-    "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789*-T"
-    },
-    "stdin": "{\"source\":\"startup\"}",
-    "draw": 0
-  },
-  {
-    "name": "lic-refused-check",
-    "skill": "basic",
-    "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789Z-U"
     },
     "stdin": "{\"source\":\"startup\"}",
     "draw": 0

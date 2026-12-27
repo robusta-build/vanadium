@@ -56,7 +56,7 @@ In this order:
 - `question`, `proposition`, `rationale`, `rloq` — present when the source entry carries the line, `""` for an empty one. `rloq` is a string (`"true"`), never a boolean.
 - `route` — present only when the source entry carries a Route line.
 - `answer` — present once filled.
-- `vanadium` — the version key of the source document, read under `vanadium`, else `rbc`; absent when it has neither.
+- `vanadium` — the version key of the source document; absent when it has none.
 - Unknown keys — kept with their value, in their read order, while the entry stays in the bulk.
 
 ## Values
@@ -65,7 +65,7 @@ In this order:
 
 ## Reading
 
-The reading is lenient. A text field reads as the text of its scalar whatever type YAML resolves (`answer: 2026` reads `2026`); `null` reads absent. The keys outside the entry texts (`source`, `key`, `question`, `proposition`, `rationale`, `rloq`, `route`, `answer`) are never checked: absent, of another type or of another version, they read without error, refusal or warning. Versions are never compared. The file carries no format number: a 0.3 file has the version key `vanadium`, a 0.2 file `rbc`, at the root and in its entries. A 0.2 file reads without warning and is rewritten in 0.3 at the next run, even when nothing else changed; a file carrying both keys keeps `vanadium`.
+The reading is lenient. A text field reads as the text of its scalar whatever type YAML resolves (`answer: 2026` reads `2026`); `null` reads absent. The keys outside the entry texts (`source`, `key`, `question`, `proposition`, `rationale`, `rloq`, `route`, `answer`) are never checked: absent, of another type or of another version, they read without error, refusal or warning. Versions are never compared. The version key is `vanadium`, at the root and in the entries; any other key is an unknown key, kept as it is.
 
 Refused, nothing written, exit 3 in `vanadium bulker resolve` and 1 in a gathering or a conversion:
 
