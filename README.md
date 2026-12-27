@@ -178,7 +178,7 @@ Try it first, then €20, once.
 Releases are git tags, listed on the [tags page](https://github.com/robusta-build/vanadium/tags). To pin one, add the marketplace with its tag:
 
 ```
-/plugin marketplace add robusta-build/vanadium#v0.1.0-rc.3
+/plugin marketplace add robusta-build/vanadium#v0.1.0-rc.4
 ```
 
 Without a tag, the plugin follows the commits of `main`, fetched by `/plugin marketplace update robusta-build`. To change tag, run `/plugin marketplace remove robusta-build`, which also uninstalls the plugin and its license number, then add the marketplace with the new tag and install the plugin again. The new content loads at the next session.
