@@ -1,8 +1,9 @@
 ---
 feature: license-prefix
 infix: LICENSE_PREFIX
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-27'
+commit: 'bee815d'
 sources: '[story](license-prefix.story.md), [brainstorm](license-prefix.brainstorm.md), [epic](../vanadium-rename.epic.md)'
 ---
 
