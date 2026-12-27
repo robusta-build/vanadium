@@ -1,9 +1,10 @@
 ---
 feature: executable-formats
 infix: EXECUTABLE_FORMATS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-27'
+commit: '260abbd'
 resolved: '2026-12-27'
-dependsOn: plugin-names
 ---
 
 # Story : The executable and its file formats are called vanadium
@@ -14,44 +15,31 @@ As a user of Vanadium, or as the author of a tool that calls it, I want the exec
 
 ## Context & goal
 
-After plugin-names, the plugin is `vanadium` but its executable, its project file and its formats still say `rbc`. This story renames them:
+The executable `go/bin/rbc` becomes `go/bin/vanadium`, without an alias, in one block with `hooks/hooks.json` and the agents and skills that call it. The project file becomes `vanadium.yaml` (a left `rbc.yaml` is named, never read), the audit folder `vanadium-audit/`, the version key `vanadium` with `rbc` read as its former name, the YAML bulk goes to 0.3, and the Go module path becomes `github.com/robusta-build/vanadium/go`. The former-names search also covers `rbc` alone and `rb-compound`.
 
-- executable `go/bin/rbc` → `go/bin/vanadium`, with its platform binaries and its messages; `rbc` disappears at once, without an alias
-- project file `rbc.yaml` → `vanadium.yaml`; the former file is no longer read, but named by a message
-- audit folder `rbc-audit/` → `vanadium-audit/`; a journal already in `rbc-audit/` stays in place, neither read nor deleted, and new lines go to `vanadium-audit/`
-- version key `rbc` → `vanadium` in the frontmatter, the project file and the YAML bulk, whose format goes from 0.2 to 0.3; `rbc` is still read as its former name
-- Go module path → `github.com/robusta-build/vanadium/go`; the repository address in the documentation follows
+## Delivered
 
-It is one block: `go/bin`, the 12 calls of `hooks/hooks.json`, the agents (boss, bulkman, storyman) and the skill `frontmatter`, which call the executable by its path. A part left behind stops the hooks or the agents.
+### Requirements
 
-Two parts fail without an error when they are forgotten:
+- R-EXECUTABLE_FORMATS-01: `go/bin` holds `vanadium`, `vanadium.exe` and `vanadium-<os>-<arch>[.exe]` for the five platforms, and no file named `rbc*`.
+- R-EXECUTABLE_FORMATS-02: `vanadium version` prints `vanadium <os>/<arch> <version> <sources prefix>`, `<version>` being the last release tag without its `v`; a test of `cmd/build` asserts the `-X` path uses the module path of `go.mod` and package `version`.
+- R-EXECUTABLE_FORMATS-03: every message, usage line and launcher error of the executable says `vanadium` where it said `rbc`; subcommands, flags, exit codes and stdout formats are unchanged.
+- R-EXECUTABLE_FORMATS-04: the module path is `github.com/robusta-build/vanadium/go`; the entry point is `go/cmd/vanadium`, the launcher script `vanadium.sh`, the version package `go/internal/version`.
+- R-EXECUTABLE_FORMATS-21: the configuration is read from `vanadium.yaml` only; an `rbc.yaml` is never read, so alone it applies no setting and leaves the audit off.
+- R-EXECUTABLE_FORMATS-22: a left `rbc.yaml` is named by one line, `rbc.yaml: no longer read, rename it vanadium.yaml`, at session start (system message), by `config check` (stdout, exit 1, checked before `vanadium.yaml`) and by `config init` (stderr, exit 1, nothing written).
+- R-EXECUTABLE_FORMATS-23: next to a `vanadium.yaml`, a left `rbc.yaml` is still named and `vanadium.yaml` alone applies.
+- R-EXECUTABLE_FORMATS-24: `config init` writes `vanadium: <version>` first; the decoder accepts the top-level keys `vanadium` and `rbc`, so an `rbc.yaml` renamed by hand is valid as it is.
+- R-EXECUTABLE_FORMATS-41: the journal and the live trace go to `$CLAUDE_PLUGIN_DATA/vanadium-audit/` and `vanadium-audit/live`, with the lines of today.
+- R-EXECUTABLE_FORMATS-42: the shell reader journals the bulker commands of the program name `vanadium` only; a call to `rbc` writes no line.
+- R-EXECUTABLE_FORMATS-61: the version key is `vanadium`, first in each frontmatter block, `vanadium.yaml` and YAML bulk the executable writes; `rbc` is read as its legacy name, `vanadium` winning when both are present.
+- R-EXECUTABLE_FORMATS-62: a block or entry rewritten by the executable carries the key once, as `vanadium`; `frontmatter check` reports neither key, alone or together.
+- R-EXECUTABLE_FORMATS-63: the YAML bulk 0.3 writes `vanadium` as its first key and, per entry, the source's version read through `Lookup("vanadium")`, absent when the source has none; every other byte rule of 0.2 is unchanged, JSON report `version: 2` included.
+- R-EXECUTABLE_FORMATS-64: `bulker` and `bulker resolve` read 0.2 and 0.3 without warning, rewrite a 0.2 file in 0.3 at the first run and write nothing at the second; a 0.1 file stays refused, its message naming `vanadium bulker <target> --yaml`.
+- R-EXECUTABLE_FORMATS-81: `hooks/hooks.json`, agents `boss`, `bulkman`, `storyman`, skill `frontmatter` and the documentation of the story's plan call `go/bin/vanadium` (`vanadium.exe` on Windows), in the same commit as `go/bin`.
+- R-EXECUTABLE_FORMATS-82: the former-names test of plugin-names also searches `rbc` (case-sensitive, word-bounded, separate from the `RBC` search of license-prefix) and `rb-compound`, over the text of tracked files outside `features/` and over every tracked file name; the binaries of `go/bin` are searched by file name only, never by their bytes, which compile the sources already searched; allowed places, listed one by one: the readers of the former key and file (`version.FormerKey`, `config.FormerFile`, `frontmatter` legacy names, `bulker` root-key read), the `renames` entry of the marketplace manifest, `docs/optimization` (reads the former prefixes of transcripts), the documents that explain the former names, and `rooftop.yaml`, whose project name `rb-compound` keys the skyscraper registry and moves with the repository rename of rename-release.
+- R-EXECUTABLE_FORMATS-83: the root note `rb-compound.archi.md` becomes `vanadium.archi.md`, its links follow; the repository address in the documentation becomes `robusta-build/vanadium`.
 
-- the audit recognises the plugin's own commands by the program name `rbc`
-- the build links the version through the Go module path: with the former path, the executable reports `0.0.0-dev` and writes it in every document
-
-The internal names follow, so that the search for former names lists no place for nothing: entry point `go/cmd/vanadium`, launcher `vanadium.sh`, its note `vanadium.archi.md`, package `rbcversion` renamed `version`. The audit recognises only the program name `vanadium`: a call to the `rbc` of a former plugin folder is the former product's action.
-
-## YAML bulk: from 0.2 to 0.3
-
-What changes in `<epic>.bulk.yaml`:
-
-- the first key of the file: `rbc` → `vanadium`, the version of the executable that wrote it
-- in each entry, the version of the source document: `rbc` → `vanadium`, whichever of the two names the source carries; same place, still absent when the source has none
-
-A 0.2 file is rewritten in 0.3 at the first run, even when nothing else changed; the following runs write nothing.
-
-Nothing else changes: file name, other keys, order, quoting, refusals, exit codes, JSON report (`version: 2`). The file carries no format number: a client recognises 0.3 by the key `vanadium`.
-
-What an external client gets while it has not switched:
-
-- It calls `<plugin folder>/go/bin/rbc`: the file no longer exists, and the installed folder has changed name too. A POSIX shell gives exit 127 and "no such file or directory"; a program that launches it directly gets the system's file-not-found error. Vanadium prints nothing and nothing is written. `bulker` itself only returns 0 to 4.
-- It calls a folder of the former plugin still on the machine: the former executable answers, exit 0, writes `rbc` first and keeps `vanadium` as an unknown key. The next run of `vanadium` leaves only `vanadium`.
-- It hands a 0.2 file to `vanadium bulker resolve`: exit 0, no warning, its answers are copied.
-- It looks for `rbc` in a 0.3 file: the key is absent, without an error. To read both formats, it reads `vanadium`, else `rbc`.
-
-To switch, it changes the path of the executable and the name of the version key. A file in format 0.1 stays refused (exit 3 in `resolve`, 1 in a gathering); the message now names `vanadium bulker <target> --yaml`.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-EXECUTABLE_FORMATS-1 : Given the plugin on one of its five platforms, When a user, a hook, an agent or a skill calls the executable, Then it answers as `vanadium` in its output and messages, `vanadium version` gives the version of the last release tag, and every subcommand keeps its flags and exit codes.
 - AC-EXECUTABLE_FORMATS-2 : Given a project whose `vanadium.yaml` turns the audit on, When a session works in it, Then `vanadium-audit/` receives the same lines as before the rename, those of the `vanadium bulker` commands included.
@@ -112,12 +100,12 @@ questions:
 
 ## Documentation updates
 
-- change the format to 0.3 in `go/internal/bulker/BULK-FORMAT.md`: both version keys, `rbc` read as the former name — why: the external client relies on it
-- change the version key, its order and its former name in `frontmatter.md` of the routine skill — why: other programs read the frontmatter
-- change the executable, `vanadium.yaml`, the audit folder, §External clients and the repository address in `README.md` — why: commands and paths a user copies
-- change the entries `rbc.yaml`, `rbc-audit`, version key and marketplace in `ubiquitous-language.md` of the routine skill — why: one meaning per word, under the new names
-- change the executable's name and path in `go/README.md`, `go/go.archi.md`, the archi file of the entry point (`go/cmd/vanadium`), `go/internal/bulker/README.md`, `go/internal/harness/README.md`, `hooks/README.md`, `hooks/hooks.archi.md`, `docs/boss.md` and the archi file at the root — why: they give the commands to run
+- changed the format to 0.3 in `go/internal/bulker/BULK-FORMAT.md`: both version keys, `rbc` read as the former name, 0.3 recognised by the key `vanadium`
+- changed the version key, its order and its former name in `frontmatter.md` of the routine skill
+- changed the executable, `vanadium.yaml`, the audit folder, §External clients and the repository address in `README.md`
+- changed the entries `vanadium.yaml`, `vanadium-audit`, version key and marketplace in `ubiquitous-language.md` of the routine skill
+- changed the executable's name and path in `go/README.md`, `go/go.archi.md`, `go/cmd/vanadium/vanadium.archi.md`, `go/internal/bulker/README.md`, `go/internal/harness/README.md`, `hooks/README.md`, `hooks/hooks.archi.md`, `docs/boss.md` and `vanadium.archi.md`
 
 ## Dependencies
 
-- Dep 1: plugin-names, for the plugin name `vanadium`, the routine skill's folder and the search for former names that this story extends.
+- Dep 1: plugin-names, for the plugin name `vanadium`, the routine skill's folder and the search for former names that this story extends — lifted

@@ -65,7 +65,7 @@ In this order:
 
 ## Reading
 
-The reading is lenient. A text field reads as the text of its scalar whatever type YAML resolves (`answer: 2026` reads `2026`); `null` reads absent. The keys outside the entry texts (`source`, `key`, `question`, `proposition`, `rationale`, `rloq`, `route`, `answer`) are never checked: absent, of another type or of another version, they read without error, refusal or warning. Versions are never compared. A 0.2 file, which carries the version key under its former name `rbc` at the root and in its entries, reads without warning and is rewritten in 0.3 at the next run; a file carrying both keys keeps `vanadium`.
+The reading is lenient. A text field reads as the text of its scalar whatever type YAML resolves (`answer: 2026` reads `2026`); `null` reads absent. The keys outside the entry texts (`source`, `key`, `question`, `proposition`, `rationale`, `rloq`, `route`, `answer`) are never checked: absent, of another type or of another version, they read without error, refusal or warning. Versions are never compared. The file carries no format number: a 0.3 file has the version key `vanadium`, a 0.2 file `rbc`, at the root and in its entries. A 0.2 file reads without warning and is rewritten in 0.3 at the next run, even when nothing else changed; a file carrying both keys keeps `vanadium`.
 
 Refused, nothing written, exit 3 in `vanadium bulker resolve` and 1 in a gathering or a conversion:
 

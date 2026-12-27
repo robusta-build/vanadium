@@ -4,7 +4,7 @@ The plugin executable `vanadium`, written in Go. Module `github.com/robusta-buil
 
 ## Sources
 
-- `cmd/vanadium/`: the executable. Subcommand `version` prints `vanadium <os>/<arch> <sources prefix>` and exits 0. Subcommand `frontmatter`: `migrate` and `check`, see `skills/routine/references/frontmatter.md`. Subcommand `bulker`: gathers and resolves the Open Questions & Gaps of an epic, see `internal/bulker/README.md`. Subcommand `harness`: reads and writes the state file of an ATW run, see `internal/harness/README.md`.
+- `cmd/vanadium/`: the executable. Subcommand `version` prints `vanadium <os>/<arch> <version> <sources prefix>` and exits 0. Subcommand `frontmatter`: `migrate` and `check`, see `skills/routine/references/frontmatter.md`. Subcommand `bulker`: gathers and resolves the Open Questions & Gaps of an epic, see `internal/bulker/README.md`. Subcommand `harness`: reads and writes the state file of an ATW run, see `internal/harness/README.md`.
 - `cmd/launch/`: the Windows entry, `vanadium.exe`. It starts the executable of the declared architecture next to itself.
 - `cmd/launch/vanadium.sh`: the macOS and Linux entry, a `/bin/sh` script. It starts the executable of `uname` architecture.
 - `cmd/build/`: build tooling, `build` and `check`. Maintainer only, nothing calls it at run time.

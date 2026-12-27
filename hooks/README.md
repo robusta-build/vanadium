@@ -1,8 +1,8 @@
 # hooks
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-27
 
-`hooks.json` runs `go/bin/vanadium hook` on the events listed in the Hooks section of `docs/boss.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files, so Nicolas copies the template into his settings by hand.
+`hooks.json` runs `go/bin/vanadium hook` on the events listed in the Hooks section of `docs/boss.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files: see Permissions.
 
 ## Audit
 

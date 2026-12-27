@@ -22,7 +22,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - bulk — the one-pass arbitration worklist of an epic. Its Markdown form, `<epic>.bulk.md`, is edited by hand; its other form is described by `vanadium:bulkman`. A productivity tool, not a source of truth: the source document owns the question and the Answer, the bulk carries an Answer until it is copied.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: one entry per bug. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
 - document owner — the agent whose `Owns:` (`## Document access` of its file in `agents/`) names the genre of a document. A brainstorm and a bulk have none: a brainstorm content goes to storyman.
-- version key — the `vanadium` key, first in the frontmatter or the YAML document, holding the semver of the Vanadium version that wrote it (`0.1.0-rc.3`). Written by the Go only. Its former name `rbc` is still read. Evidence: `go/internal/version/version.go`.
+- version key — the `vanadium` key, first in the frontmatter or the YAML document, holding the semver of the Vanadium version that wrote it (`0.1.0-rc.3`). Written by the Go only. Its former name `rbc` is read too. Evidence: `go/internal/version/version.go`.
 - archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
 

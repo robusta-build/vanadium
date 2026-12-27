@@ -1,8 +1,9 @@
 ---
 feature: executable-formats
 infix: EXECUTABLE_FORMATS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-27'
+commit: '260abbd'
 sources: '[story](executable-formats.story.md), [brainstorm](executable-formats.brainstorm.md), [epic](../vanadium-rename.epic.md)'
 ---
 

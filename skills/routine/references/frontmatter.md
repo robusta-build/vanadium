@@ -1,8 +1,8 @@
 # Frontmatter of the Vanadium documents
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-27
 
-Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see the table at the end; the French and English series of body headers stay in `headers.md`.
+Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see §Markers to keys; the French and English series of body headers stay in `headers.md`.
 
 ## Read and write
 
@@ -54,7 +54,7 @@ The rules an agent follows on a document's frontmatter. A subagent reads this se
 
 - The writer knows the 14 keys whatever the kind of the document.
 - Key order: `vanadium`, `feature`, `epic`, `infix`, `ticket`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
-- `vanadium` is the version key: the version of Vanadium that wrote the block, in semver without the `v` (`0.1.0-rc.3`), or `0.0.0-dev` outside a git tag. The Go writes it on every block it writes or rewrites; an agent never writes it, and a body rewrite leaves the key as found. A hand-written `vanadium` moves to first position on rewrite. Its former name `rbc` is read as a legacy name, `vanadium` winning when both are present; a block the Go rewrites carries `vanadium` only. No tool checks it, and documents written before the key carry none.
+- `vanadium` is the version key: the version of Vanadium that wrote the block, in semver without the `v` (`0.1.0-rc.3`), or `0.0.0-dev` outside a git tag. The Go writes it on every block it writes or rewrites; an agent never writes it, and a body rewrite leaves the key as found. A hand-written `vanadium` moves to first position on rewrite. Its former name `rbc` is read too, `vanadium` winning when both are present; a block the Go rewrites carries `vanadium` only. No tool checks it, and documents written before the key carry none.
 - Quoting: single quotes, an inner `'` doubled. Always on `statusDate`, `commit`, `branch`, `resolved` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `resolved` stays.
 - An unknown key read without repair is kept byte for byte.
