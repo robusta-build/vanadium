@@ -1,10 +1,10 @@
-# RB Compound
+# Vanadium
 
-Enterprise grade agents suite for Claude Code. RB Compound writes the documents, the code and the decisions into your repository, each in its place: the next agent starts from them, and so do you.
+Enterprise grade agents suite for Claude Code. Vanadium writes the documents, the code and the decisions into your repository, each in its place: the next agent starts from them, and so do you.
 
 The longer you build, the better your agents get.
 
-RB Compound is not open source. Its code is public under PolyForm Noncommercial 1.0.0: free for noncommercial use, €20 once per developer for commercial use, see [Price](#price).
+Vanadium is not open source. Its code is public under PolyForm Noncommercial 1.0.0: free for noncommercial use, €20 once per developer for commercial use, see [Price](#price).
 
 Documentation: [the agents](docs/agents.md), [boss](docs/boss.md).
 
@@ -14,12 +14,12 @@ In a Claude Code session:
 
 ```
 /plugin marketplace add robusta-build/rb-compound
-/plugin install rbc@robusta-build
+/plugin install vanadium@robusta-build
 ```
 
-The plugin is `rbc`, its marketplace `robusta-build`. Its harness `rbc` ships built for macOS (Intel, ARM), Windows (x64, ARM) and Linux x64: nothing else to install.
+The plugin is `vanadium`, its marketplace `robusta-build`. Its harness `rbc` ships built for macOS (Intel, ARM), Windows (x64, ARM) and Linux x64: nothing else to install.
 
-## RBC Documents
+## Vanadium Documents
 
 By default, the epic is the unit of work for humans, the story the unit of work for agents.
 
@@ -66,7 +66,7 @@ storyman submit insert-speed                       # the docs updated, the story
 
 Every agent and its commands: [docs/agents.md](docs/agents.md).
 
-Each agent file declares the documents it owns, edits and reads (`## Document access`) and what resolve does on them (`## Resolve policy`). A project CLAUDE.md may redefine either section of an agent by its exact title, such as `storyman §Resolve policy`: the rules are in [document-access.md](skills/compound-routine/references/document-access.md).
+Each agent file declares the documents it owns, edits and reads (`## Document access`) and what resolve does on them (`## Resolve policy`). A project CLAUDE.md may redefine either section of an agent by its exact title, such as `storyman §Resolve policy`: the rules are in [document-access.md](skills/routine/references/document-access.md).
 
 ## Open questions
 
@@ -104,7 +104,7 @@ The `resolve` action on a document integrates the Answer into the appropriate do
 
 ![boss: one pipeline, three ways to run it](assets/boss.png)
 
-boss runs the agents in your place. It answers the questions a Proposition settles, signs each answer, leaves you the rest, and commits after each step on the current branch. RBC imposes no Git flow and integrates nothing back. It never pushes, pmf apart.
+boss runs the agents in your place. It answers the questions a Proposition settles, signs each answer, leaves you the rest, and commits after each step on the current branch. Vanadium imposes no Git flow and integrates nothing back. It never pushes, pmf apart.
 
 - Until the first RLOQ: `boss benchmark`, the default. Each story goes up to its design, assuming the Propositions, and stops before the code while an RLOQ is pending. Answer it, then run the same command again.
 - Up to your stop: `boss benchmark until design`. The steps are story, brainstorm, design, code and submit.
@@ -119,7 +119,7 @@ boss atw benchmark
 
 `boss resolve <integration-source>` integrates answers, and any other content, from an epic, a story or a source the main agent read (a tool server, a URL, a document path) into the current epic: answers land in their entry, the rest goes to the owner of its landing document.
 
-The merge, `storyman done`, `storyman cancel`, `epicman done` and `epicman cancel` stay yours. boss ships with RB Compound, same version, same license. Modes, stops, commits and report: [docs/boss.md](docs/boss.md).
+The merge, `storyman done`, `storyman cancel`, `epicman done` and `epicman cancel` stay yours. boss ships with Vanadium, same version, same license. Modes, stops, commits and report: [docs/boss.md](docs/boss.md).
 
 ## pmf: programming, motherfucker
 
@@ -164,7 +164,7 @@ rbc bulker show <epic folder>
 
 `rbc` is the harness in `go/bin/` of the plugin. The YAML bulk comes out on stdout, the JSON report on stderr, and no file is written. To answer, the external client fills the `Answer:` line of the entry in its source document.
 
-The bulk as a file, `<epic>.bulk.yaml`, comes from `rbc:bulkman <epic> yaml` in a session, or from `rbc bulker <epic folder> --yaml` in a shell. The external client fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the file is rebuilt by every run of bulker but `show`, the resync of boss included.
+The bulk as a file, `<epic>.bulk.yaml`, comes from `vanadium:bulkman <epic> yaml` in a session, or from `rbc bulker <epic folder> --yaml` in a shell. The external client fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the file is rebuilt by every run of bulker but `show`, the resync of boss included.
 
 Format: [BULK-FORMAT.md](go/internal/bulker/BULK-FORMAT.md). Reading the two outputs: [Output of `show`](go/internal/bulker/README.md#output-of-show).
 
@@ -195,7 +195,7 @@ The full text is in `LICENSE`.
 
 The Go executables compile in `go.yaml.in/yaml/v3` v3.0.6, licensed under MIT and Apache 2.0; the module ships its `LICENSE` and `NOTICE`.
 
-Set the license number in a session with `/plugin configure rbc@robusta-build` (masked input), or from a shell with `claude plugin configure rbc@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
+Set the license number in a session with `/plugin configure vanadium@robusta-build` (masked input), or from a shell with `claude plugin configure vanadium@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
 
 - The `/plugin install` dialog shows the `license_number` field, optional: leave it empty for noncommercial use.
 - Form: `RBC-XXXXX-XXXXX-XXXXX-C`. Case, spaces and dashes are ignored.

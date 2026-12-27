@@ -10,7 +10,7 @@ import (
 
 const version = "0.7.0"
 
-const usage = `bulker — the Compound bulk round trip, as a deterministic command
+const usage = `bulker — the Vanadium bulk round trip, as a deterministic command
 
   bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
   bulker show <target>                                                       print the YAML bulk on stdout and the JSON report on stderr

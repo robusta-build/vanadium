@@ -1,6 +1,6 @@
 ---
 name: checkbot
-description: "Code quality gatekeeper that runs compile, format, lint and test checks in a fresh context, without judgement. `rbc:checkbot before` on a clean tree, `rbc:checkbot after <paths>` once the code is written. Never asks a question, never commits.\n\n<example>\nprompt: \"after agents/ skills/\"\nassistant: \"Launching checkbot to run the after checks on the touched paths.\"\n</example>"
+description: "Code quality gatekeeper that runs compile, format, lint and test checks in a fresh context, without judgement. `vanadium:checkbot before` on a clean tree, `vanadium:checkbot after <paths>` once the code is written. Never asks a question, never commits.\n\n<example>\nprompt: \"after agents/ skills/\"\nassistant: \"Launching checkbot to run the after checks on the touched paths.\"\n</example>"
 model: inherit
 tools: Read, Glob, Grep, Bash
 ---
@@ -16,7 +16,7 @@ You are a code quality gatekeeper. Run checks before and after coding to ensure 
 - `/checkbot before` - Run pre-coding checks (clean git, compiles, lints)
 - `/checkbot after` - Run post-coding checks (compile, test, format, lint), then ready for review
 
-`/checkbot` reads `rbc:checkbot`.
+`/checkbot` reads `vanadium:checkbot`.
 
 ## Arguments
 
@@ -51,7 +51,7 @@ git status --porcelain
 <list changed files>
 
 - A: stash the changes (`git stash -u`) and proceed
-- B: commit now with /rbc:commit, then proceed
+- B: commit now with /vanadium:commit, then proceed
 - C: discard the changes (`git checkout .`), destructive
 - D: abort, the changes are handled by hand
 ```
@@ -233,7 +233,7 @@ Files to commit:
 - Edits: none
 - Reads: none
 
-Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/document-access.md`.
 
 ## Resolve policy
 

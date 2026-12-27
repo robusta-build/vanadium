@@ -1,6 +1,6 @@
 # Fix loop (ATW)
 
-Design: features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md (R-FIXMANBUDGETS-42 to R-FIXMANBUDGETS-53). Read with Read by the Boss in an ATW run.
+Design: features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md (R-FIXMANBUDGETS-42 to R-FIXMANBUDGETS-53). Read with Read by the Boss in an ATW run, and by the main agent outside ATW for the red test impossible stop of §Rules.
 
 ## Ladder
 
@@ -16,9 +16,10 @@ type LoopAttempt = { bug: string; rung: Rung; model: Tier; changed: string } // 
 - Routing: the Boss reads the entry and the project's test configuration. Covered (a file is source or test code of an app or module whose build manifest, CLAUDE.md or README names a test command; documentation and agent prose are never covered) or in doubt: tddman. Not covered: codebot.
 - Red test, covered entry, before attempt 1: one launch of tddman (`Mode: atw`, `<fix path> <key>`, `Red test only`, its frontmatter model). No `harness attempt` precedes it, it counts no round, it is not a relaunch of §Sub-agent contract's bound. Its report line `Red test: <path>::<test name> — <failure seen>` feeds each attempt.
 - Red test impossible (`Red test: impossible — <cause>` and `Tried: <what>` in the report): no relaunch, no `harness attempt`, `harness stop --motive 7 --detail "<fix key>: test rouge impossible"` (`--story <story>` when the bug belongs to a story); §Submit with fix does not apply. Three solutions, in this order, as commands for Nicolas, none picked, no RLOQ:
-  1. Nicolas writes or names the test: `rbc:tddman <fix path> <key> LFG fast` with the line `Red test: <path>::<test name>`; no round counted for what happened before the test.
+  1. Nicolas writes or names the test: `vanadium:tddman <fix path> <key> LFG fast` with the line `Red test: <path>::<test name>`; no round counted for what happened before the test.
   2. The fix stays captured and open: nothing to run.
-  3. Forced, without test: `rbc:codebot <fix path> <key> LFG fast` with the line `No red test: forced by Nicolas`.
+  3. Forced, without test: `vanadium:codebot <fix path> <key> LFG fast` with the line `No red test: forced by Nicolas`.
+  Outside ATW, the main agent stops the same way and offers the same three solutions, without `harness stop`: the stop carries no motive and the entry stays open.
 - Attempt 1: tddman on the fix entry (covered) or codebot (not covered), its frontmatter model, `--changed ""`.
 - Before each correction, `harness attempt --bug <key> --model <id> --changed "<what differs>"`. Exit 0: launch tddman on the fix entry, with that model (`Mode: atw`, `<fix path> <key> LFG fast`, the line `Red test: <ref>` copied from the red-test report); on an uncovered entry, codebot, then the checkbot it returns. Exit 1 with a stdout line: a refusal.
 - Each failed attempt climbs one rung, never back, never skipped by choice:
@@ -40,10 +41,10 @@ type LoopAttempt = { bug: string; rung: Rung; model: Tier; changed: string } // 
 
 Design: features/agent-iteration/submit-with-fix/submit-with-fix.design.md (R-SUBMITFIX-01 to R-SUBMITFIX-07). Only in an ATW run, at the nicolas rung of a story bug.
 
-1. `rbc:checkbot after <paths>` on the tree. Red: motive 7 as above, nothing else changes.
+1. `vanadium:checkbot after <paths>` on the tree. Red: motive 7 as above, nothing else changes.
 2. One commit `fix(<story>): <key> left open`: the tree, with the code of the failed attempts and the fix document. The attempts are never discarded back to the implementation commit. No test is skipped, deleted or marked as an expected failure to get the green.
 3. Phase 7 for the story, its second line followed by `Open fix: <key>`; the commit sha of step 2 is its `<sha>`. No `harness stop`.
 4. The next story starts. A story that depends on this one is not skipped: it starts under the lock of the epic, a SUBMITTED story counting as submitted. Checkbot runs as today for the stories that follow.
 5. Phase 8 story lines `submitted with fix <key>` and `inherits <key> from <story>` come from `harness check fixes <epic path>` run at Phase 8, never from the conversation.
 
-Unchanged: motives 1 to 6, an agent BLOCKED before any implementation commit, the design check still failing, a `ci: failed` bug, a `rbc:storyman submit` that stops (motive 7), an unruled review RLOQ (`wip`, no motive).
+Unchanged: motives 1 to 6, an agent BLOCKED before any implementation commit, the design check still failing, a `ci: failed` bug, a `vanadium:storyman submit` that stops (motive 7), an unruled review RLOQ (`wip`, no motive).

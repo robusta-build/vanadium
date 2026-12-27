@@ -1,12 +1,12 @@
 # The agents
 
-RB Compound, the plugin `rbc`, holds thirteen agents and boss. This page details each agent and its commands; [boss.md](boss.md) details boss. Back to the [README](../README.md).
+Vanadium, the plugin `vanadium`, holds thirteen agents and boss. This page details each agent and its commands; [boss.md](boss.md) details boss. Back to the [README](../README.md).
 
 ![epicman, storyman, bsman, designman, tddman and docman, from the epic to the docs](../assets/agents.png)
 
 ## Calling an agent
 
-Type the agent's name and its arguments in a Claude Code session, with or without the `rbc:` prefix: `storyman insert-speed` or `rbc:storyman insert-speed`. The session launches the agent `rbc:<agent>` with the request as typed. An agent or a skill of the same name in your own folders is listed beside the plugin's and keeps the bare name.
+Type the agent's name and its arguments in a Claude Code session, with or without the `vanadium:` prefix: `storyman insert-speed` or `vanadium:storyman insert-speed`. The session launches the agent `vanadium:<agent>` with the request as typed. An agent or a skill of the same name in your own folders is listed beside the plugin's and keeps the bare name.
 
 Every agent runs on `sonnet` with effort `medium`, except designman, boss and reviewbot, on `opus` with effort `high`, and docman, on `haiku` with effort `low`.
 
@@ -21,7 +21,7 @@ Three levels, read from the name:
 A story is one feature: `features/<epic>/<feature>/<feature>.story.md`, or `features/<feature>/` outside any epic.
 
 1. Story: `storyman <feature>` writes it ACTIVE, with its acceptance criteria (AC).
-2. Brainstorm: `bsman <feature>`, or `/rbc:brainstorm` with you, then `storyman update <feature> with brainstorm`.
+2. Brainstorm: `bsman <feature>`, or `/vanadium:brainstorm` with you, then `storyman update <feature> with brainstorm`.
 3. Design: `designman <feature>` writes `<feature>.design.md` in DRAFT. Code starts on APPROVED only: set its `status` key to `APPROVED` and add `statusDate`.
 4. Code: tddman, test-first, or codebot, code-first.
 5. Commit: yours.
@@ -40,9 +40,9 @@ Every document is optional. The brainstorm and the bulk are throwable.
 - `<owner>.fix.md`: the bugs of a delivered feature, one entry per bug.
 - `<epic>.bulk.md`: the open entries of an epic, gathered to answer them in one place.
 
-Each document but the bulk opens on a YAML frontmatter. `/rbc:frontmatter` migrates the bold markers of older documents into it.
+Each document but the bulk opens on a YAML frontmatter. `/vanadium:frontmatter` migrates the bold markers of older documents into it.
 
-Stories and epics follow the language of the project, French or English; designs are always in English. `skills/compound-routine/references/headers.md` maps the two marker series.
+Stories and epics follow the language of the project, French or English; designs are always in English. `skills/routine/references/headers.md` maps the two marker series.
 
 ## The pipeline agents
 
@@ -53,8 +53,8 @@ Writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuri
 - `epicman <epic>`: creates the epic, or puts an existing one back in shape.
 - `epicman update <epic> : <event>`: logs a validated delivery or a decision. A submit moves the story's line to Done.
 - `epicman resolve <epic>`: turns the answered entries of the epic into dated structuring decisions.
-- `epicman done <epic>`: moves the SUBMITTED stories of the epic to DONE, each once it passes the Definition of Done, then returns one `Launch: rbc:donebot <epic>`.
-- `epicman cancel <epic>`: writes `cancelled` on the stories neither DONE nor cancelled, on the epic and on its To do lines, then returns `Launch: rbc:donebot <epic>`.
+- `epicman done <epic>`: moves the SUBMITTED stories of the epic to DONE, each once it passes the Definition of Done, then returns one `Launch: vanadium:donebot <epic>`.
+- `epicman cancel <epic>`: writes `cancelled` on the stories neither DONE nor cancelled, on the epic and on its To do lines, then returns `Launch: vanadium:donebot <epic>`.
 
 ### storyman
 
@@ -69,7 +69,7 @@ Writes and maintains `<feature>.story.md`, short and actionable, without dialogu
 
 ### bsman
 
-`bsman <feature>` brainstorms the story alone on eleven axes, ten product axes and the boundaries the feature crosses, and writes `<feature>.brainstorm.md`. It never asks. For an interactive brainstorm with a product expert, type `/rbc:brainstorm`.
+`bsman <feature>` brainstorms the story alone on eleven axes, ten product axes and the boundaries the feature crosses, and writes `<feature>.brainstorm.md`. It never asks. For an interactive brainstorm with a product expert, type `/vanadium:brainstorm`.
 
 ### designman
 
@@ -129,7 +129,7 @@ The bulk format is in `go/internal/bulker/README.md`.
 
 ### donebot
 
-Launched by `storyman done`, `storyman cancel`, or on the `Launch: rbc:donebot <epic>` line of `epicman done` and `epicman cancel`. On a feature it checks the Definition of Done, moves it into `__done/` (a cancelled one into `__cancelled/`, without the check) and rewrites every path pointing into it. On an epic it archives each finished story with its brainstorm, design file and fix documents, then the epic when no story retains it and its To do is empty: into `__done/`, or `__cancelled/` when no story is DONE. It never commits.
+Launched by `storyman done`, `storyman cancel`, or on the `Launch: vanadium:donebot <epic>` line of `epicman done` and `epicman cancel`. On a feature it checks the Definition of Done, moves it into `__done/` (a cancelled one into `__cancelled/`, without the check) and rewrites every path pointing into it. On an epic it archives each finished story with its brainstorm, design file and fix documents, then the epic when no story retains it and its To do is empty: into `__done/`, or `__cancelled/` when no story is DONE. It never commits.
 
 The Definition of Done: the story SUBMITTED, its status commit merged into the integration branch, every design IMPLEMENTED, every Documentation updates bullet delivered, no open entry in the story or the design, the story's line in the epic's Done, and no open fix.
 
@@ -172,14 +172,14 @@ Gaps come first, then the Open Questions. Each entry carries a key, `Gap-<INFIX>
 
 ## Skills
 
-- compound-routine: the routine, pmf mode, the boss launch and its exception for commits. The `SessionStart` hook injects it into every main session; its rules apply on an explicit call only: `boss`, `pmf on|off`, `wk`, the name of an agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
+- routine: the routine, pmf mode, the boss launch and its exception for commits. The `SessionStart` hook injects it into every main session; its rules apply on an explicit call only: `boss`, `pmf on|off`, `wk`, the name of an agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
   - `references/fix-loop.md`: the correction loop, read by fixman and boss.
   - `references/headers.md`: the French and English marker series, and how the language of a project is read.
-- brainstorm: the interactive product brainstorm, `/rbc:brainstorm`. bsman is its autonomous variant.
-- frontmatter: migrates the bold markers of the documents into their YAML frontmatter and checks a project against the schema, `/rbc:frontmatter`.
-- commit: the commit convention `type(scope): description` and the precommit checklist, `/rbc:commit`. boss loads it before its first commit, Claude when you ask for a commit.
+- brainstorm: the interactive product brainstorm, `/vanadium:brainstorm`. bsman is its autonomous variant.
+- frontmatter: migrates the bold markers of the documents into their YAML frontmatter and checks a project against the schema, `/vanadium:frontmatter`.
+- commit: the commit convention `type(scope): description` and the precommit checklist, `/vanadium:commit`. boss loads it before its first commit, Claude when you ask for a commit.
 - Shared skills, loaded by the agents:
   - boundaries: names the boundaries between apps, modules and packages, and shows each API as types, interfaces and client code.
   - code-comments: rules for comments in code.
@@ -188,8 +188,8 @@ Gaps come first, then the Open Questions. Each entry carries a key, `Gap-<INFIX>
   - relevant-oq: sorts a doubt into `RLOQ`, `decide` or nothing before it is written.
   - schematic: ASCII schematics in markdown, 80 columns.
 
-Agents name every skill `rbc:<skill>`. An agent file holds its header and its method; its side files, such as the templates of epicman, storyman and designman, sit under `references/<agent>/`.
+Agents name every skill `vanadium:<skill>`. An agent file holds its header and its method; its side files, such as the templates of epicman, storyman and designman, sit under `references/<agent>/`.
 
-## /rbc:start
+## /vanadium:start
 
-`/rbc:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads the routine only when the hook did not inject it, then prints the purpose of the project. It reads nothing in `features/`. A missing file is named on one line and not created.
+`/vanadium:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads the routine only when the hook did not inject it, then prints the purpose of the project. It reads nothing in `features/`. A missing file is named on one line and not created.

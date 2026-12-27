@@ -1,8 +1,8 @@
 # Optimization
 
-The data and the method behind the token cost of Compound: the numbers, how they are computed, and the changes they follow.
+The data and the method behind the token cost of Vanadium: the numbers, how they are computed, and the changes they follow.
 
-The indicator is the cost of one submitted story: the API-price cost of the sessions that launched at least one Compound agent, divided by the stories that moved to SUBMITTED in the same window. See [method.md](method.md).
+The indicator is the cost of one submitted story: the API-price cost of the sessions that launched at least one Vanadium agent, divided by the stories that moved to SUBMITTED in the same window. See [method.md](method.md).
 
 ## Where it stands
 

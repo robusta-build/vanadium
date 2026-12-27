@@ -94,7 +94,7 @@ func (r *tracedRepo) ofKind(kind string) []map[string]any {
 
 func TestAnAgentLaunchedByTheMainSessionIsTracedFromStartToEnd(t *testing.T) {
 	r := newTraced(t, "audit: true\n")
-	r.fire(ev{"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_use_id": "toolu_01", "tool_input": ev{"subagent_type": "rbc:tddman", "prompt": "SECRET-PROMPT"}})
+	r.fire(ev{"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_use_id": "toolu_01", "tool_input": ev{"subagent_type": "vanadium:tddman", "prompt": "SECRET-PROMPT"}})
 	code, out, errOut := r.fire(start())
 	if code != 0 || errOut != "" || !strings.Contains(out, "Run report") {
 		t.Fatalf("the verdict is unchanged: %d %q %q", code, out, errOut)
@@ -165,7 +165,7 @@ func TestAQuestionRefusedInAnAtwRunIsADecision(t *testing.T) {
 func TestAReportRefusedAtTheHandbackAndAReportLateAtTheStopAreTold(t *testing.T) {
 	r := newTraced(t, "audit: true\n")
 	r.fire(start())
-	_, out, _ := r.fire(compound(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"})))
+	_, out, _ := r.fire(pluginAgent(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"})))
 	denied(t, out)
 	_, out, _ = r.fire(subagentStop(filepath.Join(r.dir, "none")))
 	blocked(t, out)
@@ -270,7 +270,7 @@ func TestEveryLineCarriesTheRunIDOfTheWorktree(t *testing.T) {
 
 func TestOutsideARunTheRunIsNullAndTheBossAgentIDIsNoRunID(t *testing.T) {
 	r := newTraced(t, "audit: true\n")
-	r.fire(ev{"hook_event_name": "PostToolUse", "tool_name": "Bash", "agent_id": "bossrun1", "agent_type": "rbc:boss", "tool_input": ev{"command": "git commit -m x"}})
+	r.fire(ev{"hook_event_name": "PostToolUse", "tool_name": "Bash", "agent_id": "bossrun1", "agent_type": "vanadium:boss", "tool_input": ev{"command": "git commit -m x"}})
 	for _, l := range r.lines() {
 		if l["run"] != nil {
 			t.Fatalf("got %v", l)

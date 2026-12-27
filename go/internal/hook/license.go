@@ -91,5 +91,5 @@ func reminderText(state licenseState) string {
 	if state.kind == "refused" {
 		return "rbc: the configured license number is refused (" + reasonWords[state.reason] + "). " + freeVersion
 	}
-	return "rbc is the free version, for noncommercial use. Commercial license: https://robusta.build"
+	return "Vanadium is the free version, for noncommercial use. Commercial license: https://robusta.build"
 }

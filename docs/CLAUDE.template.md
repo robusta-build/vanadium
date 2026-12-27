@@ -6,11 +6,11 @@
 
 ## Structure
 
-We follow the RB_compound structure: Project/Modules/packages/files->(interface, classes, functions)
+We follow the Vanadium structure: Project/Modules/packages/files->(interface, classes, functions)
 
 We uses the DDD methodology, with boundaries, aggregates, satellites. Ubiquitous Language is written in `./ubiquitous-language.md` file.
 
-Code, UL and `documentation/` folder are written in english. RB-Compound features files are written in <YOUR_LANGUAGE | ENGLISH>.
+Code, UL and `documentation/` folder are written in english. Vanadium features files are written in <YOUR_LANGUAGE | ENGLISH>.
 
 
 ## Mandatory Documentation

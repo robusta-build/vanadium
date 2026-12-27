@@ -13,7 +13,7 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
-const goodReport = `{"version":1,"agent":"rbc:tddman","story":"s","status":"BLOCKED","files":[],"commands":[],"tests":{"passed":1,"failed":0},"ruled":[]}`
+const goodReport = `{"version":1,"agent":"vanadium:tddman","story":"s","status":"BLOCKED","files":[],"commands":[],"tests":{"passed":1,"failed":0},"ruled":[]}`
 
 var clock = time.Date(2026, 11, 29, 10, 0, 0, 0, time.UTC)
 
@@ -30,14 +30,14 @@ func runAt(t *testing.T, dir string, now time.Time, e ev) (int, string, string) 
 	return code, out.String(), errOut.String()
 }
 
-func start() ev { return compound(ev{"hook_event_name": "SubagentStart"}) }
+func start() ev { return pluginAgent(ev{"hook_event_name": "SubagentStart"}) }
 
 func handback() ev {
-	return compound(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"}))
+	return pluginAgent(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"}))
 }
 
 func subagentStop(transcriptPath string) ev {
-	return compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": transcriptPath, "last_assistant_message": "done\nStatus: DONE"})
+	return pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": transcriptPath, "last_assistant_message": "done\nStatus: DONE"})
 }
 
 func reportPath(dir string) string { return filepath.Join(dir, ".harness-reports", "a2.json") }
@@ -97,7 +97,7 @@ func TestSubagentStartGivesThePathAndTheFormat(t *testing.T) {
 	}
 }
 
-func TestNobodyOwesAReportOutsideAnEnforcedCompoundRun(t *testing.T) {
+func TestNobodyOwesAReportOutsideAnEnforcedRun(t *testing.T) {
 	dir, store := enforcedRepo(t)
 	for name, e := range map[string]ev{
 		"boss":      boss(ev{"hook_event_name": "SubagentStart"}),
@@ -213,7 +213,7 @@ func TestBudgetSpentWritesTheStubAndLetsTheHandbackPass(t *testing.T) {
 	raw, _ := os.ReadFile(reportPath(dir))
 	var stub map[string]any
 	_ = json.Unmarshal(raw, &stub)
-	if stub["missing"] != true || stub["fault"] != "no report" || stub["agent"] != "rbc:tddman" {
+	if stub["missing"] != true || stub["fault"] != "no report" || stub["agent"] != "vanadium:tddman" {
 		t.Errorf("stub %s", raw)
 	}
 	if readMeasured(t, dir)["seconds"].(float64) != 30 {
@@ -289,7 +289,7 @@ func TestStopAfterAnAcceptedHandbackChangesNothing(t *testing.T) {
 func TestHandbackRefusedByTheStatusGuardCountsNoReportRefusal(t *testing.T) {
 	dir, _ := enforcedRepo(t)
 	runAt(t, dir, clock, start())
-	_, out, _ := runAt(t, dir, clock, compound(tool("SubagentHandback", ev{"message": "no status block"})))
+	_, out, _ := runAt(t, dir, clock, pluginAgent(tool("SubagentHandback", ev{"message": "no status block"})))
 	if reason := denied(t, out); strings.Contains(reason, "refusals left") {
 		t.Errorf("report refusal: %q", reason)
 	}

@@ -5,6 +5,9 @@
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-45, R-RUNTRACE-63
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-08
 package audit
 
 import (

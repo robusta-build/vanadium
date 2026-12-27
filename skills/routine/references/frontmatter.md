@@ -1,8 +1,19 @@
-# Frontmatter of the Compound documents
+# Frontmatter of the Vanadium documents
 
 **Last updated:** 2026-12-12
 
 Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see the table at the end; the French and English series of body headers stay in `headers.md`.
+
+## Read and write
+
+The rules an agent follows on a document's frontmatter. A subagent reads this section with Read.
+
+- Block: line 1 is exactly `---`. A key counts only inside the block, a marker only in the header zone; a key line below the closing `---` is body text.
+- Read: the key; absent or empty, the marker that §Markers to keys maps to it, key by key. The block wins over a different marker. A composite status reads by pieces; `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`.
+- Create: the block of the kind first, English keys in any project language, then the title line. `.bulk.md` gets none.
+- Change: one Edit on the key line. An absent key is inserted at its rank, anchored on the neighbour key line; an `old_string` not unique in the file is anchored the same way, never on the first match. `resolved` (date of the last resolve, a story key) is written by storyman; the legacy name `reintegration` reads as `resolved`. An unknown key, `lastUpdate` included, is read without error, kept byte for byte and reported as a warning. The block is never rewritten whole: a body rewrite keeps its bytes.
+- Status change: one Edit removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
+- No block: edit the marker line, a dated status in the composite form of `headers.md`. No agent adds a block, `frontmatter migrate` alone does.
 
 ## Block
 
@@ -43,7 +54,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 - The writer knows the 14 keys whatever the kind of the document.
 - Key order: `rbc`, `feature`, `epic`, `infix`, `ticket`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
-- `rbc` is the version key: the version of RB Compound that wrote the block, in semver without the `v` (`0.1.0-rc.3`), or `0.0.0-dev` outside a git tag. The Go writes it on every block it writes or rewrites; an agent never writes it. A hand-written `rbc` moves to first position on rewrite. No tool checks it, and documents written before the key carry none.
+- `rbc` is the version key: the version of Vanadium that wrote the block, in semver without the `v` (`0.1.0-rc.3`), or `0.0.0-dev` outside a git tag. The Go writes it on every block it writes or rewrites; an agent never writes it. A hand-written `rbc` moves to first position on rewrite. No tool checks it, and documents written before the key carry none.
 - Quoting: single quotes, an inner `'` doubled. Always on `statusDate`, `commit`, `branch`, `resolved` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `resolved` stays.
 - An unknown key read without repair is kept byte for byte.

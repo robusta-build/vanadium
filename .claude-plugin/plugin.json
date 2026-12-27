@@ -1,7 +1,10 @@
 {
-  "name": "rbc",
-  "description": "Compound, the documentation-first workflow of Robusta Build: its agents and the shared skills.",
-  "author": { "name": "Robusta Build" },
+  "name": "vanadium",
+  "displayName": "Vanadium",
+  "description": "Vanadium, the documentation-first workflow of Robusta Build: its agents and the shared skills.",
+  "author": {
+    "name": "Robusta Build"
+  },
   "license": "PolyForm-Noncommercial-1.0.0",
   "userConfig": {
     "license_number": {

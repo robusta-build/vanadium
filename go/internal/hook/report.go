@@ -13,9 +13,9 @@ const reportFormat = "Fields of the JSON file: version (1), agent (your agent ty
 	"ruled (array of {decided, why, costIfWrong: reversible-in-story, reversible-in-epic or touches-outside, origin}). " +
 	"files, commands and ruled may be empty arrays, never absent."
 
-// owesReport is true for a Compound sub-agent, Boss excepted, in an enforced run with a report store.
+// owesReport is true for a plugin agent, Boss excepted, in an enforced run with a report store.
 func owesReport(scope Scope) bool {
-	return scope.State.Enforced() && scope.Caller == CompoundAgent && scope.Reports != nil
+	return scope.State.Enforced() && scope.Caller == PluginAgent && scope.Reports != nil
 }
 
 // runReportStart records the start of the run and tells the sub-agent where its report goes.

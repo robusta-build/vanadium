@@ -71,7 +71,7 @@ func TestClassifyCleanADeletedBulkIsClassifiedByItsFolder(t *testing.T) {
 	wantClasses(t, classified(t, dir, "features/ep"), "target features/ep/ep.bulk.md")
 }
 
-func TestTheYamlFormOfTheBulkIsACompoundDocumentOfItsEpic(t *testing.T) {
+func TestTheYamlFormOfTheBulkIsAVanadiumDocumentOfItsEpic(t *testing.T) {
 	dir := epicScene(t)
 	mkdirPut(t, dir, "features/ep/ep.bulk.yaml", "questions: []\n")
 	commitAll(t, dir)

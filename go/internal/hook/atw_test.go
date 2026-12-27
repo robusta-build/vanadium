@@ -100,12 +100,12 @@ func turnEnd(extra ev) ev {
 }
 
 func boss(e ev) ev {
-	e["agent_id"], e["agent_type"] = "a1", "rbc:boss"
+	e["agent_id"], e["agent_type"] = "a1", "vanadium:boss"
 	return e
 }
 
-func compound(e ev) ev {
-	e["agent_id"], e["agent_type"] = "a2", "rbc:tddman"
+func pluginAgent(e ev) ev {
+	e["agent_id"], e["agent_type"] = "a2", "vanadium:tddman"
 	return e
 }
 
@@ -266,7 +266,7 @@ func TestOtherToolEventsNeverSync(t *testing.T) {
 	before, _ := store.Read()
 	writeStory(t, dir, "a", "SUBMITTED", "")
 	assertSilent(t, dir, tool("Bash", ev{"command": "ls"}))
-	assertSilent(t, dir, compound(tool("Read", ev{})))
+	assertSilent(t, dir, pluginAgent(tool("Read", ev{})))
 	if after, _ := store.Read(); after.Stories[0].Status != before.Stories[0].Status {
 		t.Errorf("synced on a tool use: %+v", after.Stories)
 	}
@@ -326,7 +326,7 @@ func TestAStateThatIsNotEnforcedActivatesNoGuard(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	probes := []ev{turnEnd(nil), boss(turnEnd(nil)), compound(turnEnd(ev{"hook_event_name": "SubagentStop", "last_assistant_message": "no status"})), tool("AskUserQuestion", ev{}), compound(tool("SubagentHandback", ev{"message": "x"}))}
+	probes := []ev{turnEnd(nil), boss(turnEnd(nil)), pluginAgent(turnEnd(ev{"hook_event_name": "SubagentStop", "last_assistant_message": "no status"})), tool("AskUserQuestion", ev{}), pluginAgent(tool("SubagentHandback", ev{"message": "x"}))}
 	for _, p := range probes {
 		assertSilent(t, dir, p)
 	}
@@ -375,13 +375,13 @@ func TestQuestionToolIsDeniedUntilAValidStopExists(t *testing.T) {
 
 func TestQuestionToolOfOtherAgentsPasses(t *testing.T) {
 	dir, _ := enforcedRepo(t)
-	assertSilent(t, dir, compound(tool("AskUserQuestion", ev{})))
+	assertSilent(t, dir, pluginAgent(tool("AskUserQuestion", ev{})))
 	other := tool("AskUserQuestion", ev{})
 	other["agent_id"], other["agent_type"] = "x", "Explore"
 	assertSilent(t, dir, other)
 }
 
-func TestCompoundHandbackNeedsAStatusBlock(t *testing.T) {
+func TestPluginAgentHandbackNeedsAStatusBlock(t *testing.T) {
 	dir, store := enforcedRepo(t)
 	refused := []string{
 		"report\nWhat now?",
@@ -391,7 +391,7 @@ func TestCompoundHandbackNeedsAStatusBlock(t *testing.T) {
 		"",
 	}
 	for _, msg := range refused {
-		_, out, _ := run(t, dir, compound(tool("SubagentHandback", ev{"message": msg})))
+		_, out, _ := run(t, dir, pluginAgent(tool("SubagentHandback", ev{"message": msg})))
 		if reason := denied(t, out); !strings.Contains(reason, "Status:") {
 			t.Errorf("reason %q", reason)
 		}
@@ -404,7 +404,7 @@ func TestCompoundHandbackNeedsAStatusBlock(t *testing.T) {
 		"x\nStatus: DONE_WITH_CONCERNS",
 	}
 	for _, msg := range accepted {
-		assertSilent(t, dir, compound(tool("SubagentHandback", ev{"message": msg})))
+		assertSilent(t, dir, pluginAgent(tool("SubagentHandback", ev{"message": msg})))
 	}
 	if relaunches(t, store) != 0 {
 		t.Error("counted")
@@ -420,17 +420,17 @@ func TestOtherAgentsPassWithoutStatus(t *testing.T) {
 	assertSilent(t, dir, handback)
 }
 
-func TestCompoundSubagentStopBlocksOnceOnLastAssistantMessage(t *testing.T) {
+func TestPluginAgentSubagentStopBlocksOnceOnLastAssistantMessage(t *testing.T) {
 	dir, store := enforcedRepo(t)
 	stop := ev{"hook_event_name": "SubagentStop", "last_assistant_message": "I am done."}
-	_, out, _ := run(t, dir, compound(stop))
+	_, out, _ := run(t, dir, pluginAgent(stop))
 	if !strings.Contains(blocked(t, out), "Status:") {
 		t.Error("reason lacks the status")
 	}
 	stop["stop_hook_active"] = true
-	assertSilent(t, dir, compound(stop))
+	assertSilent(t, dir, pluginAgent(stop))
 	good := ev{"hook_event_name": "SubagentStop", "last_assistant_message": "ok\nStatus: DONE"}
-	assertSilent(t, dir, compound(good))
+	assertSilent(t, dir, pluginAgent(good))
 	if relaunches(t, store) != 0 {
 		t.Error("counted")
 	}
@@ -455,15 +455,15 @@ func transcript(t *testing.T, messages ...string) string {
 	return path
 }
 
-func TestCompoundSubagentStopReadsTheLastHandbackOfTheTranscript(t *testing.T) {
+func TestPluginAgentSubagentStopReadsTheLastHandbackOfTheTranscript(t *testing.T) {
 	dir, _ := enforcedRepo(t)
 	valid := transcript(t, "no status", "ok\nStatus: DONE")
-	assertSilent(t, dir, compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": valid, "last_assistant_message": "no status here"}))
+	assertSilent(t, dir, pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": valid, "last_assistant_message": "no status here"}))
 	denied := transcript(t, "ok\nStatus: DONE", "refused\nWhat now?")
-	_, out, _ := run(t, dir, compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": denied, "last_assistant_message": "ok\nStatus: DONE"}))
+	_, out, _ := run(t, dir, pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": denied, "last_assistant_message": "ok\nStatus: DONE"}))
 	blocked(t, out)
 	missing := filepath.Join(t.TempDir(), "absent.jsonl")
-	assertSilent(t, dir, compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": missing, "last_assistant_message": "ok\nStatus: BLOCKED"}))
+	assertSilent(t, dir, pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": missing, "last_assistant_message": "ok\nStatus: BLOCKED"}))
 }
 
 func TestACorruptStateLetsThroughWithOneStderrLine(t *testing.T) {

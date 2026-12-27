@@ -5,7 +5,7 @@
 The YAML form of an epic's bulk. The external client gets it two ways ([README.md](README.md)):
 
 - On stdout, by `rbc bulker show <target>`, with no file written. It is built from the sources alone: no `answer`, `project`, `module` nor unknown key, and `questions: []` for an epic with no pending question. The client answers on the `Answer:` line of the source document.
-- As a file, `<epic>.bulk.yaml`, in the epic folder next to the Markdown form `<epic>.bulk.md`, by `rbc:bulkman <epic> yaml` in a Claude Code session or by `rbc bulker <target> --yaml`. The client fills its `answer` fields, then `rbc bulker resolve <target>` copies them into their sources. Once on disk, it is rewritten by every run of `rbc bulker` but `show`; `rbc bulker <target> --if-exists` rebuilds the forms on disk and creates none.
+- As a file, `<epic>.bulk.yaml`, in the epic folder next to the Markdown form `<epic>.bulk.md`, by `vanadium:bulkman <epic> yaml` in a Claude Code session or by `rbc bulker <target> --yaml`. The client fills its `answer` fields, then `rbc bulker resolve <target>` copies them into their sources. Once on disk, it is rewritten by every run of `rbc bulker` but `show`; `rbc bulker <target> --if-exists` rebuilds the forms on disk and creates none.
 
 ## Template
 
@@ -41,9 +41,9 @@ questions:
 
 In this order, each absent when there is no value:
 
-- `rbc` — the version key: the version of `rbc` that last wrote the file, or printed the bulk, a plain scalar ([frontmatter.md](../../../skills/compound-routine/references/frontmatter.md) §Writing). A run that changes nothing else keeps it.
-- `project`, `module` — infixes ([ubiquitous-language.md](../../../skills/compound-routine/references/ubiquitous-language.md) §Identifiers). Written by the external client; `rbc bulker` keeps them and never produces them.
-- `epic`, `infix`, `title`, `featureStatement`, `context` — rebuilt from the epic at each write; its frontmatter is not embedded. `epic` is the epic's frontmatter key `epic`, else the slug of its file; `infix` its infix. `title` is its first level-1 heading, without an `Epic :` or `Epic:` prefix. `featureStatement` and `context` are the bodies of its `## Feature Statement` and `## Context` sections, else of the legacy titles of [headers.md](../../../skills/compound-routine/references/headers.md) §Legacy markers. A feature folder with no epic gives only `infix`, the infix of its story; a folder with no Compound document, or an epic document that does not open, gives none of the five.
+- `rbc` — the version key: the version of `rbc` that last wrote the file, or printed the bulk, a plain scalar ([frontmatter.md](../../../skills/routine/references/frontmatter.md) §Writing). A run that changes nothing else keeps it.
+- `project`, `module` — infixes ([ubiquitous-language.md](../../../skills/routine/references/ubiquitous-language.md) §Identifiers). Written by the external client; `rbc bulker` keeps them and never produces them.
+- `epic`, `infix`, `title`, `featureStatement`, `context` — rebuilt from the epic at each write; its frontmatter is not embedded. `epic` is the epic's frontmatter key `epic`, else the slug of its file; `infix` its infix. `title` is its first level-1 heading, without an `Epic :` or `Epic:` prefix. `featureStatement` and `context` are the bodies of its `## Feature Statement` and `## Context` sections, else of the legacy titles of [headers.md](../../../skills/routine/references/headers.md) §Legacy markers. A feature folder with no epic gives only `infix`, the infix of its story; a folder with no Vanadium document, or an epic document that does not open, gives none of the five.
 - Unknown keys — kept with their value, in their read order.
 - `questions` — the entries.
 

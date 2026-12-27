@@ -26,8 +26,8 @@ type golden struct {
 }
 
 const (
-	wantHeader = "rbc:compound-routine is loaded below; do not load it again with the Skill tool."
-	absentMsg  = "rbc is the free version, for noncommercial use. Commercial license: https://robusta.build"
+	wantHeader = "vanadium:routine is loaded below; do not load it again with the Skill tool."
+	absentMsg  = "Vanadium is the free version, for noncommercial use. Commercial license: https://robusta.build"
 )
 
 func mustRead(t *testing.T, path string) []byte {
@@ -44,7 +44,7 @@ func pluginWith(t *testing.T, skill []byte) string {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "plugin é espace")
 	if skill != nil {
-		dir := filepath.Join(root, "skills", "compound-routine")
+		dir := filepath.Join(root, "skills", "routine")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -111,7 +111,7 @@ func TestParityWithTheCapturedNodeOutputs(t *testing.T) {
 				t.Fatalf("exit %d, want %d (stderr %q)", code, want.Exit, errOut)
 			}
 			if code != 0 {
-				if out != "" || !strings.HasPrefix(errOut, "rbc hook: ") || !strings.Contains(errOut, "skills/compound-routine/SKILL.md") && !strings.Contains(errOut, "context of") {
+				if out != "" || !strings.HasPrefix(errOut, "rbc hook: ") || !strings.Contains(errOut, "skills/routine/SKILL.md") && !strings.Contains(errOut, "context of") {
 					t.Errorf("out %q, stderr %q", out, errOut)
 				}
 				return
@@ -135,16 +135,16 @@ func equalJSON(a, b any) bool {
 
 func TestFailureMessagesNameTheFileAndTheCount(t *testing.T) {
 	_, _, errOut := runHook(pluginWith(t, nil), "", nil, fixedDraw(0.5))
-	if !strings.HasPrefix(errOut, "rbc hook: cannot read skills/compound-routine/SKILL.md: ") {
+	if !strings.HasPrefix(errOut, "rbc hook: cannot read skills/routine/SKILL.md: ") {
 		t.Errorf("got %q", errOut)
 	}
 	_, _, errOut = runHook(pluginWith(t, []byte("---\nname: x\n")), "", nil, fixedDraw(0.5))
-	if errOut != "rbc hook: the front matter of skills/compound-routine/SKILL.md is never closed\n" {
+	if errOut != "rbc hook: the front matter of skills/routine/SKILL.md is never closed\n" {
 		t.Errorf("got %q", errOut)
 	}
 	body := strings.Repeat("é", 10001-len(wantHeader)-1)
 	_, _, errOut = runHook(pluginWith(t, []byte(body)), "", nil, fixedDraw(0.5))
-	want := "rbc hook: context of 10001 characters exceeds 10000; compound-routine loads by its description\n"
+	want := "rbc hook: context of 10001 characters exceeds 10000; routine loads by its description\n"
 	if errOut != want {
 		t.Errorf("got %q", errOut)
 	}

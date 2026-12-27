@@ -11,7 +11,7 @@ import (
 
 const (
 	welcomeMarker  = "welcome-shown"
-	welcomeMessage = "Welcome to Compound: https://robusta.build/rbcompound. An optional rbc.yaml at the project root sets agent levels and harness defaults; rbc config init writes its template."
+	welcomeMessage = "Welcome to Vanadium, the plugin formerly named rbc: https://www.robusta.build/vanadium. An optional rbc.yaml at the project root sets agent levels and harness defaults; rbc config init writes its template."
 )
 
 // levels reads rbc.yaml at this event: the table of the overridden agents, or the warning of an invalid file; both empty without Deps.Config or without override.
@@ -40,7 +40,7 @@ func levelsTable(cfg config.Config) string {
 		if l.Effort != "" {
 			effort = "effort " + string(l.Effort)
 		}
-		rows = append(rows, fmt.Sprintf("- rbc:%s: %s, %s", a.Name, model, effort))
+		rows = append(rows, fmt.Sprintf("- vanadium:%s: %s, %s", a.Name, model, effort))
 	}
 	if len(rows) == 0 {
 		return ""

@@ -20,6 +20,9 @@
 //
 // Design: features/frontmatter/bulker-show/bulker-show.design.md
 // Requirements: R-BULKER_SHOW-01, R-BULKER_SHOW-02, R-BULKER_SHOW-03, R-BULKER_SHOW-21, R-BULKER_SHOW-22, R-BULKER_SHOW-23, R-BULKER_SHOW-24, R-BULKER_SHOW-41, R-BULKER_SHOW-42, R-BULKER_SHOW-43, R-BULKER_SHOW-61, R-BULKER_SHOW-62, R-BULKER_SHOW-63, R-BULKER_SHOW-81
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-42
 package bulker
 
 import (

@@ -1,6 +1,6 @@
-# Ubiquitous Language — Compound
+# Ubiquitous Language — Vanadium
 
-The words Compound uses, with one meaning each. A term defined here means the same thing in a story, in a design doc, in an agent definition, in the code and in conversation; a document does not coin a synonym for a term already named below.
+The words Vanadium uses, with one meaning each. A term defined here means the same thing in a story, in a design doc, in an agent definition, in the code and in conversation; a document does not coin a synonym for a term already named below.
 
 A term earns an entry when it names something the pipeline acts on. `docman` adds it, from the "Documentation updates" plan of the story that introduces it.
 
@@ -19,10 +19,10 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares what it waits for, the `dependsOn` key: epic ids or story slugs. Owner `epicman`.
 - design doc — `<feature>.design.md`. The engineering handoff: ubiquitous language, interfaces created or modified, platform constraints. Frozen once written: the code is the reference. Owner `designman`. It is not a PRD; a legacy `.prd.md` reads as a design doc.
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
-- bulk — the one-pass arbitration worklist of an epic. Its Markdown form, `<epic>.bulk.md`, is edited by hand; its other form is described by `rbc:bulkman`. A productivity tool, not a source of truth: the source document owns the question and the Answer, the bulk carries an Answer until it is copied.
+- bulk — the one-pass arbitration worklist of an epic. Its Markdown form, `<epic>.bulk.md`, is edited by hand; its other form is described by `vanadium:bulkman`. A productivity tool, not a source of truth: the source document owns the question and the Answer, the bulk carries an Answer until it is copied.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: one entry per bug. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
 - document owner — the agent whose `Owns:` (`## Document access` of its file in `agents/`) names the genre of a document. A brainstorm and a bulk have none: a brainstorm content goes to storyman.
-- version key — the `rbc` key, first in the frontmatter or the YAML document, holding the semver of the RB Compound version that wrote it (`0.1.0-rc.3`). Written by the Go only. Evidence: `go/internal/frontmatter/schema.go:98`.
+- version key — the `rbc` key, first in the frontmatter or the YAML document, holding the semver of the Vanadium version that wrote it (`0.1.0-rc.3`). Written by the Go only. Evidence: `go/internal/frontmatter/schema.go:98`.
 - archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
 
@@ -49,7 +49,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## States and locations
 
-- Status — the `status` key of the frontmatter, the marker in fallback (`frontmatter.md`, §Frontmatter of `compound-routine`). Three ladders:
+- Status — the `status` key of the frontmatter, the marker in fallback (`frontmatter.md`, §Read and write). Three ladders:
   - story ACTIVE → SUBMITTED → DONE, or `cancelled` (abandoned: `storyman cancel` from ACTIVE or READY, `epicman cancel` from any status except DONE). Ready to code reads ACTIVE with an APPROVED design doc. DONE informs and never gates. A legacy LANDED reads SUBMITTED, a legacy READY reads ACTIVE.
   - design doc DRAFT → APPROVED → IMPLEMENTED: implementation starts on APPROVED only, and `storyman submit` alone writes IMPLEMENTED.
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
@@ -65,9 +65,9 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - update — `<agent> update <target> [: event]`, run by the human or a calling agent, names only an entry coming from outside the document: an event, a delivery, a brainstorm. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. Hidden alias: `refine`.
 - approve — no command: the human, or `boss`, writes `status: APPROVED` and `statusDate` on the design doc.
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
-- prepare — `boss prepare [<target>] [with <path>, …]`: makes the repository ready for boss runs, by committing the dirty Compound documents per owner, then updating the target.
+- prepare — `boss prepare [<target>] [with <path>, …]`: makes the repository ready for boss runs, by committing the dirty Vanadium documents per owner, then updating the target.
 - submitted with fix — a SUBMITTED story whose `## Decisions` name an open entry of its owner's fix document (`submitted with fix <key>`, English whatever the language). DONE waits for that entry's `- Fixed:`; `rbc harness check fixes` lists the open keys.
-- done — `storyman done <feature>`, run by the human, merged or not; `epicman done <epic>` across an epic, which ends on `Launch: rbc:donebot <epic>`. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`. cancel — `storyman cancel <story>`, `epicman cancel <epic>`: `cancelled` written without Definition of Done, then `donebot` archives into `__cancelled/`.
+- done — `storyman done <feature>`, run by the human, merged or not; `epicman done <epic>` across an epic, which ends on `Launch: vanadium:donebot <epic>`. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`. cancel — `storyman cancel <story>`, `epicman cancel <epic>`: `cancelled` written without Definition of Done, then `donebot` archives into `__cancelled/`.
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman stamps `Fixed:`, and the last stamp flips it CLOSED.
 - `fixman reopen <target> : <key> : <why>` — a fix that did not hold: `Fixed:` emptied, document back to OPEN.
 - `bulkman <epic>` — run by the human: gathers the epic's pending entries into the Markdown form of the bulk, `<epic>.bulk.md`. No Status moves. Hidden alias: `refresh`.
@@ -80,7 +80,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - agent — a definition under `agents/`, called deliberately, running in its own context window.
 - boss — the agent that runs the whole pipeline on a feature or an epic and launches the others. Its name carries no suffix.
 - `*man` — an agent of one step of the pipeline, with judgement: epicman, storyman, bsman, designman, tddman, docman, bulkman, fixman.
-- `*bot` — an agent of a mechanical task or of an independent check, run in a fresh context, never asking a question: codebot (code first), donebot (archiving), checkbot (compile, format, lint, tests, no judgement), reviewbot (the qualitative review), wkbot (worktree). The criterion: it can be launched by hand with the same prompt and gives the same result. A `*bot` whose caller has no Agent tool is returned to it as a call to launch (`Launch: rbc:checkbot after <paths>`), never run in the context of the agent that wrote the code.
+- `*bot` — an agent of a mechanical task or of an independent check, run in a fresh context, never asking a question: codebot (code first), donebot (archiving), checkbot (compile, format, lint, tests, no judgement), reviewbot (the qualitative review), wkbot (worktree). The criterion: it can be launched by hand with the same prompt and gives the same result. A `*bot` whose caller has no Agent tool is returned to it as a call to launch (`Launch: vanadium:checkbot after <paths>`), never run in the context of the agent that wrote the code.
 - reviewbot — the independent qualitative review of a story, run in a fresh context from the story path. Its final message holds the Review: four judgements, conformity, quality, security and performance, each with its objections.
 - workflow agent — an agent that makes up a step of the pipeline, from a closed list: boss, the `*man` and the `*bot` above. Every other agent is a utility agent: Explore, naming, general-purpose, scriptman, toolman…
 - principal — whoever issues a request, authorizes its effects and answers for the delivered work: the human, or boss within a run the human launched, in any mode (rloq, atw, pmf). The user is always the human.
@@ -88,7 +88,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - command — a slash entry under `commands/`.
 - plugin — a Claude Code package of skills, agents, hooks and commands, installed from a marketplace. Its skills are listed as `<plugin>:<skill>`.
 - marketplace — a catalogue of plugins that a machine adds once, then updates. `robusta-build` is the repository `robusta-build/rb-compound`, its catalogue in `.claude-plugin/marketplace.json`.
-- `rbc` — the plugin of Compound, in the private repository `robusta-build/rb-compound`, under PolyForm Noncommercial 1.0.0. It carries every workflow agent, each with its method as body, the skills `brainstorm`, `compound-routine` and `commit`, the shared skills and the command `/rbc:start`.
+- `vanadium` — the plugin of Vanadium, formerly `rbc`, in the private repository `robusta-build/rb-compound`, under PolyForm Noncommercial 1.0.0. It carries every workflow agent, each with its method as body, the skills `brainstorm`, `routine` and `commit`, the shared skills and the command `/vanadium:start`.
 
 Work whose artefacts do not survive the subagent belongs in a skill; work that must be called on purpose rather than fired from any caller's context is an agent.
 
@@ -97,7 +97,7 @@ Work whose artefacts do not survive the subagent belongs in a skill; work that m
 - app — a directory with its own build manifest (`package.json`, `pom.xml`) that is run, not depended on: a CLI, a server, a web front. An app depends on modules; nothing depends on an app.
 - module — a unit the repository builds, with its own build manifest, that apps or other modules depend on. It is built and tested as one. Never a single JS file: that is a file.
 - package — a directory inside an app or a module that groups code around one responsibility: the Java package, the TypeScript folder. It exposes an API to the other packages and hides its internal code, as Java's package-private does.
-- component is banned as a Compound term. It keeps its native meaning only, the React component; everywhere else it resolves to app, module or package.
+- component is banned as a Vanadium term. It keeps its native meaning only, the React component; everywhere else it resolves to app, module or package.
 
 ## Boundaries
 
@@ -109,7 +109,7 @@ Work whose artefacts do not survive the subagent belongs in a skill; work that m
 
 ## Writing in French
 
-Compound's shipped markdown is entirely English. French remains in the examples of `deslop` and in the recognised markers of `references/headers.md`. When a French word names something this glossary already names, it refers to that term and carries no meaning of its own:
+Vanadium's shipped markdown is entirely English. French remains in the examples of `deslop` and in the recognised markers of `references/headers.md`. When a French word names something this glossary already names, it refers to that term and carries no meaning of its own:
 
 - geste — edit, write, refactor, step...  depending on which is meant. Never "gesture" in English.
 - gabarit — template.

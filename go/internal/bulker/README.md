@@ -2,11 +2,11 @@
 
 **Last updated:** 2026-12-21
 
-`bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into the epic's bulk, and copies the Answers filled there back into the documents they came from. The bulk has two forms, in the epic folder: the YAML form `<epic>.bulk.yaml`, described in [BULK-FORMAT.md](BULK-FORMAT.md), and the Markdown form `<epic>.bulk.md`.
+`bulker` runs the Vanadium bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into the epic's bulk, and copies the Answers filled there back into the documents they came from. The bulk has two forms, in the epic folder: the YAML form `<epic>.bulk.yaml`, described in [BULK-FORMAT.md](BULK-FORMAT.md), and the Markdown form `<epic>.bulk.md`.
 
 ## In rb-compound
 
-`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `rbc:bulkman` and `rbc:boss` run it from the plugin root, through the entry of the platform: `rbc:bulkman <epic>` gathers with `--markdown`, `rbc:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. The external client reads the YAML bulk with `rbc bulker show <target>` ([Output of `show`](#output-of-show)), or gets it as a file by `rbc:bulkman <epic> yaml` or `rbc bulker <target> --yaml`. Below, `bulker` stands for that command.
+`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `vanadium:bulkman` and `vanadium:boss` run it from the plugin root, through the entry of the platform: `vanadium:bulkman <epic>` gathers with `--markdown`, `vanadium:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. The external client reads the YAML bulk with `rbc bulker show <target>` ([Output of `show`](#output-of-show)), or gets it as a file by `vanadium:bulkman <epic> yaml` or `rbc bulker <target> --yaml`. Below, `bulker` stands for that command.
 
 ## Commands
 
@@ -111,4 +111,4 @@ From `go/`:
 go test ./internal/bulker/...
 ```
 
-The golden files under `testdata/` replay the round trip on a corpus of real Compound documents and on synthetic ones.
+The golden files under `testdata/` replay the round trip on a corpus of real Vanadium documents and on synthetic ones.

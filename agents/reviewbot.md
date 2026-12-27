@@ -78,7 +78,7 @@ When your context names a run report path, write the report there before you han
 - Edits: none
 - Reads: story, design doc
 
-Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/document-access.md`.
 
 ## Resolve policy
 

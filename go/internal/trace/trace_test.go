@@ -95,13 +95,13 @@ func start(r *rig, id, agentType string) {
 
 func TestAnAgentStartCarriesTheLauncherAndTheOriginOfTheLaunch(t *testing.T) {
 	r := newRig(t)
-	launch(r, "", "toolu_01", "rbc:tddman")
+	launch(r, "", "toolu_01", "vanadium:tddman")
 	if len(r.lines()) != 0 {
 		t.Fatal("a launch writes no line")
 	}
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	l := r.last()
-	if l["kind"] != "agent" || l["verb"] != "start" || l["agent"] != "rbc:tddman" || l["agentId"] != "a1" ||
+	if l["kind"] != "agent" || l["verb"] != "start" || l["agent"] != "vanadium:tddman" || l["agentId"] != "a1" ||
 		l["parent"] != "" || l["origin"] != "Agent" || l["toolUseId"] != "toolu_01" || l["load"] != 2.41 || l["run"] != "20261212T100000Z-3f9a" || l["session"] != "s1" {
 		t.Fatalf("got %v", l)
 	}
@@ -109,8 +109,8 @@ func TestAnAgentStartCarriesTheLauncherAndTheOriginOfTheLaunch(t *testing.T) {
 
 func TestASubAgentLaunchedByASubAgentHasItAsParent(t *testing.T) {
 	r := newRig(t)
-	launch(r, "a1", "toolu_02", "rbc:checkbot")
-	start(r, "b1", "rbc:checkbot")
+	launch(r, "a1", "toolu_02", "vanadium:checkbot")
+	start(r, "b1", "vanadium:checkbot")
 	if l := r.last(); l["parent"] != "a1" {
 		t.Fatalf("got %v", l)
 	}
@@ -118,7 +118,7 @@ func TestASubAgentLaunchedByASubAgentHasItAsParent(t *testing.T) {
 
 func TestWithoutAMatchingLaunchParentAndOriginAreAbsent(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	l := r.last()
 	if _, ok := l["parent"]; ok {
 		t.Fatalf("got %v", l)
@@ -130,14 +130,14 @@ func TestWithoutAMatchingLaunchParentAndOriginAreAbsent(t *testing.T) {
 
 func TestTwoLaunchesOfOneTypeAreMatchedOldestFirst(t *testing.T) {
 	r := newRig(t)
-	launch(r, "a1", "toolu_01", "rbc:checkbot")
+	launch(r, "a1", "toolu_01", "vanadium:checkbot")
 	r.advance(1)
-	launch(r, "a2", "toolu_02", "rbc:checkbot")
-	start(r, "c1", "rbc:checkbot")
+	launch(r, "a2", "toolu_02", "vanadium:checkbot")
+	start(r, "c1", "vanadium:checkbot")
 	if l := r.last(); l["parent"] != "a1" || l["toolUseId"] != "toolu_01" {
 		t.Fatalf("got %v", l)
 	}
-	start(r, "c2", "rbc:checkbot")
+	start(r, "c2", "vanadium:checkbot")
 	if l := r.last(); l["parent"] != "a2" || l["toolUseId"] != "toolu_02" {
 		t.Fatalf("got %v", l)
 	}
@@ -145,10 +145,10 @@ func TestTwoLaunchesOfOneTypeAreMatchedOldestFirst(t *testing.T) {
 
 func TestAResumedAgentWritesAnotherStartWithTheSameAgentID(t *testing.T) {
 	r := newRig(t)
-	launch(r, "", "toolu_01", "rbc:tddman")
-	start(r, "a1", "rbc:tddman")
+	launch(r, "", "toolu_01", "vanadium:tddman")
+	start(r, "a1", "vanadium:tddman")
 	r.record(Event{Name: "PreToolUse", ToolName: "SendMessage", ToolUseID: "toolu_09", ToolInput: raw(map[string]any{"to": "a1", "message": "SECRET-MESSAGE"})}, nil)
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	ls := r.lines()
 	if len(ls) != 2 || ls[1]["agentId"] != "a1" || ls[1]["origin"] != "SendMessage" || ls[1]["parent"] != "" || ls[1]["toolUseId"] != "toolu_09" {
 		t.Fatalf("got %v", ls)
@@ -157,9 +157,9 @@ func TestAResumedAgentWritesAnotherStartWithTheSameAgentID(t *testing.T) {
 
 func TestPendingLaunchesOlderThanTenMinutesAreDropped(t *testing.T) {
 	r := newRig(t)
-	launch(r, "a1", "toolu_01", "rbc:tddman")
+	launch(r, "a1", "toolu_01", "vanadium:tddman")
 	r.advance(601)
-	start(r, "x", "rbc:tddman")
+	start(r, "x", "vanadium:tddman")
 	if _, ok := r.last()["parent"]; ok {
 		t.Fatalf("got %v", r.last())
 	}
@@ -167,9 +167,9 @@ func TestPendingLaunchesOlderThanTenMinutesAreDropped(t *testing.T) {
 
 func TestAnAgentEndCarriesTheStatusOfTheLastLineAndTheSecondsSinceItsStart(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	r.advance(312)
-	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "rbc:tddman", LastMessage: "IMPLEMENTATION SECRET-MESSAGE\n\nStatus: DONE"}, nil)
+	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "vanadium:tddman", LastMessage: "IMPLEMENTATION SECRET-MESSAGE\n\nStatus: DONE"}, nil)
 	ls := r.lines()
 	end := ls[1]
 	if end["kind"] != "agent" || end["verb"] != "end" || end["status"] != "DONE" || end["seconds"] != 312.0 {
@@ -194,8 +194,8 @@ func TestAnAgentEndWithoutStatusTokenOrStartHasNeitherStatusNorSeconds(t *testin
 
 func TestASubagentStopBlockedByAGuardWritesItsDecisionOnly(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
-	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "rbc:tddman"}, &Decision{Guard: RunReport, Reason: ReportLate, Blocked: true})
+	start(r, "a1", "vanadium:tddman")
+	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "vanadium:tddman"}, &Decision{Guard: RunReport, Reason: ReportLate, Blocked: true})
 	ls := r.lines()
 	for _, l := range ls {
 		if l["verb"] == "end" {
@@ -203,15 +203,15 @@ func TestASubagentStopBlockedByAGuardWritesItsDecisionOnly(t *testing.T) {
 		}
 	}
 	if len(ls) != 3 || ls[1]["kind"] != "decision" || ls[1]["event"] != "SubagentStop" || ls[1]["guard"] != "run-report" ||
-		ls[1]["reason"] != "report-late" || ls[1]["blocked"] != true || ls[1]["agentId"] != "a1" || ls[1]["agent"] != "rbc:tddman" {
+		ls[1]["reason"] != "report-late" || ls[1]["blocked"] != true || ls[1]["agentId"] != "a1" || ls[1]["agent"] != "vanadium:tddman" {
 		t.Fatalf("got %v", ls)
 	}
 }
 
 func TestADecisionThatBlocksNothingAlsoWritesTheEnd(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
-	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "rbc:tddman"}, &Decision{Guard: RunReport, Reason: ReportMissing})
+	start(r, "a1", "vanadium:tddman")
+	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "vanadium:tddman"}, &Decision{Guard: RunReport, Reason: ReportMissing})
 	ls := r.lines()
 	if len(ls) < 3 || ls[1]["reason"] != "report-missing" || ls[1]["blocked"] != false || ls[2]["verb"] != "end" {
 		t.Fatalf("got %v", ls)
@@ -220,10 +220,10 @@ func TestADecisionThatBlocksNothingAlsoWritesTheEnd(t *testing.T) {
 
 func TestAStopWritesItsDecisionThenARunningLineWithTheActiveAgentsAndTheKeptTaskFields(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
-	start(r, "b1", "rbc:checkbot")
-	r.record(Event{Name: "SubagentStop", AgentID: "b1", AgentType: "rbc:checkbot"}, nil)
-	tasks := []json.RawMessage{raw(map[string]any{"id": "t1", "type": "local_agent", "status": "running", "agentType": "rbc:checkbot", "description": "SECRET-DESC", "command": "SECRET-CMD"})}
+	start(r, "a1", "vanadium:tddman")
+	start(r, "b1", "vanadium:checkbot")
+	r.record(Event{Name: "SubagentStop", AgentID: "b1", AgentType: "vanadium:checkbot"}, nil)
+	tasks := []json.RawMessage{raw(map[string]any{"id": "t1", "type": "local_agent", "status": "running", "agentType": "vanadium:checkbot", "description": "SECRET-DESC", "command": "SECRET-CMD"})}
 	r.record(Event{Name: "Stop", BackgroundTasks: tasks}, &Decision{Guard: AtwTurnEnd, Reason: TurnEnd, Blocked: true})
 	ls := r.lines()
 	dec, running := ls[len(ls)-2], ls[len(ls)-1]
@@ -234,11 +234,11 @@ func TestAStopWritesItsDecisionThenARunningLineWithTheActiveAgentsAndTheKeptTask
 		t.Fatalf("got %v", running)
 	}
 	active := running["active"].([]any)
-	if len(active) != 1 || active[0].(map[string]any)["agentId"] != "a1" || active[0].(map[string]any)["agent"] != "rbc:tddman" {
+	if len(active) != 1 || active[0].(map[string]any)["agentId"] != "a1" || active[0].(map[string]any)["agent"] != "vanadium:tddman" {
 		t.Fatalf("active %v", active)
 	}
 	task := running["tasks"].([]any)[0].(map[string]any)
-	if len(task) != 4 || task["id"] != "t1" || task["agentType"] != "rbc:checkbot" {
+	if len(task) != 4 || task["id"] != "t1" || task["agentType"] != "vanadium:checkbot" {
 		t.Fatalf("task %v", task)
 	}
 	if strings.Contains(joined(ls), "SECRET") {
@@ -260,7 +260,7 @@ func TestARunningLineWithoutBackgroundTasksHasAnEmptyList(t *testing.T) {
 
 func TestAHandbackWritesARunningLineAndItsRefusal(t *testing.T) {
 	r := newRig(t)
-	r.record(Event{Name: "PreToolUse", ToolName: "SubagentHandback", AgentID: "a1", AgentType: "rbc:tddman"}, &Decision{Guard: RunReport, Reason: ReportRefused, Blocked: true})
+	r.record(Event{Name: "PreToolUse", ToolName: "SubagentHandback", AgentID: "a1", AgentType: "vanadium:tddman"}, &Decision{Guard: RunReport, Reason: ReportRefused, Blocked: true})
 	ls := r.lines()
 	if len(ls) != 2 || ls[0]["reason"] != "report-refused" || ls[0]["agentId"] != "a1" || ls[1]["kind"] != "running" {
 		t.Fatalf("got %v", ls)
@@ -278,7 +278,7 @@ func TestAnActiveAgentsListNeverReadsAnotherSession(t *testing.T) {
 
 func TestAnAgentWithoutALaterEndIsNeverStatedRunningOutsideTheSessionList(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	if _, ok := r.last()["active"]; ok {
 		t.Fatalf("a start line holds no active list: %v", r.last())
 	}
@@ -379,7 +379,7 @@ func TestACallWithoutItsStartHasNoSeconds(t *testing.T) {
 
 func TestABackgroundShellStillRunningAfterItsOwnerEndsWritesOneLeftLine(t *testing.T) {
 	r := newRig(t)
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	shellPre(r, "t1", "mvn package")
 	r.advance(180)
 	shellPost(r, "PostToolUse", "t1", "mvn package", "build", func(e *Event) {
@@ -391,7 +391,7 @@ func TestABackgroundShellStillRunningAfterItsOwnerEndsWritesOneLeftLine(t *testi
 		t.Fatalf("got %v", bg)
 	}
 	tasks := []json.RawMessage{raw(map[string]any{"id": "b7", "type": "local_bash", "status": "running"})}
-	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "rbc:tddman", BackgroundTasks: tasks}, nil)
+	r.record(Event{Name: "SubagentStop", AgentID: "a1", AgentType: "vanadium:tddman", BackgroundTasks: tasks}, nil)
 	r.record(Event{Name: "Stop", BackgroundTasks: tasks}, nil)
 	count := 0
 	for _, l := range r.lines() {
@@ -435,7 +435,7 @@ func TestAnUnreadableLoadLeavesTheFieldAbsentAndWritesTheLine(t *testing.T) {
 func TestAuditOffReadsNothingAndWritesNothing(t *testing.T) {
 	r := newRig(t)
 	r.enabled = false
-	launch(r, "", "toolu_01", "rbc:tddman")
+	launch(r, "", "toolu_01", "vanadium:tddman")
 	start(r, "a1", "x")
 	r.record(Event{Name: "Stop"}, &Decision{Guard: AtwTurnEnd, Reason: TurnEnd, Blocked: true})
 	shellPre(r, "t", "ls")
@@ -468,7 +468,7 @@ func TestEveryLineOfTheFiveKindsCarriesTheLoad(t *testing.T) {
 
 func TestALockNotObtainedWritesTheLineWithoutItsLiveDerivedFields(t *testing.T) {
 	r := newRig(t)
-	launch(r, "", "toolu_01", "rbc:tddman")
+	launch(r, "", "toolu_01", "vanadium:tddman")
 	lock := filepath.Join(r.dir, "rbc-audit", "live", "s1.json.lock")
 	if err := os.WriteFile(lock, []byte("held"), 0o644); err != nil {
 		t.Fatal(err)
@@ -476,7 +476,7 @@ func TestALockNotObtainedWritesTheLineWithoutItsLiveDerivedFields(t *testing.T) 
 	old := lockWait
 	lockWait = 50 * time.Millisecond
 	defer func() { lockWait = old }()
-	start(r, "a1", "rbc:tddman")
+	start(r, "a1", "vanadium:tddman")
 	l := r.last()
 	for _, k := range []string{"parent", "origin", "seconds", "active"} {
 		if _, ok := l[k]; ok {
@@ -500,7 +500,7 @@ func TestATraceFailureOrPanicNeverEscapes(t *testing.T) {
 func TestARunningLineOverTheLimitIsNotWritten(t *testing.T) {
 	r := newRig(t)
 	for i := 0; i < 80; i++ {
-		start(r, strings.Repeat("a", 60)+string(rune('A'+i%26))+string(rune('a'+i/26)), "rbc:tddman")
+		start(r, strings.Repeat("a", 60)+string(rune('A'+i%26))+string(rune('a'+i/26)), "vanadium:tddman")
 	}
 	before := len(r.lines())
 	r.record(Event{Name: "Stop"}, nil)
@@ -525,7 +525,7 @@ func TestALiveFileUntouchedFor30DaysIsDeletedWhenAnotherIsCreated(t *testing.T) 
 
 func TestNoSecretReachesTheLiveFile(t *testing.T) {
 	r := newRig(t)
-	launch(r, "", "toolu_01", "rbc:tddman")
+	launch(r, "", "toolu_01", "vanadium:tddman")
 	r.record(Event{Name: "PreToolUse", ToolName: "SendMessage", ToolInput: raw(map[string]any{"to": "a1", "message": "SECRET-MESSAGE"})}, nil)
 	shellPre(r, "t1", "echo SECRET-COMMAND")
 	shellPost(r, "PostToolUse", "t1", "echo SECRET-COMMAND", "other", func(e *Event) {
@@ -570,9 +570,9 @@ func TestSystemLoadIsReadableOnMacAndLinux(t *testing.T) {
 
 func TestTheLauncherOfAnAgentLineIsTheTypeOfItsLauncher(t *testing.T) {
 	r := newRig(t)
-	r.record(Event{Name: "PreToolUse", ToolName: "Agent", AgentID: "a1", AgentType: "rbc:tddman", ToolUseID: "t", ToolInput: raw(map[string]any{"subagent_type": "rbc:checkbot"}), Launcher: "rbc:tddman"}, nil)
-	start(r, "c1", "rbc:checkbot")
-	if l := r.last(); l["launcher"] != "rbc:tddman" {
+	r.record(Event{Name: "PreToolUse", ToolName: "Agent", AgentID: "a1", AgentType: "vanadium:tddman", ToolUseID: "t", ToolInput: raw(map[string]any{"subagent_type": "vanadium:checkbot"}), Launcher: "vanadium:tddman"}, nil)
+	start(r, "c1", "vanadium:checkbot")
+	if l := r.last(); l["launcher"] != "vanadium:tddman" {
 		t.Fatalf("got %v", l)
 	}
 }

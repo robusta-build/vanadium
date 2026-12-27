@@ -52,7 +52,7 @@ func firstKeyInfix(section *docSection) string {
 	return ""
 }
 
-// parseDocument parses a Compound source document: everything outside `## Open Questions & Gaps` stays opaque bytes, offsets
+// parseDocument parses a Vanadium source document: everything outside `## Open Questions & Gaps` stays opaque bytes, offsets
 // included, so a caller splices rather than rebuilds. A document either parses whole or fails whole.
 func parseDocument(text, path string) (*sourceDoc, *ParseError) {
 	kind := docKindOf(path)

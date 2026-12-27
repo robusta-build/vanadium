@@ -89,7 +89,7 @@ func CheckTree(dir, before, after string) ([]string, error) {
 	return paths, nil
 }
 
-// CheckClean lists the tracked paths that differ from HEAD, staged or not, unmerged included, minus the Compound documents of the targets; empty: clean. Writes nothing.
+// CheckClean lists the tracked paths that differ from HEAD, staged or not, unmerged included, minus the Vanadium documents of the targets; empty: clean. Writes nothing.
 func CheckClean(dir string, targets ...string) ([]string, error) {
 	top, err := runGit(dir, "rev-parse", "--show-toplevel")
 	if err != nil {
@@ -116,7 +116,7 @@ func isUnmerged(xy string) bool {
 	return strings.Contains(xy, "U") || xy == "AA" || xy == "DD"
 }
 
-var compoundSuffixes = []string{".epic.md", ".story.md", ".brainstorm.md", ".design.md", ".fix.md", ".bulk.md", ".bulk.yaml"}
+var documentSuffixes = []string{".epic.md", ".story.md", ".brainstorm.md", ".design.md", ".fix.md", ".bulk.md", ".bulk.yaml"}
 
 var skippedEpicFolders = map[string]bool{"__done": true, "__cancelled": true, "__future": true, "__chore": true}
 
@@ -207,7 +207,7 @@ func parentFolder(folder string) string {
 	return trimmed[:strings.LastIndex(trimmed, "/")+1]
 }
 
-// epicTolerance: every Compound document under the epic folder, `__done/`, `__cancelled/`, `__future/`, `__chore/` and dotted folders skipped.
+// epicTolerance: every Vanadium document under the epic folder, `__done/`, `__cancelled/`, `__future/`, `__chore/` and dotted folders skipped.
 func epicTolerance(folder string) func(string) bool {
 	return func(path string) bool {
 		if !strings.HasPrefix(path, folder) {
@@ -219,7 +219,7 @@ func epicTolerance(folder string) func(string) bool {
 				return false
 			}
 		}
-		for _, suffix := range compoundSuffixes {
+		for _, suffix := range documentSuffixes {
 			if strings.HasSuffix(parts[len(parts)-1], suffix) {
 				return true
 			}

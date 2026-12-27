@@ -606,7 +606,7 @@ func TestHarnessCheckCleanInvalidUsesExitFive(t *testing.T) {
 	}
 }
 
-func TestHarnessCheckCleanTargetToleratesTheCompoundDocumentsOfTheTarget(t *testing.T) {
+func TestHarnessCheckCleanTargetToleratesTheVanadiumDocumentsOfTheTarget(t *testing.T) {
 	dir := committedHarnessRepo(t)
 	for _, name := range []string{"features/e/e.epic.md", "features/e/s/s.story.md", "features/e/s/s.design.md", "src.txt"} {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {

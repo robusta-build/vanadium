@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	bossType         = "rbc:boss"
-	compoundPrefix   = "rbc:"
+	bossType         = "vanadium:boss"
+	pluginPrefix     = "vanadium:"
 	handbackTool     = "SubagentHandback"
 	questionTool     = "AskUserQuestion"
 	budgetStopDetail = "budget de relances épuisé"
@@ -27,7 +27,7 @@ type Caller int
 const (
 	MainSession Caller = iota
 	Boss
-	CompoundAgent
+	PluginAgent
 	Other
 )
 
@@ -68,8 +68,8 @@ func classify(ev Event) Caller {
 		return MainSession
 	case ev.AgentType == bossType:
 		return Boss
-	case strings.HasPrefix(ev.AgentType, compoundPrefix):
-		return CompoundAgent
+	case strings.HasPrefix(ev.AgentType, pluginPrefix):
+		return PluginAgent
 	}
 	return Other
 }
@@ -266,9 +266,9 @@ func atwQuestion(ev Event, scope Scope) (Verdict, error) {
 	return Verdict{Block: true, Reason: questionReason(scope.Root), Decision: &trace.Decision{Guard: trace.AtwQuestion, Reason: trace.Question, Blocked: true}}, nil
 }
 
-// atwStatus refuses the report of a Compound sub-agent that does not end with a status block.
+// atwStatus refuses the report of a plugin agent that does not end with a status block.
 func atwStatus(ev Event, scope Scope) (Verdict, error) {
-	if !scope.State.Enforced() || scope.Caller != CompoundAgent {
+	if !scope.State.Enforced() || scope.Caller != PluginAgent {
 		return Verdict{}, nil
 	}
 	var report string

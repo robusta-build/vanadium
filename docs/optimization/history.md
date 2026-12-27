@@ -1,6 +1,6 @@
 # History
 
-Back to [optimization](README.md). The changes made to Compound to cut its cost, then the windows measured between them. Until 2026-12-17 no change was measured: the numbers below were computed afterwards, from the transcripts still on disk, which go back to 2026-11-16.
+Back to [optimization](README.md). The changes made to Vanadium to cut its cost, then the windows measured between them. Until 2026-12-17 no change was measured: the numbers below were computed afterwards, from the transcripts still on disk, which go back to 2026-11-16.
 
 ## Changes
 
@@ -31,4 +31,4 @@ The week by week series is in `data/weekly/`.
 
 - The cost per story fell by 17 % between the first two windows, while reviewbot was added.
 - The lean stories of 2026-12-08 show no measurable effect: the window that follows them has 11 stories, and the next one mixes them with project-config.
-- From 2026-12-12 the cost per story triples. The largest client project goes from 13 $ per story (2026-11-30 → 2026-12-07) to 45 $ (2026-12-08 → 2026-12-16): the rise is not limited to Compound's own heavy stories. It coincides with every agent switching to Opus high, and with reviewbot's four judgements; the measure does not separate the two.
+- From 2026-12-12 the cost per story triples. The largest client project goes from 13 $ per story (2026-11-30 → 2026-12-07) to 45 $ (2026-12-08 → 2026-12-16): the rise is not limited to Vanadium's own heavy stories. It coincides with every agent switching to Opus high, and with reviewbot's four judgements; the measure does not separate the two.

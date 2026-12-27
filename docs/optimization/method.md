@@ -11,7 +11,7 @@ The indicator is the cost per submitted story over a window: the cost of the win
 ## Cost
 
 - Source: the Claude Code transcripts of the machine, `~/.claude/projects/*/*.jsonl` for the main sessions and `~/.claude/projects/*/*/subagents/agent-*.jsonl` for the sub-agents. Claude Code deletes them after 30 days (`cleanupPeriodDays`).
-- Scope: every billed message, main session and sub-agents, of the sessions that launched at least one Compound agent in the window. A Compound agent is an `attributionAgent` prefixed `rbc:` or `rb-compound:`, or one of the bare names the plugin used before its prefix (`boss`, `tddman`, `codeman`, `checker`…).
+- Scope: every billed message, main session and sub-agents, of the sessions that launched at least one Vanadium agent in the window. A Vanadium agent is an `attributionAgent` prefixed `vanadium:`, `rbc:` or `rb-compound:`, the three prefixes of the plugin, or one of the bare names the plugin used before its prefix (`boss`, `tddman`, `codeman`, `checker`…).
 - A message counts once. The transcript writes it again for each content block, with the same usage: rows are deduplicated by message id. Counting lines instead overstates the cost about three times.
 - A message belongs to the window of its timestamp.
 - Price: the public list price per million tokens, applied to the five counters of the usage block: input, cache write 5 min, cache write 1 h, cache read, output.
@@ -40,12 +40,12 @@ Fix rounds per story are not measured yet.
 ## Columns of windows.csv
 
 - `start`, `end`: the window, local dates, `end` excluded.
-- `sessions`: sessions with at least one Compound agent and one message in the window.
+- `sessions`: sessions with at least one Vanadium agent and one message in the window.
 - `costUSD`, `storiesSubmitted`, `costPerStoryUSD`.
-- `compoundAgentsUSD`, `mainUSD`, `otherAgentsUSD`: the cost split between the Compound agents, the main sessions and the other sub-agents (Explore, general-purpose…).
+- `compoundAgentsUSD`, `mainUSD`, `otherAgentsUSD`: the cost split between the Vanadium agents, the main sessions and the other sub-agents (Explore, general-purpose…).
 - `opusShare`: the share of the cost billed on Opus 5.5.
 - `outputTokensPerStory`, `cacheWriteTokensPerStory`, `cacheReadTokensPerStory`.
-- `agentRuns`: Compound agent runs (distinct agent ids).
+- `agentRuns`: Vanadium agent runs (distinct agent ids).
 - `reviewbotRuns`, `reviewsRefused`, `fixEntriesOpened`, `storiesReopened`: the quality guard.
 
 `agents.csv` gives, per window and agent, the runs and the cost; `main` and `other` carry no run count.
@@ -53,8 +53,8 @@ Fix rounds per story are not measured yet.
 ## Limits
 
 - A story's work spreads over several windows: a story designed one week and submitted the next is paid in the first and counted in the second. Windows shorter than a week, or with few stories, are noisy.
-- Stories differ in size. An epic of heavy stories raises the cost per story with no change to Compound. Compare windows of several projects, or the same project across windows.
-- A main session that launched a Compound agent counts whole, including its unrelated exchanges.
+- Stories differ in size. An epic of heavy stories raises the cost per story with no change to Vanadium. Compare windows of several projects, or the same project across windows.
+- A main session that launched a Vanadium agent counts whole, including its unrelated exchanges.
 - A cost row keeps its `cwd`. A deleted worktree breaks the link to its repository: per-project figures are then incomplete, while the global figures are not.
 
 ## Reproduce

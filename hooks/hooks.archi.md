@@ -5,11 +5,11 @@
 
 ## Parent
 
-- [rb-compound](../rb-compound.archi.md)
+- [vanadium](../vanadium.archi.md)
 
 ## Overview
 
-The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` (two matchers) and `PermissionDenied`. It also ships `permissions.template.json`, the permission model Nicolas copies by hand into his settings, documented in `hooks/README.md`. It holds no code: the seven entries run the same subcommand `hook` of the executable of module `go`, which dispatches on the event. `SessionStart` injects the body of `compound-routine` into the session context and draws the free-version reminder; `Stop`, `SubagentStop` and `PreToolUse` run the ATW guards; `SubagentStart`, `SubagentStop` and `PreToolUse` run the run report guards; `PreToolUse` on `Bash` and `PowerShell` runs the push guard; `PermissionDenied` feeds the refusal journal. It is not the hook logic.
+The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` (two matchers) and `PermissionDenied`. It also ships `permissions.template.json`, the permission model Nicolas copies by hand into his settings, documented in `hooks/README.md`. It holds no code: the seven entries run the same subcommand `hook` of the executable of module `go`, which dispatches on the event. `SessionStart` injects the body of `routine` into the session context and draws the free-version reminder; `Stop`, `SubagentStop` and `PreToolUse` run the ATW guards; `SubagentStart`, `SubagentStop` and `PreToolUse` run the run report guards; `PreToolUse` on `Bash` and `PowerShell` runs the push guard; `PermissionDenied` feeds the refusal journal. It is not the hook logic.
 
 ## Diagram
 
@@ -33,8 +33,8 @@ The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `
   SessionStart       ATW, report and push guards,
        │             refusal journal
        ↓                  │
-  skills/compound-        ↓
-  routine/SKILL.md   state file, run reports,
+  skills/routine/         ↓
+  SKILL.md           state file, run reports,
                      journal (internal/harness)
 ```
 
@@ -81,4 +81,4 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc hook
 ## Dependencies
 
 - Depends on: module `go`, executable `go/bin/rbc`, subcommands `hook` and `harness`; Claude Code, which expands `${CLAUDE_PLUGIN_ROOT}`.
-- Used by: Claude Code sessions that install `rbc@robusta-build`, for the main session, the Boss and the Compound sub-agents.
+- Used by: Claude Code sessions that install `vanadium@robusta-build`, for the main session, the Boss and the plugin agents.

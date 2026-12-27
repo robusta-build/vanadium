@@ -9,7 +9,7 @@
 
 ## Overview
 
-The logic of the subcommand `hook` of module `go`. It reads the hook event once from stdin and dispatches on `hook_event_name`: `SessionStart` injects the body of `compound-routine` as session context and draws the free-version reminder; `Stop`, `SubagentStop` and `PreToolUse` run the ATW guards, which read the state file through package `internal/harness`; `SubagentStart`, `SubagentStop` and `PreToolUse` run the run report guards, which time each sub-agent run and require its report through the `ReportStore` of package `internal/harness`; `PreToolUse` on `Bash` and `PowerShell` runs the push guard, which refuses a push to a protected branch while an ATW run binds the worktree; `PermissionDenied` appends the refusal of the auto mode classifier to the refusal journal. It is not the registration of the hooks (package `hooks`), nor the state file itself (package `internal/harness`).
+The logic of the subcommand `hook` of module `go`. It reads the hook event once from stdin and dispatches on `hook_event_name`: `SessionStart` injects the body of `routine` as session context and draws the free-version reminder; `Stop`, `SubagentStop` and `PreToolUse` run the ATW guards, which read the state file through package `internal/harness`; `SubagentStart`, `SubagentStop` and `PreToolUse` run the run report guards, which time each sub-agent run and require its report through the `ReportStore` of package `internal/harness`; `PreToolUse` on `Bash` and `PowerShell` runs the push guard, which refuses a push to a protected branch while an ATW run binds the worktree; `PermissionDenied` appends the refusal of the auto mode classifier to the refusal journal. It is not the registration of the hooks (package `hooks`), nor the state file itself (package `internal/harness`).
 
 ## Diagram
 
@@ -23,8 +23,8 @@ The logic of the subcommand `hook` of module `go`. It reads the hook event once 
            license.go)       status.go, report.go,
                │             push.go, shell.go)
                ↓                   │
-   skills/compound-routine         ↓
-         /SKILL.md           internal/harness
+   skills/routine/                 ↓
+      SKILL.md               internal/harness
                              (StateStore via Deps.Open,
                               ReportStore via Deps.Reports,
                               RefusalJournal via Deps.Journal)
@@ -46,7 +46,7 @@ Run(stdio cli.Stdio, deps Deps) int
 - Stdin is the hook event; any other `hook_event_name`, a missing field or a stdin that is not JSON runs `SessionStart`.
 - `SessionStart`: exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}`, or exit 1 with one stderr line.
 - `Stop`, `SubagentStop`: exit 0, stdout empty to let through, `{decision: "block", reason}` to send back.
-- `SubagentStart`: exit 0, stdout empty, or `hookSpecificOutput` with `additionalContext` (`Verdict.Context`): the path of the report the sub-agent writes and its fields. Only a Compound sub-agent, Boss excepted, in an enforced run, with `Deps.Reports` set.
+- `SubagentStart`: exit 0, stdout empty, or `hookSpecificOutput` with `additionalContext` (`Verdict.Context`): the path of the report the sub-agent writes and its fields. Only a plugin agent, Boss excepted, in an enforced run, with `Deps.Reports` set.
 - `PreToolUse`: exit 0, stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse.
 - `PreToolUse` with `tool_name` `Bash` or `PowerShell`: handled by `runPushGuard` alone, before the guards of the event. Exit 0, stdout empty to let through, `permissionDecision: "deny"` for a push of a protected branch. The guard binds only when the state file of the worktree of `cwd` exists, is not finished and does not carry the preset `pmf`; the command is read by the shell reader (`shell.go`), never run. Each refusal is appended to the journal (`SourceGuard`).
 - ATW guards bind the session that owns the run: `claimRun` gives an ownerless enforced state to the `session_id` of the first guarded event, `isBound` then lets through the main session of any other `session_id`. An event without `session_id` binds as an ownerless run.
@@ -65,5 +65,5 @@ Internal guards, registered per event, the first block wins:
 
 ## Dependencies
 
-- Depends on: package `internal/cli` (`Stdio`); package `internal/harness` (`StateStore`, `State.Enforced`, `Stop`, `Bump`, `IsValid`, `ReportStore`, `FieldError`, `ErrNoReport`, `ErrBudgetExhausted`, `RefusalJournal`, `RefusalLine`, `RefusalSource`, `ErrNotRepository`, `ErrAbsent`, `PMF`); `git` (`symbolic-ref`, to read the current branch); `skills/compound-routine/SKILL.md`; `agents/boss.md`, whose Stop list section is named in the reasons it writes.
+- Depends on: package `internal/cli` (`Stdio`); package `internal/harness` (`StateStore`, `State.Enforced`, `Stop`, `Bump`, `IsValid`, `ReportStore`, `FieldError`, `ErrNoReport`, `ErrBudgetExhausted`, `RefusalJournal`, `RefusalLine`, `RefusalSource`, `ErrNotRepository`, `ErrAbsent`, `PMF`); `git` (`symbolic-ref`, to read the current branch); `skills/routine/SKILL.md`; `agents/boss.md`, whose Stop list section is named in the reasons it writes.
 - Used by: `cmd/rbc`, which passes `harness.Open` as `Deps.Open` and `harness.OpenJournal` as `Deps.Journal`.

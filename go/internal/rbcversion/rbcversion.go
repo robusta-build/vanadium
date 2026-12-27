@@ -1,7 +1,10 @@
-// Package rbcversion — the version of RB Compound of the executable, linked in by cmd/build.
+// Package rbcversion — the version of Vanadium of the executable, linked in by cmd/build.
 //
 // Design: features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-01, R-VERSIONKEY-61, R-VERSIONKEY-63
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-42
 package rbcversion
 
 // Version is semver without the v of the tag: "0.1.0-rc.3".

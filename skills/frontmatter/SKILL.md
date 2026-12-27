@@ -1,10 +1,10 @@
 ---
 name: frontmatter
-description: "Migrates the bold markers of the Compound documents (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`) into their YAML frontmatter, and checks a project against the schema. Use when the user asks to migrate or check the frontmatter of a project, a feature or an epic. Runs the Go executable `rbc frontmatter`."
+description: "Migrates the bold markers of the Vanadium documents (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`) into their YAML frontmatter, and checks a project against the schema. Use when the user asks to migrate or check the frontmatter of a project, a feature or an epic. Runs the Go executable `rbc frontmatter`."
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/go/bin/rbc frontmatter *), PowerShell(& ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe frontmatter *)
 ---
 
-The schema is `rbc:compound-routine`, `references/frontmatter.md`. No agent: you run the command yourself and read its report.
+The schema is `vanadium:routine`, `references/frontmatter.md`. No agent: you run the command yourself and read its report.
 
 ## Launch
 

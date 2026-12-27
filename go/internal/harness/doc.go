@@ -7,6 +7,9 @@
 //
 // Design: features/agent-iteration-3/__done/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-82
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-43
 package harness
 
 import (

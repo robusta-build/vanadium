@@ -133,7 +133,7 @@ const keylessQuestion = "- Gap 2: keyless\n- Answer:\n"
 const notUTF8Question = "- OQ-CRANE_FEED-4: bad \xff byte\n- Answer:\n"
 
 // Scenario: each project holds no form on disk; `show` runs first, then a dry gathering gives the report to compare, then a gathering
-// writes the file whose bytes stdout must hold. The corpus of real Compound documents joins the small projects.
+// writes the file whose bytes stdout must hold. The corpus of real Vanadium documents joins the small projects.
 func TestShowPrintsTheBytesOfTheFileAYamlGatheringWrites(t *testing.T) {
 	multiline := strings.Replace(craneStory, "- Proposition: The newest.", "- Proposition: The newest,\n  then the closest,\n  then none.", 1)
 	projects := map[string]map[string]string{
@@ -213,7 +213,7 @@ func TestShowWithoutAQuestionToGiveIsAHeaderAndAnEmptySequence(t *testing.T) {
 		"every question answered": {map[string]string{"feat.epic.md": strings.Replace(craneEpic, "- Answer:", "- Answer: the red one", 1)}, header, 0},
 		"keyless questions only":  {map[string]string{"feat.epic.md": strings.Replace(craneEpic, "- OQ-CRANE_WATCH-1:", "- Gap 1:", 1), "feat.story.md": "# S\n\n## Open Questions & Gaps\n\n" + keylessQuestion}, header, 2},
 		"no epic":                 {map[string]string{"feat.story.md": story("**Infix:** BULKER", "")}, "rbc: 0.0.0-dev\ninfix: \"BULKER\"\nquestions: []\n", 0},
-		"no Compound document":    {map[string]string{"notes.md": "# Notes\n"}, emptyBulk, 0},
+		"no Vanadium document":    {map[string]string{"notes.md": "# Notes\n"}, emptyBulk, 0},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {

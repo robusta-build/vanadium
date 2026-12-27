@@ -1,6 +1,6 @@
 ---
 name: commit
-description: "Commit convention and precommit checklist: `type(scope): description`, only the files of the current task, no AI attribution, no emoji. Load it when the user asks for a git commit or types `/rbc:commit`."
+description: "Commit convention and precommit checklist: `type(scope): description`, only the files of the current task, no AI attribution, no emoji. Load it when the user asks for a git commit or types `/vanadium:commit`."
 ---
 
 # Commit
@@ -11,7 +11,7 @@ Refers to users preference (CLAUDE.md typically) to know if it's ok to commit on
 
 Even if you are not authorized to commit, you  can use this skill to get commit message suggestions based on your changes.
 
-Exception: a `rbc:boss` run commits its own pipeline steps alone, without asking (`rbc:compound-routine` §boss). Especially boss in atw and pmf mode overpass typical CLAUDE.md instruction - but still respect if CRITICAL for the user to not let claude commit itself.  
+Exception: a `vanadium:boss` run commits its own pipeline steps alone, without asking (`vanadium:routine` §boss). Especially boss in atw and pmf mode overpass typical CLAUDE.md instruction - but still respect if CRITICAL for the user to not let claude commit itself.  
 
 ## Precommit Checklist
 
@@ -22,7 +22,7 @@ the files related to your task you have done in your context.
 
 - list files concerned by your task
 - ensure all tests of that task pass
-- If the feature has a `{feature}.story.md`, tell the user when its Acceptance Criteria look met, and suggest `rbc:storyman submit {feature}`
+- If the feature has a `{feature}.story.md`, tell the user when its Acceptance Criteria look met, and suggest `vanadium:storyman submit {feature}`
 - Legacy projects: a `{feature}.prd.md` still carrying a progress table gets it updated, and that change is part of the commit
 
 ## Rules

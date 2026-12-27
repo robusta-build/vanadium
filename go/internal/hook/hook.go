@@ -26,6 +26,9 @@
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-21, R-RUNTRACE-22, R-RUNTRACE-23, R-RUNTRACE-41, R-RUNTRACE-42, R-RUNTRACE-63, R-RUNTRACE-82, R-RUNTRACE-83
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-01, R-PLUGIN_NAMES-02, R-PLUGIN_NAMES-03, R-PLUGIN_NAMES-04, R-PLUGIN_NAMES-05, R-PLUGIN_NAMES-06, R-PLUGIN_NAMES-07, R-PLUGIN_NAMES-09, R-PLUGIN_NAMES-25, R-PLUGIN_NAMES-26
 package hook
 
 import (
@@ -50,8 +53,8 @@ import (
 const (
 	contextCap    = 10000
 	rootToken     = "${CLAUDE_PLUGIN_ROOT}"
-	header        = "rbc:compound-routine is loaded below; do not load it again with the Skill tool."
-	skillPath     = "skills/compound-routine/SKILL.md"
+	header        = "vanadium:routine is loaded below; do not load it again with the Skill tool."
+	skillPath     = "skills/routine/SKILL.md"
 	reminderOneIn = 40
 )
 
@@ -83,7 +86,7 @@ type Deps struct {
 	Config      func(cwd string) (config.Config, error)     // config.Load(config.Root(cwd)); nil: no table, no warning
 	Audit       func(dataDir, version string) audit.Journal // nil: nothing journaled
 	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid rbc.yaml
-	Version     string                                      // the RB Compound version written in each audit line
+	Version     string                                      // the Vanadium version written in each audit line
 	Trace       trace.Tracer                                // nil: nothing traced; NewTracer(deps) in production
 }
 
@@ -166,7 +169,7 @@ func sessionContext(root string) (string, error) {
 	}
 	context := header + "\n" + strings.ReplaceAll(body, rootToken, root)
 	if n := utf8.RuneCountInString(context); n > contextCap {
-		return "", fmt.Errorf("context of %d characters exceeds %d; compound-routine loads by its description", n, contextCap)
+		return "", fmt.Errorf("context of %d characters exceeds %d; routine loads by its description", n, contextCap)
 	}
 	return context, nil
 }

@@ -14,6 +14,9 @@
 //
 // Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-81, R-AUDITJOURNAL-82
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-42
 package config
 
 import (

@@ -409,7 +409,7 @@ func TestRunLetsTheFeatureBranchPassAndReadsTheRealCurrentBranch(t *testing.T) {
 
 func TestRunBindsSubAgentsToo(t *testing.T) {
 	dir := pushRepo(t, "feature/x", true)
-	e := compound(bash("git push origin develop"))
+	e := pluginAgent(bash("git push origin develop"))
 	denied(t, runPush(t, dir, e, nil).out)
 	denied(t, runPush(t, dir, boss(bash("git push origin main")), nil).out)
 	denied(t, runPush(t, dir, ev{"hook_event_name": "PreToolUse", "tool_name": "Bash", "agent_id": "z", "agent_type": "other", "tool_input": ev{"command": "git push origin main"}}, nil).out)

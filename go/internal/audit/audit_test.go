@@ -14,7 +14,7 @@ import (
 func str(s string) *string { return &s }
 
 func sample(at time.Time) Line {
-	return Line{Kind: KindGit, At: at, Project: "/p", Session: "s1", Agent: str("commit"), Launcher: "rbc:boss", Run: str("a7c3")}
+	return Line{Kind: KindGit, At: at, Project: "/p", Session: "s1", Agent: str("commit"), Launcher: "vanadium:boss", Run: str("a7c3")}
 }
 
 func TestAppendWritesOneOrderedLineInTheMonthFile(t *testing.T) {
@@ -31,7 +31,7 @@ func TestAppendWritesOneOrderedLineInTheMonthFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"v":"0.1.0-rc.3","at":"2026-12-12T10:41:07.512+01:00","project":"/p","session":"s1","kind":"git","agent":"commit","verb":null,"target":null,"feature":null,"launcher":"rbc:boss","run":"a7c3","agentId":null}` + "\n"
+	want := `{"v":"0.1.0-rc.3","at":"2026-12-12T10:41:07.512+01:00","project":"/p","session":"s1","kind":"git","agent":"commit","verb":null,"target":null,"feature":null,"launcher":"vanadium:boss","run":"a7c3","agentId":null}` + "\n"
 	if string(raw) != want {
 		t.Fatalf("got  %q\nwant %q", raw, want)
 	}
@@ -133,8 +133,8 @@ func TestARunningLineWritesEmptyListsAndTheKeptTaskFields(t *testing.T) {
 	if !strings.Contains(got, `"active":[]`) || !strings.Contains(got, `"tasks":[]`) {
 		t.Fatalf("got %s", got)
 	}
-	got = appended(t, Line{Kind: KindRunning, At: at, Active: []ActiveAgent{{"a1", "rbc:tddman"}}, Tasks: []Task{{"t1", "local_agent", "running", "rbc:checkbot"}}})
-	if !strings.Contains(got, `"active":[{"agentId":"a1","agent":"rbc:tddman"}]`) || !strings.Contains(got, `"tasks":[{"id":"t1","type":"local_agent","status":"running","agentType":"rbc:checkbot"}]`) {
+	got = appended(t, Line{Kind: KindRunning, At: at, Active: []ActiveAgent{{"a1", "vanadium:tddman"}}, Tasks: []Task{{"t1", "local_agent", "running", "vanadium:checkbot"}}})
+	if !strings.Contains(got, `"active":[{"agentId":"a1","agent":"vanadium:tddman"}]`) || !strings.Contains(got, `"tasks":[{"id":"t1","type":"local_agent","status":"running","agentType":"vanadium:checkbot"}]`) {
 		t.Fatalf("got %s", got)
 	}
 }
@@ -146,5 +146,28 @@ func TestZeroValuesOfSecondsExitBlockedAndLoadAreWritten(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing %s in %s", want, got)
 		}
+	}
+}
+
+func TestALineWrittenUnderTheFormerPrefixIsNeverRewritten(t *testing.T) {
+	dir := t.TempDir()
+	at := time.Date(2026, 12, 27, 9, 0, 0, 0, time.UTC)
+	month := filepath.Join(dir, "rbc-audit", "2026-12.jsonl")
+	former := `{"v":"0.1.0","at":"2026-12-26T09:00:00Z","project":"/p","session":"s0","kind":"call","agent":"rbc:tddman","verb":null,"target":null,"feature":null,"launcher":"rbc:boss","run":null,"agentId":null}` + "\n"
+	if err := os.MkdirAll(filepath.Dir(month), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(month, []byte(former), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Open(dir, "v").Append(sample(at)); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(month)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(raw), former) || !strings.Contains(string(raw[len(former):]), `"launcher":"vanadium:boss"`) {
+		t.Fatalf("%q", raw)
 	}
 }

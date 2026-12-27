@@ -15,7 +15,7 @@ var templateSections = []string{"settings", "delivery", "budgets", "replay"}
 func Template(harnessDefaults []Value) string {
 	var b strings.Builder
 	b.WriteString(rbcversion.Key + ": " + rbcversion.Current() + "\n")
-	b.WriteString("# Compound project configuration. Uncomment the lines you want to change.\n")
+	b.WriteString("# Vanadium project configuration. Uncomment the lines you want to change.\n")
 	b.WriteString("# An agent without a line follows the model and the effort of the main session.\n\n")
 	b.WriteString("agents:\n")
 	for _, a := range agents {

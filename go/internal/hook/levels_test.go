@@ -53,9 +53,9 @@ func fixed(c config.Config) func(string) (config.Config, error) {
 
 func TestLevelsTableRows(t *testing.T) {
 	want := "Agent levels (rbc.yaml). On each Agent call, pass `model` and `effort` from this table; for an agent with no row, pass the model and effort of the session.\n" +
-		"- rbc:bsman: model fable, effort max\n" +
-		"- rbc:docman: model of the session, effort low\n" +
-		"- rbc:storyman: model opus, no effort (pass none)\n" +
+		"- vanadium:bsman: model fable, effort max\n" +
+		"- vanadium:docman: model of the session, effort low\n" +
+		"- vanadium:storyman: model opus, no effort (pass none)\n" +
 		"Other agents: model and effort of the session."
 	if got := levelsTable(overridden()); got != want {
 		t.Fatalf("got\n%s", got)
@@ -128,7 +128,7 @@ func TestTableReadsTheFileAtEachEvent(t *testing.T) {
 		t.Fatal("first call")
 	}
 	cur = overridden()
-	if _, out := runEvent(t, d, stdin); !strings.Contains(contextOf(out), "rbc:bsman") {
+	if _, out := runEvent(t, d, stdin); !strings.Contains(contextOf(out), "vanadium:bsman") {
 		t.Fatal("edited file not read")
 	}
 }

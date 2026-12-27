@@ -9,7 +9,7 @@ import argparse, collections, csv, datetime, glob, gzip, json, os, re, subproces
 PRICE = {  # USD per million tokens: input, cache write 5 min, cache write 1 h, cache read, output (Haiku: prompts under 100k)
     "claude-fable-5-2": (8, 10, 16, 0.20, 40), "claude-opus-5-5": (4, 5, 8, 0.20, 20),
     "claude-sonnet-5-5": (2, 2.5, 4, 0.10, 10), "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50)}
-PLUGINS = ("rbc:", "rb-compound:")
+PLUGINS = ("vanadium:", "rbc:", "rb-compound:")  # stripped in this order
 BARE = {"boss", "storyman", "bsman", "designman", "tddman", "codebot", "codeman", "checkbot", "checker", "reviewbot", "docman",
         "donebot", "doneman", "epicman", "fixman", "bulkman", "wkbot", "wkman", "archiman"}
 SUBMITTED = re.compile(r"^\+(status:\s*'?SUBMITTED|.*\*\*(Statut|Status)\s*:?\*\*.*\b(SUBMITTED|LANDED)\b)")
@@ -17,8 +17,8 @@ BEFORE = re.compile(r"^-(?:status:\s*'?([A-Za-z-]+)|.*\*\*(?:Statut|Status)\s*:?
 FAIL = re.compile(r"(?im)^\s*[-*]?\s*(conformity|quality|security|performance)\s*:\s*fail\b")
 
 
-def compound(agent):
-    """The Compound agent name, or None for the main session and any other agent."""
+def plugin_agent(agent):
+    """The plugin agent name, or None for the main session and any other agent."""
     for p in PLUGINS:
         if agent.startswith(p):
             return agent[len(p):]
@@ -47,7 +47,7 @@ def read_transcripts(t0, t1, tz):
             m = d.get("message") or {}
             sub = d.get("isSidechain") or d.get("agentId")
             agent = d.get("attributionAgent") or ("subagent" if sub else "main")
-            if compound(agent) == "reviewbot":
+            if plugin_agent(agent) == "reviewbot":
                 first, verdict = review.get(d.get("agentId"), (ts, ""))
                 for b in m.get("content") or []:
                     if isinstance(b, dict) and b.get("type") == "text":
@@ -127,8 +127,8 @@ def main():
         bounds.append((d, n)); d = n
 
     rows, review = read_transcripts(d0.timestamp(), d1.timestamp(), tz)
-    sessions = {r["session"] for r in rows if compound(r["agent"])}
-    rows = [r for r in rows if r["session"] in sessions]  # sessions that launched at least one Compound agent
+    sessions = {r["session"] for r in rows if plugin_agent(r["agent"])}
+    rows = [r for r in rows if r["session"] in sessions]  # sessions that launched at least one plugin agent
     stories, fixes, reopened, repos = read_git({r["cwd"] for r in rows}, o.start, o.end)
     when = lambda iso: datetime.datetime.fromisoformat(iso).timestamp()
 
@@ -145,7 +145,7 @@ def main():
             total = sum(cost(r) for r in ws)
             agents = collections.Counter(); runs = collections.defaultdict(set)
             for r in ws:
-                name = compound(r["agent"]) or ("main" if r["agent"] == "main" else "other")
+                name = plugin_agent(r["agent"]) or ("main" if r["agent"] == "main" else "other")
                 agents[name] += cost(r); runs[name].add(r["agentId"])
             rv = [v for v in review.values() if s.timestamp() <= v[0] < e.timestamp() and v[1]]
             per = lambda x: round(x / n) if n else ""

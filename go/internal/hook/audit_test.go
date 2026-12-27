@@ -181,7 +181,7 @@ func TestAuditStopQuestionPermission(t *testing.T) {
 }
 
 func TestAuditRelaunch(t *testing.T) {
-	for prompt, want := range map[string]string{"LGTM": "lgtm", " ok ": "ok", "lfg\n": "lfg", "commit": "commit", "lgtm merci": "", "ok.": "", "/rbc:boss": ""} {
+	for prompt, want := range map[string]string{"LGTM": "lgtm", " ok ": "ok", "lfg\n": "lfg", "commit": "commit", "lgtm merci": "", "ok.": "", "/vanadium:boss": ""} {
 		e := newAuditEnv(t, "audit: true\n")
 		e.fire(map[string]any{"hook_event_name": "UserPromptSubmit", "prompt": prompt})
 		ls := e.lines()
@@ -203,10 +203,10 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 	_ = os.MkdirAll(story, 0o755)
 	_ = os.MkdirAll(filepath.Join(e.project, "features", "e-1"), 0o755)
 	cases := []struct{ agent, prompt, verb, target any }{
-		{"rbc:storyman", "Mode: atw\nrbc:storyman submit login", "submit", "login"},
-		{"rbc:storyman", "rbc:storyman land login", "submit", "login"},
-		{"rbc:epicman", "rbc:epicman refresh e-1", "create", "e-1"},
-		{"rbc:designman", "rbc:designman features/login/login.story.md", "create", "features/login/login.story.md"},
+		{"vanadium:storyman", "Mode: atw\nvanadium:storyman submit login", "submit", "login"},
+		{"vanadium:storyman", "vanadium:storyman land login", "submit", "login"},
+		{"vanadium:epicman", "vanadium:epicman refresh e-1", "create", "e-1"},
+		{"vanadium:designman", "vanadium:designman features/login/login.story.md", "create", "features/login/login.story.md"},
 		{"Explore", "look around", nil, nil},
 		{"Explore", "Explore the auth module", nil, nil},
 		{"codeman", "Implement it with codeman.", nil, nil},
@@ -220,7 +220,7 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 		}
 	}
 	e.data = filepath.Join(t.TempDir(), "d")
-	e.fire(toolEv("Agent", map[string]any{"subagent_type": "rbc:storyman", "prompt": "rbc:storyman update login"}))
+	e.fire(toolEv("Agent", map[string]any{"subagent_type": "vanadium:storyman", "prompt": "vanadium:storyman update login"}))
 	if l := e.one(); l["feature"] != "login" {
 		t.Errorf("feature: %v", l)
 	}
@@ -228,26 +228,26 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 
 func TestAuditCallCarriesTheAgentIDAndNoRunWithoutARunKey(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
-	ev := toolEv("Agent", map[string]any{"subagent_type": "rbc:tddman", "prompt": "rbc:tddman x"})
+	ev := toolEv("Agent", map[string]any{"subagent_type": "vanadium:tddman", "prompt": "vanadium:tddman x"})
 	ev["tool_response"] = map[string]any{"agentId": "af81"}
 	ev["agent_id"] = "bossrun1"
-	ev["agent_type"] = "rbc:boss"
+	ev["agent_type"] = "vanadium:boss"
 	e.fire(ev)
 	l := e.one()
-	if l["agentId"] != "af81" || l["launcher"] != "rbc:boss" || l["run"] != nil {
+	if l["agentId"] != "af81" || l["launcher"] != "vanadium:boss" || l["run"] != nil {
 		t.Fatalf("%v", l)
 	}
 }
 
 func TestAuditMessage(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
-	e.fire(toolEv("SendMessage", map[string]any{"to": "rbc:reviewbot", "message": "private text"}))
-	if l := e.one(); l["kind"] != "message" || l["agent"] != "rbc:reviewbot" {
+	e.fire(toolEv("SendMessage", map[string]any{"to": "vanadium:reviewbot", "message": "private text"}))
+	if l := e.one(); l["kind"] != "message" || l["agent"] != "vanadium:reviewbot" {
 		t.Fatalf("%v", l)
 	}
 }
 
-func TestAuditWriteOfACompoundDocumentByTheMainAgent(t *testing.T) {
+func TestAuditWriteOfAVanadiumDocumentByTheMainAgent(t *testing.T) {
 	doc := func(e *auditEnv) string { return filepath.Join(e.project, "features", "login", "login.story.md") }
 	cases := map[string]struct {
 		old, new string
@@ -277,7 +277,7 @@ func TestAuditWriteOfACompoundDocumentByTheMainAgent(t *testing.T) {
 func TestAuditNoWriteLineForASubagentOrAnotherFile(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
 	sub := toolEv("Edit", map[string]any{"file_path": filepath.Join(e.project, "a.story.md"), "old_string": "a", "new_string": "b"})
-	sub["agent_id"], sub["agent_type"] = "x1", "rbc:storyman"
+	sub["agent_id"], sub["agent_type"] = "x1", "vanadium:storyman"
 	e.fire(sub)
 	e.fire(toolEv("Edit", map[string]any{"file_path": filepath.Join(e.project, "main.go"), "old_string": "a", "new_string": "b"}))
 	if len(e.lines()) != 0 {

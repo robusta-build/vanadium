@@ -6,10 +6,10 @@ boss runs the pipeline in your place on a story or an epic: story, brainstorm, d
 
 ## Launch
 
-Type `boss <target>` or `boss atw <target>` in a Claude Code session, with or without the `rbc:` prefix: the session launches the agent `rbc:boss` in the background and reports its result. boss can also be the main agent of its own session:
+Type `boss <target>` or `boss atw <target>` in a Claude Code session, with or without the `vanadium:` prefix: the session launches the agent `vanadium:boss` in the background and reports its result. boss can also be the main agent of its own session:
 
 ```
-claude --agent rbc:boss "boss <target>"
+claude --agent vanadium:boss "boss <target>"
 ```
 
 No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session.
@@ -125,7 +125,7 @@ A line is never edited nor deleted. To override a decision, add a `user` line.
 
 ## resolve
 
-`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: `storyman resolve`, `designman resolve` per design that carries an answer, `epicman resolve`, then the bulk resynced. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/compound-routine/SKILL.md` §boss.
+`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: `storyman resolve`, `designman resolve` per design that carries an answer, `epicman resolve`, then the bulk resynced. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/routine/SKILL.md` §boss.
 
 `boss atw resolve <target>` first answers the empty entries: an RLOQ gets `lgtm (boss atw)`, any other entry `lgtm (boss)`. Without `atw`, the RLOQs stay empty and the report lists them.
 
@@ -153,7 +153,7 @@ pmf on
 boss
 ```
 
-pmf lasts until `pmf off` or the end of the session. When boss is the main agent of its own session, `pmf on` goes in its launch message: `claude --agent rbc:boss "pmf on"`.
+pmf lasts until `pmf off` or the end of the session. When boss is the main agent of its own session, `pmf on` goes in its launch message: `claude --agent vanadium:boss "pmf on"`.
 
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every `dependsOn` item satisfied (an epic done, a story SUBMITTED, DONE or archived). Among several, the epic whose file was committed last. `boss <epic>` runs that epic; a story target is refused.
 - boss commits the modified documents of the epic first, as `boss prepare` does.
@@ -187,7 +187,7 @@ A sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktre
 
 `hooks/hooks.json` runs `go/bin/rbc hook` on these events:
 
-- `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine from the first request. A session started with `claude --agent rbc:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`.
+- `SessionStart` at startup, `/clear` and compaction: prints the body of `routine` into the context. Claude knows the routine from the first request. A session started with `claude --agent vanadium:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`.
 - `SubagentStart`: a sub-agent other than boss gets the path of its run report in its context, and the harness records the start of the run.
 - `Stop` (main session) and `SubagentStop` (boss and the sub-agents): in an enforced atw run, send the session back to work until a stop of the seven motives is written, or until no story is left running (submitted, stopped or skipped). A sub-agent that ends without a status block is sent back once. A sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
 - `PreToolUse` on `AskUserQuestion`: refused in an enforced atw run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report missing or malformed, is refused.
@@ -197,4 +197,4 @@ A sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktre
 
 Without a state file, or with a state that is not enforced, these events let everything through silently; a state file that cannot be read applies the push guard. The hook writes the state file, the run reports, the refusal journal and, when audit is on, the audit journal with its live files per session, and no other file; it exports no variable and makes no network call.
 
-The hook needs neither Node nor a shell: it is the Go executable itself, run in exec form. With hooks disabled, the session starts without the routine, and `compound-routine` loads by its description on a call to RB Compound. The permission rules to copy into your settings are in `hooks/README.md`.
+The hook needs neither Node nor a shell: it is the Go executable itself, run in exec form. With hooks disabled, the session starts without the routine, and `routine` loads by its description on a call to Vanadium. The permission rules to copy into your settings are in `hooks/README.md`.
