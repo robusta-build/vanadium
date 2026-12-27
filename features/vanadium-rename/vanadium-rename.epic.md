@@ -87,6 +87,8 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 
 ## To do
 
+- [former-names-purge](former-names-purge/former-names-purge.story.md) — No `rbc`, `rb-compound` or `compound` left outside `features/`: only `VAN-` licenses, no former key read, no `renames` entry — ready
+
 ## Structuring decisions
 
 - 2026-12-21 — The product is called "Vanadium", one word, with neither "RB" nor "Robusta" in it. Within our products, Vanadium means this one and nothing else. Decided by Nicolas.
@@ -109,6 +111,7 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - 2026-12-27 — The hook recognises only the prefix `vanadium:` on its input, `rbc:` no longer; journal lines already written are read as they are. Decided by boss atw, not by Nicolas. Ref: OQ-PLUGIN_NAMES-2
 - 2026-12-27 — rename-release ships no README migration section; it changes only the pinning example. Why: Nicolas is the only user and the `renames` map does the move. Decided by boss atw, not by Nicolas. Ref: Gap-RENAME_RELEASE-3
 - 2026-12-27 — `vanadium config init` refuses when an `rbc.yaml` is left in the project: exit 1, one line naming the file, nothing written. Decided by boss atw, not by Nicolas. Ref: OQ-EXECUTABLE_FORMATS-1
+- 2026-12-27 — Every former name (`rbc`, `rb-compound`, `compound`, in any case) disappears outside `features/`, with no compatibility kept: `RBC-` licenses refused, the former version key no longer read, `rbc.yaml` unknown to the program, no `renames` entry in the marketplace, the former-names search allows no place outside `features/`, `rooftop.yaml` names the project `vanadium`. `features/` keeps its former names and folders. Replaces the decisions of 2026-12-21 OQ-VANADIUM_RENAME-4, -5, -8, -9, -11 and of 2026-12-27 OQ-EXECUTABLE_FORMATS-1; carried by the story former-names-purge, the SUBMITTED stories are not reopened. Why: Nicolas is the only user and reinstalls by hand, the bridges protect nobody. Decided by Nicolas.
 
 ## Out of scope
 
