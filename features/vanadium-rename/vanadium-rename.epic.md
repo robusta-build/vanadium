@@ -83,10 +83,9 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — submitted
 - [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — submitted
 - [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — submitted
+- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README pinning example, repository rename, release — submitted
 
 ## To do
-
-- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README pinning example, repository rename, release — design-file
 
 ## Structuring decisions
 

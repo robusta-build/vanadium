@@ -1,8 +1,9 @@
 ---
 feature: rename-release
 infix: RENAME_RELEASE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-27'
+commit: '35f5ba2'
 sources: '[story](rename-release.story.md), [brainstorm](rename-release.brainstorm.md), [epic](../vanadium-rename.epic.md)'
 ---
 
