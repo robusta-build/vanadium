@@ -30,12 +30,12 @@ func orderedFields(e *entry) []*labelledLine {
 	return ordered
 }
 
-// renderEntry gives the `- Yaml:` line, when the entry has an rbc or unknown keys, just before its Answer line, always the last.
+// renderEntry gives the `- Yaml:` line, when the entry has a version key or unknown keys, just before its Answer line, always the last.
 func renderEntry(e *entry) string {
 	parts := []string{renderLine(e.headLine, eol)}
 	for _, f := range orderedFields(e) {
 		if f.label == "Answer" && len(e.extras) > 0 {
-			parts = append(parts, "- Yaml: "+flowLine(e.extras.firstly("rbc")))
+			parts = append(parts, "- Yaml: "+flowLine(e.extras.firstly(versionKey)))
 		}
 		parts = append(parts, renderLine(f, eol))
 	}

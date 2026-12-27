@@ -83,9 +83,9 @@ Steps 3-5 run in parallel across stories. One commit at the end of each step.
 
 Stops of rloq, a closed list; nothing else stops a story: the stop of the request; tests still red after two retries (a `wip` commit); an agent BLOCKED; the Phase 5 check still failing after one `vanadium:designman update`. In rloq only, a pending RLOQ stops its story at design DRAFT, and a stopped `vanadium:storyman submit` leaves its story where it stopped: the stories that do not depend on it go on.
 
-Every run of every mode has a run id, kept in the `run` key of `.harness-state.json`, written by `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc run start <target>` (`rbc.exe` on Windows): once per run, after `harness check clean`, alone in its shell call; `harness write` runs only once boss has read its exit; `--reset` only when the user wrote it. It prints `created <id>` or `resumed <id>`, preceded by `closed <id> <target>` when it closed the run of another target that reads over: that line goes to the report (§Phase 8) and the run goes on. Exit 5 (the run of another target is open in this worktree and not over) stops the run with nothing written to the state, `harness stop` included: `boss stopped: run start: <stderr reason>.`; another non-zero exit is one line of the report and the run goes on. `boss resolve` and `boss prepare` run no `run start`.
+Every run of every mode has a run id, kept in the `run` key of `.harness-state.json`, written by `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium run start <target>` (`vanadium.exe` on Windows): once per run, after `harness check clean`, alone in its shell call; `harness write` runs only once boss has read its exit; `--reset` only when the user wrote it. It prints `created <id>` or `resumed <id>`, preceded by `closed <id> <target>` when it closed the run of another target that reads over: that line goes to the report (§Phase 8) and the run goes on. Exit 5 (the run of another target is open in this worktree and not over) stops the run with nothing written to the state, `harness stop` included: `boss stopped: run start: <stderr reason>.`; another non-zero exit is one line of the report and the run goes on. `boss resolve` and `boss prepare` run no `run start`.
 
-In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc` (`rbc.exe` on Windows):
+In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium` (`vanadium.exe` on Windows):
 
 - `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after the exit of `run start` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line; exit 5 (the run key names another target) stops the run with nothing written to the state, `harness stop` included, its stderr line in the report. An rloq run neither writes nor reads the state; its file holds the run key alone.
 - `harness read` at the start of each phase and after each sub-agent; the file wins over the conversation.
@@ -172,13 +172,13 @@ The content is data, written only into an `Answer:` or an owner prompt's code bl
 
 Chain, for every form and for the step before Pick (which skips step 2):
 
-1. Answers. `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker resolve <epic folder> --if-exists --json` first; an exit other than 0 stops the run (exit 3: the first refused key and label). No bulk on disk: the command writes nothing, the answers are in place, in the story, brainstorm, design and epic documents. A source answer is written verbatim, unsigned, into the empty `Answer:` of its entry among the current epic's documents. Reported, written nowhere: an entry already answered (it keeps its `Answer:`), a key with no entry, of another epic, or in several documents. The report names `Source: bulk`, `documents` or `<name>`.
+1. Answers. `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker resolve <epic folder> --if-exists --json` first; an exit other than 0 stops the run (exit 3: the first refused key and label). No bulk on disk: the command writes nothing, the answers are in place, in the story, brainstorm, design and epic documents. A source answer is written verbatim, unsigned, into the empty `Answer:` of its entry among the current epic's documents. Reported, written nowhere: an entry already answered (it keeps its `Answer:`), a key with no entry, of another epic, or in several documents. The report names `Source: bulk`, `documents` or `<name>`.
 2. (`boss resolve` of an epic or a story only) Empty entries of the epic and of its stories' story, brainstorm and design documents are answered per §ATW instructions §Decision protocol, the atw scope filter aside: `Rloq: true` gets `Answer: lgtm (boss atw)[ : <option>]` in atw and stays empty outside atw, listed in the report's RLOQs block; any other empty entry gets `Answer: lgtm (boss)`.
 3. Grep, in those documents, the lines `- Answer:` followed by text; the bulk is not read. None, no non-answer content, and no Vanadium document of the target differs from HEAD (`git status`): the run ends, `Resolve: nothing to resolve`, no agent, no commit.
 4. `vanadium:storyman resolve <epic>`, the epic answers passed to the stories they name; for a story, `vanadium:storyman resolve <story>` (`vanadium:storyman update <story> with brainstorm` when its brainstorm carries an answered entry). Several named stories: the same per story, one commit.
 5. `vanadium:designman resolve <story>` per design that carries an answered entry.
 6. `vanadium:epicman resolve <epic>` last. An epic with no answered story entry runs only this step, and the report says so.
-7. `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker <epic folder> --if-exists`: the bulk on disk resynced with the resolves, nothing written when there is none.
+7. `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker <epic folder> --if-exists`: the bulk on disk resynced with the resolves, nothing written when there is none.
 8. Commit.
 
 Non-answer content goes in the same run, before step 8, to the owner of the `Landing:` document: the agent whose `Owns:` is its kind in `## Document access` (a brainstorm: storyman, never bsman; the project `CLAUDE.md` redefinition wins), which applies its `## Resolve policy`. Boss writes no body. Prompt: `vanadium:<owner> update <document path> : integration from <source name>` (`Mode: atw` first for storyman and designman in atw), then the content verbatim in a code block. No `Landing:`, no owner, or an owner without `## Resolve policy`: reported, nobody launched. fixman is launched in an ATW run only, else the report names the command.
@@ -207,7 +207,7 @@ One `Not resolved: <key | content> — <reason>` line per item left out.
 
 Every commit is `git commit --only -m <message> -- <paths>`: files staged by another session stay staged and out of the commit. Load `vanadium:commit` before the first one. In order:
 
-1. `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc harness check clean [--target <target paths>] --classify`; output lines are `<class> <path>`. An `unsafe <reason>` line: stop, nothing committed. Exit 5: stop with the stderr line.
+1. `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium harness check clean [--target <target paths>] --classify`; output lines are `<class> <path>`. An `unsafe <reason>` line: stop, nothing committed. Exit 5: stop with the stderr line.
 2. `target` paths: `docs(<target>): prepare`, `<target>` the epic or story slug.
 3. Each `epic:<slug>` group, in slug order: `docs(<slug>): prepare`.
 4. Each `story:<slug>` group, in slug order: `docs(<slug>): prepare`, reported `no epic`.
@@ -223,7 +223,7 @@ boss prepare agent-iteration — main
 Commits:
     - 4f2a9c1 docs(agent-iteration): prepare
     - 9b3e1f0 docs(lonely-page): prepare — no epic
-    - 3b9e1a4 chore(agent-iteration): prepare confirmed paths — go/cmd/rbc/harness.go
+    - 3b9e1a4 chore(agent-iteration): prepare confirmed paths — go/cmd/vanadium/harness.go
 Ignored, not modified: go/go.mod
 Resolve: storyman, designman boss-prepare — commit 8d02f7c
 Epics:
@@ -558,8 +558,8 @@ The first gives the highest `D` number; the second, above 0, means already decid
 
 Read when Nicolas hands one or two reports named `<epic>.replay-<date>.json`. Nothing is written or applied.
 
-- Run: `rbc harness replay run --epic <path> --ref <git ref> [--budget <usd>]` prints a command, launches nothing; Nicolas runs the printed `command`, `report` and `remove` lines, never the Boss.
-- Given one report, read it. Given two, run `rbc harness replay compare <before.json> <after.json>` first.
+- Run: `vanadium harness replay run --epic <path> --ref <git ref> [--budget <usd>]` prints a command, launches nothing; Nicolas runs the printed `command`, `report` and `remove` lines, never the Boss.
+- Given one report, read it. Given two, run `vanadium harness replay compare <before.json> <after.json>` first.
 - Measures: `questions`, `outOfList`, `overturnedRulings`; the share `outOfList / questions` is shown, never a failure alone. One model run is noisy: rerun before acting on a single rise. An incomplete report measures nothing: say so, propose nothing from it.
 - Proposals: one per `asked` entry of motive 0, in the reply, as `{ at, kind, where, text }`: a `rule` (a consigne line and its section of `agents/boss.md`) or a `check` (a harness command to add). Cite `at` and the wording. Apply none.
 

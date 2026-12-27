@@ -53,7 +53,7 @@ func headerZone(body string, firstNumber int) (lines []bodyLine) {
 	return lines
 }
 
-// Migrate moves the header-zone markers of text into its frontmatter and, on a document it changes, sets rbc to version; err is a *LineError.
+// Migrate moves the header-zone markers of text into its frontmatter and, on a document it changes, sets the version key to version in place of its former name; err is a *LineError.
 func Migrate(kind DocKind, text, version string) (Migration, error) {
 	unchanged := Migration{Text: text}
 	doc, repairs, err := Parse(text)
@@ -73,7 +73,7 @@ func Migrate(kind DocKind, text, version string) (Migration, error) {
 	for _, e := range plan.added {
 		doc.Meta = doc.Meta.Set(e.Key, e.Value)
 	}
-	doc.Meta = doc.Meta.Set("rbc", version)
+	doc.Meta = doc.Meta.Delete(Aliases(versionKey)...).Set(versionKey, version)
 	if doc.eol == "" {
 		_, _, doc.eol = cutLine(original)
 		if doc.eol == "" {

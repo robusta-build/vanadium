@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
 const version = "0.7.0"
@@ -47,7 +47,7 @@ Exit codes are the machine contract:
 type Command struct {
 	Cwd     string // "" reads the working directory
 	Today   string // "" takes the current UTC date
-	Version string // "" takes rbcversion.Current()
+	Version string // "" takes vanadiumversion.Current()
 }
 
 // Name returns "bulker".

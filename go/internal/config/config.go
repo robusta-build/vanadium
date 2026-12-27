@@ -1,4 +1,4 @@
-// Package config — reads and validates `rbc.yaml` at the project root, all or nothing: agent levels and harness defaults.
+// Package config — reads and validates `vanadium.yaml` at the project root, all or nothing: agent levels and harness defaults.
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-01, R-PROJECTCONFIG-02, R-PROJECTCONFIG-03, R-PROJECTCONFIG-04, R-PROJECTCONFIG-05, R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
@@ -17,6 +17,9 @@
 //
 // Design: features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-42
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-21, R-EXECUTABLE_FORMATS-22, R-EXECUTABLE_FORMATS-23, R-EXECUTABLE_FORMATS-24
 package config
 
 import (
@@ -34,7 +37,10 @@ import (
 )
 
 // File is the name of the project configuration file.
-const File = "rbc.yaml"
+const File = "vanadium.yaml"
+
+// FormerFile is the former name of File: named by Former, never read.
+const FormerFile = "rbc.yaml"
 
 type Model string
 type Effort string
@@ -45,7 +51,7 @@ type Level struct {
 	Effort Effort
 }
 
-// SettingsOverride holds the settings of rbc.yaml; a nil field reads the built-in default.
+// SettingsOverride holds the settings of vanadium.yaml; a nil field reads the built-in default.
 type SettingsOverride struct {
 	RloqAnswer, StopRight *string
 	PullRequest           *bool
@@ -60,10 +66,10 @@ type BudgetsOverride struct{ FixRounds, HookRelaunches, Minutes *int }
 
 type ReplayOverride struct{ Budget *float64 }
 
-// StoriesOverride holds the stories section of rbc.yaml; a nil field reads the default.
+// StoriesOverride holds the stories section of vanadium.yaml; a nil field reads the default.
 type StoriesOverride struct{ TicketRequired *bool }
 
-// Config is the content of a valid rbc.yaml, empty when the file is absent.
+// Config is the content of a valid vanadium.yaml, empty when the file is absent.
 type Config struct {
 	Agents   map[string]Level
 	Settings SettingsOverride
@@ -77,7 +83,7 @@ type Config struct {
 type Source string
 
 const (
-	FromFile Source = "rbc.yaml"
+	FromFile Source = File
 	Default  Source = "default"
 	Session  Source = "session"
 )
@@ -97,7 +103,8 @@ func (e *KeyError) Error() string { return e.Key + ": " + e.Value + ": " + e.Rea
 var (
 	// ErrUnreadable wraps a file that is not YAML, a top level that is not a mapping, or an I/O error.
 	ErrUnreadable = errors.New("unreadable")
-	ErrExists     = errors.New("rbc.yaml exists")
+	ErrExists     = errors.New(File + " exists")
+	ErrFormer     = errors.New(FormerFile + " left")
 )
 
 // The closed sets of the file, read by the harness validation too.
@@ -120,7 +127,7 @@ func Root(dir string) string {
 	return dir
 }
 
-// Load reads <root>/rbc.yaml: an absent, empty or comments-only file is an empty Config; else a *KeyError or ErrUnreadable, never a partial Config.
+// Load reads <root>/vanadium.yaml only, never a FormerFile: an absent, empty or comments-only file is an empty Config; else a *KeyError or ErrUnreadable, never a partial Config.
 func Load(root string) (Config, error) {
 	data, err := os.ReadFile(filepath.Join(root, File))
 	if errors.Is(err, os.ErrNotExist) {
@@ -233,5 +240,19 @@ func intValue(n *yaml.Node) (int, bool) {
 
 // Line is the one-line message of a Load error, prefixed by the file name.
 func Line(err error) string {
-	return "rbc.yaml: " + strings.Join(strings.Fields(err.Error()), " ")
+	return File + ": " + strings.Join(strings.Fields(err.Error()), " ")
+}
+
+// Former is the path of a FormerFile at root; false when absent.
+func Former(root string) (string, bool) {
+	path := filepath.Join(root, FormerFile)
+	if _, err := os.Lstat(path); err != nil {
+		return "", false
+	}
+	return path, true
+}
+
+// FormerLine is the one line that names a FormerFile left at the project root.
+func FormerLine() string {
+	return FormerFile + ": no longer read, rename it " + File
 }

@@ -25,7 +25,7 @@ The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `
                 │
                 │ exec, args ["hook"], event on stdin
                 ↓
-      go/bin/rbc hook
+      go/bin/vanadium hook
       (module `go`, internal/hook)
                 │
        ┌────────┴─────────┐
@@ -48,7 +48,7 @@ Client code: Nicolas, who merges it by hand into `~/.claude/settings.json`.
 permissions.template.json
   allow: read-only git commands, git add, git commit, for Bash and PowerShell
   deny:  git push to develop, main, master; --all; --mirror, for Bash and PowerShell
-rbc harness check permissions   exit 0 conforming, exit 1 one line per gap
+vanadium harness check permissions   exit 0 conforming, exit 1 one line per gap
 ```
 
 - No rule allows `git push`; a prefix rule does not stop `git -C <dir> push`, the push guard of the hook does.
@@ -65,7 +65,7 @@ SubagentStop, no matcher, timeout 10 s
 PreToolUse, matcher AskUserQuestion|SubagentHandback, timeout 10 s
 PreToolUse, matcher Bash|PowerShell, timeout 10 s
 PermissionDenied, no matcher, timeout 10 s
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc hook
+${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium hook
 ```
 
 - Seven entries, one handler, exec form: no `node`, no shell.
@@ -80,5 +80,5 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc hook
 
 ## Dependencies
 
-- Depends on: module `go`, executable `go/bin/rbc`, subcommands `hook` and `harness`; Claude Code, which expands `${CLAUDE_PLUGIN_ROOT}`.
+- Depends on: module `go`, executable `go/bin/vanadium`, subcommands `hook` and `harness`; Claude Code, which expands `${CLAUDE_PLUGIN_ROOT}`.
 - Used by: Claude Code sessions that install `vanadium@robusta-build`, for the main session, the Boss and the plugin agents.

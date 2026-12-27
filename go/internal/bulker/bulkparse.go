@@ -110,7 +110,7 @@ func takeYAMLLine(e *entry, path string, x *expansion) *ParseError {
 		if reason != "" {
 			return &ParseError{path, f.line, "`- Yaml:` " + reason}
 		}
-		e.extras = fields.without(entryTextKeys...)
+		e.extras = fields.without(entryTextKeys...).versionKeyed()
 	}
 	e.fields = kept
 	return nil

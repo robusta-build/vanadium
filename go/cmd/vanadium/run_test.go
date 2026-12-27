@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
 func runRun(dir string, args ...string) (code int, out, errOut string) {
@@ -47,7 +47,7 @@ func TestRunStartOfAnotherTargetExitsFiveAndWritesNothing(t *testing.T) {
 	id := strings.TrimPrefix(strings.TrimSpace(out), "created ")
 	before, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
 	code, out, errOut := runRun(dir, "start", "other")
-	if code != 5 || out != "" || errOut != "rbc run: run "+id+" of feat is open in this worktree\n" {
+	if code != 5 || out != "" || errOut != "vanadium run: run "+id+" of feat is open in this worktree\n" {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 	after, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
@@ -87,7 +87,7 @@ func TestHarnessWriteOfAnotherTargetThanTheRunKeyExitsFiveUnlessReset(t *testing
 	state := filepath.Join(dir, ".harness-state.json")
 	before, _ := os.ReadFile(state)
 	code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B7")
-	if code != 5 || out != "" || errOut != "rbc harness: run "+id+" of B6 is open in this worktree\n" {
+	if code != 5 || out != "" || errOut != "vanadium harness: run "+id+" of B6 is open in this worktree\n" {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 	if after, _ := os.ReadFile(state); string(after) != string(before) {
@@ -132,7 +132,7 @@ func TestRunStartUsageErrorsExitOne(t *testing.T) {
 	dir := harnessRepo(t)
 	for _, args := range [][]string{{}, {"stop"}, {"start"}, {"start", "a", "b"}, {"start", "a", "--bogus"}, {"start", " "}} {
 		code, out, errOut := runRun(dir, args...)
-		if code != 1 || out != "" || !strings.HasPrefix(errOut, "rbc run: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 1 || out != "" || !strings.HasPrefix(errOut, "vanadium run: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -142,7 +142,7 @@ func TestRunStartOutsideARepositoryExitsTwo(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(dir))
 	code, out, errOut := runRun(dir, "start", "feat")
-	if code != 2 || out != "" || !strings.HasPrefix(errOut, "rbc run: ") {
+	if code != 2 || out != "" || !strings.HasPrefix(errOut, "vanadium run: ") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 }
@@ -154,7 +154,7 @@ func TestRunStartOnALockedFileExitsFour(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, out, errOut := runRun(dir, "start", "feat")
-	if code != 4 || out != "" || !strings.HasPrefix(errOut, "rbc run: ") {
+	if code != 4 || out != "" || !strings.HasPrefix(errOut, "vanadium run: ") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 }

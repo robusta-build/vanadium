@@ -10,6 +10,9 @@
 //
 // Design: features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-43
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-21
 package harness
 
 import (
@@ -19,7 +22,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
 // DocFailure is one failed fact of one document.

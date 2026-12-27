@@ -1,5 +1,5 @@
 {
   "exit": 1,
   "stdout": "",
-  "stderr": "rbc session-start: cannot read skills/routine/SKILL.md: ENOENT\n"
+  "stderr": "vanadium session-start: cannot read skills/routine/SKILL.md: ENOENT\n"
 }

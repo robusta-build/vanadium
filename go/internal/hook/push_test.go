@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 // testBranch is the current branch of the directories of the table; the feature branch unless a directory says develop.
@@ -206,8 +206,8 @@ func TestPushGuardDataIsNotACommand(t *testing.T) {
 		{"git commit -m \"release: push develop\"", ""},
 		{"git log --oneline | grep push", ""},
 		{"git pull origin develop --no-push", ""},
-		{"rbc harness tidy push", ""},
-		{"/x/go/bin/rbc harness tidy push", ""},
+		{"vanadium harness tidy push", ""},
+		{"/x/go/bin/vanadium harness tidy push", ""},
 		{"git status", ""},
 	})
 }
@@ -595,7 +595,7 @@ func TestHooksJSONWiresThePushGuardAndTheJournal(t *testing.T) {
 	}
 	has := func(event, matcher string) bool {
 		for _, e := range conf.Hooks[event] {
-			if e.Matcher == matcher && len(e.Hooks) == 1 && e.Hooks[0].Command == "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" &&
+			if e.Matcher == matcher && len(e.Hooks) == 1 && e.Hooks[0].Command == "${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium" &&
 				len(e.Hooks[0].Args) == 1 && e.Hooks[0].Args[0] == "hook" && e.Hooks[0].Timeout == 10 {
 				return true
 			}

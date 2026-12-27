@@ -152,7 +152,7 @@ Writing rule, the same in the key and in the Proposition of an Open Question on 
 
 - One item per other epic. This epic needs a chain of stories of A: the last story needed in the order of A's To do, never the list. It needs A whole: the epic id, never its stories.
 - An item already implied by another is not written: a story of A next to the id of A, or an earlier story of A next to a later story of A (the implied item is the one dropped).
-- At most 2 items once reduced. When more than 2 other epics remain, write them all, never cut a real wait, and report it. The limit is a writing rule: `rbc frontmatter check` accepts any list of items without space or comma.
+- At most 2 items once reduced. When more than 2 other epics remain, write them all, never cut a real wait, and report it. The limit is a writing rule: `vanadium frontmatter check` accepts any list of items without space or comma.
 
 Guarantees:
 

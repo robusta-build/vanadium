@@ -14,7 +14,7 @@ The logic of the subcommand `hook` of module `go`. It reads the hook event once 
 ## Diagram
 
 ```
-  cmd/rbc ──library──→ internal/hook
+  cmd/vanadium ──library──→ internal/hook
                                    │
                   ┌────────────────┼─────────────────┐
                   ↓                ↓                 ↓
@@ -34,7 +34,7 @@ The logic of the subcommand `hook` of module `go`. It reads the hook event once 
 
 ### library API of package `internal/hook`
 
-Client code: `cmd/rbc`.
+Client code: `cmd/vanadium`.
 
 ```go
 type Env func(key string) (value string, ok bool)
@@ -66,4 +66,4 @@ Internal guards, registered per event, the first block wins:
 ## Dependencies
 
 - Depends on: package `internal/cli` (`Stdio`); package `internal/harness` (`StateStore`, `State.Enforced`, `Stop`, `Bump`, `IsValid`, `ReportStore`, `FieldError`, `ErrNoReport`, `ErrBudgetExhausted`, `RefusalJournal`, `RefusalLine`, `RefusalSource`, `ErrNotRepository`, `ErrAbsent`, `PMF`); `git` (`symbolic-ref`, to read the current branch); `skills/routine/SKILL.md`; `agents/boss.md`, whose Stop list section is named in the reasons it writes.
-- Used by: `cmd/rbc`, which passes `harness.Open` as `Deps.Open` and `harness.OpenJournal` as `Deps.Journal`.
+- Used by: `cmd/vanadium`, which passes `harness.Open` as `Deps.Open` and `harness.OpenJournal` as `Deps.Journal`.

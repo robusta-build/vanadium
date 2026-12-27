@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
 // jsSpaceSet is the JavaScript space set, the one `\s` and `trim()` cover: RE2 `\s` is ASCII only.

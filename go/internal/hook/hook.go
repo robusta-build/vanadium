@@ -29,6 +29,9 @@
 //
 // Design: features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-01, R-PLUGIN_NAMES-02, R-PLUGIN_NAMES-03, R-PLUGIN_NAMES-04, R-PLUGIN_NAMES-05, R-PLUGIN_NAMES-06, R-PLUGIN_NAMES-07, R-PLUGIN_NAMES-09, R-PLUGIN_NAMES-25, R-PLUGIN_NAMES-26
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-22, R-EXECUTABLE_FORMATS-23, R-EXECUTABLE_FORMATS-42
 package hook
 
 import (
@@ -43,11 +46,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 const (
@@ -74,7 +77,7 @@ type hookSpecificOutput struct {
 	AdditionalContext string `json:"additionalContext"`
 }
 
-// Deps are the outside effects of Run; production values in cmd/rbc.
+// Deps are the outside effects of Run; production values in cmd/vanadium.
 type Deps struct {
 	Env         Env
 	Executable  func() (string, error)
@@ -84,8 +87,9 @@ type Deps struct {
 	Journal     func(dir string) (harness.RefusalJournal, error) // nil: nothing journaled
 	Now         func() time.Time
 	Config      func(cwd string) (config.Config, error)     // config.Load(config.Root(cwd)); nil: no table, no warning
+	Former      func(cwd string) (string, bool)             // config.Former(config.Root(cwd)); nil: no warning
 	Audit       func(dataDir, version string) audit.Journal // nil: nothing journaled
-	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid rbc.yaml
+	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid vanadium.yaml
 	Version     string                                      // the Vanadium version written in each audit line
 	Trace       trace.Tracer                                // nil: nothing traced; NewTracer(deps) in production
 }
@@ -125,7 +129,7 @@ func sessionStart(stdio cli.Stdio, deps Deps, ev Event) int {
 			}
 		}
 	}
-	fmt.Fprintf(stdio.Err, "rbc hook: %s\n", err)
+	fmt.Fprintf(stdio.Err, "vanadium hook: %s\n", err)
 	return 1
 }
 
@@ -135,7 +139,7 @@ func withTable(context, table, warning string) (string, string) {
 		return context, warning
 	}
 	if utf8.RuneCountInString(context+"\n"+table) > contextCap {
-		return context, joinLines(warning, fmt.Sprintf("rbc.yaml: levels table over the %d characters of the context; agent levels not injected", contextCap))
+		return context, joinLines(warning, fmt.Sprintf("vanadium.yaml: levels table over the %d characters of the context; agent levels not injected", contextCap))
 	}
 	return context + "\n" + table, warning
 }

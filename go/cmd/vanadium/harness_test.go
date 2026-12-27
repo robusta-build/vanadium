@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 func harnessRepo(t *testing.T) string {
@@ -108,7 +108,7 @@ func TestHarnessWriteOnSpentBudgetExitsOneNamingReset(t *testing.T) {
 		runHarness(dir, "bump", "hookRelaunches")
 	}
 	code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B6")
-	if code != 1 || errOut != "rbc harness: budget exhausted: hookRelaunches 3/3; relaunch with --reset\n" {
+	if code != 1 || errOut != "vanadium harness: budget exhausted: hookRelaunches 3/3; relaunch with --reset\n" {
 		t.Fatalf("%d %q", code, errOut)
 	}
 	_, out, _ := runHarness(dir, "read")
@@ -127,7 +127,7 @@ func TestHarnessUsageErrorsExitOne(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, _, errOut := runHarness(dir, args...)
-		if code != 1 || !strings.HasPrefix(errOut, "rbc harness: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 1 || !strings.HasPrefix(errOut, "vanadium harness: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q", args, code, errOut)
 		}
 	}
@@ -165,7 +165,7 @@ func TestHarnessFinishAndBump(t *testing.T) {
 		}
 	}
 	code, _, errOut := runHarness(dir, "bump", "hookRelaunches")
-	if code != 1 || errOut != "rbc harness: budget exhausted: hookRelaunches 3/3\n" {
+	if code != 1 || errOut != "vanadium harness: budget exhausted: hookRelaunches 3/3\n" {
 		t.Fatalf("%d %q", code, errOut)
 	}
 	if code, _, _ := runHarness(dir, "finish"); code != 0 {
@@ -206,7 +206,7 @@ func TestHarnessExitCodes(t *testing.T) {
 		{notRepo, []string{"finish"}, 2},
 		{notRepo, []string{"bump", "hookRelaunches"}, 2},
 	} {
-		if code, _, errOut := runHarness(x.dir, x.args...); code != x.code || !strings.HasPrefix(errOut, "rbc harness: ") {
+		if code, _, errOut := runHarness(x.dir, x.args...); code != x.code || !strings.HasPrefix(errOut, "vanadium harness: ") {
 			t.Errorf("%v: %d %q want %d", x.args, code, errOut, x.code)
 		}
 	}
@@ -306,7 +306,7 @@ func TestHarnessCheckUsageErrorsExitFiveWithOneStderrLine(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, out, errOut := runHarness(dir, args...)
-		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "vanadium harness: ") {
 			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -369,7 +369,7 @@ func TestHarnessCheckBoundariesIsAnUnknownCheck(t *testing.T) {
 		{"check", "boundaries", "extra"},
 	} {
 		code, out, errOut := runHarness(dir, args...)
-		if code != 5 || out != "" || errOut != "rbc harness: unknown check \"boundaries\"\n" {
+		if code != 5 || out != "" || errOut != "vanadium harness: unknown check \"boundaries\"\n" {
 			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -437,7 +437,7 @@ func TestHarnessAttemptMisuseExitsOneOnStderrAndCountsNothing(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, out, errOut := runHarness(dir, args...)
-		if code != 1 || out != "" || !strings.HasPrefix(errOut, "rbc harness: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 1 || out != "" || !strings.HasPrefix(errOut, "vanadium harness: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -451,7 +451,7 @@ func TestHarnessAttemptExitCodesForAbsentFileAndNoRepository(t *testing.T) {
 	dir := harnessRepo(t)
 	notRepo, _ := filepath.EvalSymlinks(t.TempDir())
 	args := []string{"attempt", "--bug", "b", "--model", "m"}
-	if code, out, errOut := runHarness(dir, args...); code != 3 || out != "" || !strings.HasPrefix(errOut, "rbc harness: ") {
+	if code, out, errOut := runHarness(dir, args...); code != 3 || out != "" || !strings.HasPrefix(errOut, "vanadium harness: ") {
 		t.Errorf("absent: %d %q %q", code, out, errOut)
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".harness-state.json")); err == nil {
@@ -513,11 +513,11 @@ func reviewRepo(t *testing.T) string {
 
 func TestHarnessRemovedReviewCommandsAreUnknown(t *testing.T) {
 	dir := reviewRepo(t)
-	if code, _, errOut := runHarness(dir, "verdict", "write"); code != 1 || errOut != "rbc harness: unknown command \"verdict\"\n" {
+	if code, _, errOut := runHarness(dir, "verdict", "write"); code != 1 || errOut != "vanadium harness: unknown command \"verdict\"\n" {
 		t.Fatalf("verdict: %d %q", code, errOut)
 	}
 	for _, name := range []string{"verdict", "report"} {
-		if code, out, errOut := runHarness(dir, "check", name); code != 5 || out != "" || errOut != "rbc harness: unknown check \""+name+"\"\n" {
+		if code, out, errOut := runHarness(dir, "check", name); code != 5 || out != "" || errOut != "vanadium harness: unknown check \""+name+"\"\n" {
 			t.Fatalf("check %s: %d %q %q", name, code, out, errOut)
 		}
 	}
@@ -597,7 +597,7 @@ func TestHarnessCheckCleanPrintsTheDirtyPathsAndExitsByState(t *testing.T) {
 func TestHarnessCheckCleanInvalidUsesExitFive(t *testing.T) {
 	dir := committedHarnessRepo(t)
 	for _, args := range [][]string{{"check", "clean", "extra"}, {"check", "clean", "--x"}} {
-		if code, out, errOut := runHarness(dir, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
+		if code, out, errOut := runHarness(dir, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "vanadium harness: ") {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -720,7 +720,7 @@ func TestHarnessWriteRefusesDeliverAsAnUnknownArgument(t *testing.T) {
 	dir := harnessRepo(t)
 	for _, preset := range []string{"atw", "pmf"} {
 		code, out, errOut := runHarness(dir, "write", "--preset", preset, "--target", "B1", "--deliver", "feat/x")
-		if code != 1 || out != "" || errOut != "rbc harness: unknown argument \"--deliver\"\n" {
+		if code != 1 || out != "" || errOut != "vanadium harness: unknown argument \"--deliver\"\n" {
 			t.Errorf("%s: %d %q %q", preset, code, out, errOut)
 		}
 	}
@@ -796,7 +796,7 @@ func TestHarnessCheckPermissionsInvalidUsesExitFive(t *testing.T) {
 	}{{c, []string{"--x"}}, {c, []string{"extra"}}, {noTemplate, nil}, {brokenTemplate, nil}, {brokenSettings, nil}}
 	for _, tc := range cases {
 		code, out, errOut := runPermissions(tc.c, tc.args...)
-		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "vanadium harness: ") {
 			t.Errorf("%v: %d %q %q", tc.args, code, out, errOut)
 		}
 	}
@@ -1156,10 +1156,10 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"write", "--preset", "pmf"}, "rbc harness: missing --target <slug>\n"},
-		{[]string{"write", "--preset", "pmf", "--target", "nope"}, "rbc harness: target: no story or epic nope\n"},
-		{[]string{"write", "--preset", "pmf", "--target", "s1"}, "rbc harness: target: pmf runs an epic\n"},
-		{[]string{"write", "--preset", "pmf", "--target", "a b"}, "rbc harness: target: \"a b\" makes no valid tag name\n"},
+		{[]string{"write", "--preset", "pmf"}, "vanadium harness: missing --target <slug>\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "nope"}, "vanadium harness: target: no story or epic nope\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "s1"}, "vanadium harness: target: pmf runs an epic\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "a b"}, "vanadium harness: target: \"a b\" makes no valid tag name\n"},
 	}
 	for _, c := range cases {
 		if code, out, errOut := runHarnessRaw(dir, c.args...); code != 1 || out != "" || errOut != c.want {
@@ -1168,13 +1168,13 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 	}
 	runHarnessGit("tag", "pmf/e/avant")
 	code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--target", "e")
-	if code != 1 || out != "" || errOut != "rbc harness: tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again\n" {
+	if code != 1 || out != "" || errOut != "vanadium harness: tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again\n" {
 		t.Errorf("tag: %d %q %q", code, out, errOut)
 	}
 	runHarnessGit("tag", "-d", "pmf/e/avant")
 	runHarnessGit("checkout", "-q", "--detach")
 	code, _, errOut = runHarness(dir, "write", "--preset", "pmf", "--target", "e")
-	if code != 1 || errOut != "rbc harness: detached HEAD: pmf needs a current branch\n" {
+	if code != 1 || errOut != "vanadium harness: detached HEAD: pmf needs a current branch\n" {
 		t.Errorf("detached: %d %q", code, errOut)
 	}
 	if code, _, _ := runHarness(dir, "read"); code != 3 {
@@ -1414,7 +1414,7 @@ func TestHarnessWriteRefusesAStateFileHoldingBatchUntilReset(t *testing.T) {
 	dir := harnessRepo(t)
 	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":2,"presets":["atw"],"batch":"B1"}`), 0o644)
 	code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1")
-	if code != 1 || errOut != "rbc harness: batch: unknown field\n" {
+	if code != 1 || errOut != "vanadium harness: batch: unknown field\n" {
 		t.Fatalf("%d %q", code, errOut)
 	}
 	if code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--reset"); code != 0 || out != "reset B1\n" {
@@ -1457,7 +1457,7 @@ func TestHarnessStopStory(t *testing.T) {
 		{"stop", "--story", "a", "--motive", "3", "--detail", "x"},
 		{"stop", "--story", "a", "--motive", "4", "--detail", " "},
 	} {
-		if code, _, errOut := runHarness(dir, args...); code != 1 || !strings.HasPrefix(errOut, "rbc harness: stop.") {
+		if code, _, errOut := runHarness(dir, args...); code != 1 || !strings.HasPrefix(errOut, "vanadium harness: stop.") {
 			t.Errorf("%v: %d %q", args, code, errOut)
 		}
 	}

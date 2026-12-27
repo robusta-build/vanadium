@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
+	"github.com/robusta-build/vanadium/go/internal/version"
 )
 
 var templateSections = []string{"settings", "delivery", "budgets", "replay"}
@@ -14,7 +14,7 @@ var templateSections = []string{"settings", "delivery", "budgets", "replay"}
 // Template is the commented file: every section header live and every value line commented, except the stories section, commented whole; harnessDefaults is harness.Effective of an empty Config.
 func Template(harnessDefaults []Value) string {
 	var b strings.Builder
-	b.WriteString(rbcversion.Key + ": " + rbcversion.Current() + "\n")
+	b.WriteString(version.Key + ": " + version.Current() + "\n")
 	b.WriteString("# Vanadium project configuration. Uncomment the lines you want to change.\n")
 	b.WriteString("# An agent without a line follows the model and the effort of the main session.\n\n")
 	b.WriteString("agents:\n")
@@ -30,12 +30,15 @@ func Template(harnessDefaults []Value) string {
 		}
 	}
 	b.WriteString("\n# stories:\n#   ticketRequired: false   # true: storyman submit refuses a story without ticket\n")
-	b.WriteString("\n# audit: false   # true: the hook journals the actions of the sessions in rbc-audit/\n")
+	b.WriteString("\n# audit: false   # true: the hook journals the actions of the sessions in vanadium-audit/\n")
 	return b.String()
 }
 
-// Init creates <root>/rbc.yaml exclusively and returns its path; ErrExists leaves the file untouched.
+// Init creates <root>/vanadium.yaml exclusively and returns its path; ErrFormer next to a FormerFile and ErrExists write nothing.
 func Init(root, content string) (string, error) {
+	if former, ok := Former(root); ok {
+		return former, ErrFormer
+	}
 	path := filepath.Join(root, File)
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if errors.Is(err, os.ErrExist) {

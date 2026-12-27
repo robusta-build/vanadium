@@ -25,7 +25,6 @@ var (
 	selfPlace      = place{self, "the patterns of this search"}
 	auditJournal   = place{"go/internal/audit/audit_test.go", "a journal line written under rbc: is never rewritten"}
 	hookLetThrough = place{"go/internal/hook/rename_test.go", "an rbc: type is let through by every guard"}
-	launcherBinary = place{"go/bin/rbc.exe", "the launcher binary: its error head rbc: sits next to the string rbc- in the string table"}
 	bulkerCorpus   = []place{
 		{"go/internal/bulker/testdata/corpus/better-bulkman/better-bulkman.design.md", "fixture copied from a document written before the rename"},
 		{"go/internal/bulker/testdata/corpus/better-bulkman/better-bulkman.story.md", "fixture copied from a document written before the rename"},
@@ -43,7 +42,40 @@ var formerNames = []formerName{
 	{"RB Compound", regexp.MustCompile(`RB Compound`), []place{selfPlace}},
 	{"Compound", regexp.MustCompile(`Compound`), append([]place{selfPlace}, bulkerCorpus...)},
 	{"compound-routine", regexp.MustCompile(`compound-routine`), []place{selfPlace}},
-	{"rbc:", regexp.MustCompile(`rbc:[a-z]`), []place{selfPlace, auditJournal, hookLetThrough, launcherBinary}},
+	{"rbc:", regexp.MustCompile(`rbc:[a-z]`), []place{selfPlace, auditJournal, hookLetThrough}},
+	{"rbc", regexp.MustCompile(`\brbc\b`), append([]place{selfPlace, auditJournal, hookLetThrough}, formerExecutable...)},
+	{"rb-compound", regexp.MustCompile(`rb-compound`), append([]place{selfPlace, hookLetThrough}, formerRepository...)},
+}
+
+// formerExecutable are the places that read or explain the former executable name, its project file and its version key.
+var formerExecutable = []place{
+	{"go/internal/version/version.go", "FormerKey, the former version key, read and never written"},
+	{"go/internal/version/version_test.go", "asserts FormerKey"},
+	{"go/internal/config/config.go", "FormerFile, the former project file, named and never read"},
+	{"go/internal/config/config_test.go", "a former project file is never read, and its version key is valid"},
+	{"go/internal/frontmatter/frontmatter.go", "the legacy name of the version key"},
+	{"go/internal/frontmatter/migrate_test.go", "a block carrying the former version key is read, then rewritten with the version key"},
+	{"go/internal/bulker/yamlform.go", "the root and entry reads of the former version key of a 0.2 bulk"},
+	{"go/internal/bulker/yaml_test.go", "a 0.2 bulk and a source carrying the former version key"},
+	{"go/internal/hook/levels.go", "the welcome message names the former plugin name"},
+	{"go/internal/hook/audit_test.go", "a call to the former program name is not journaled"},
+	{"go/internal/hook/license_test.go", "license numbers written with the lowercase prefix; license-prefix renames them"},
+	{"go/internal/hook/testdata/cases.json", "license numbers written with the lowercase prefix; license-prefix renames them"},
+	{"go/cmd/vanadium/config_test.go", "config check and config init name a former project file"},
+	{".claude-plugin/marketplace.json", "the renames entry of the marketplace"},
+	{"go/internal/bulker/BULK-FORMAT.md", "explains the former version key of a 0.2 bulk"},
+	{"skills/routine/references/frontmatter.md", "explains the former name of the version key"},
+	{"skills/routine/references/ubiquitous-language.md", "explains the former version key and the renames entry of the marketplace"},
+	{"docs/optimization/history.md", "the measures read the former names of transcripts"},
+	{"docs/optimization/method.md", "the measures read the former prefixes of transcripts"},
+	{"docs/optimization/measure.py", "strips the former prefixes of transcripts"},
+}
+
+// formerRepository are the places that keep the former repository name.
+var formerRepository = []place{
+	{"rooftop.yaml", "the project name keys the skyscraper registry and moves with the repository rename of rename-release"},
+	{"docs/optimization/method.md", "the measures read the former prefixes of transcripts"},
+	{"docs/optimization/measure.py", "strips the former prefixes of transcripts"},
 }
 
 func repositoryRoot(t *testing.T) string {
@@ -81,10 +113,16 @@ func placed(f formerName, path string) bool {
 	return false
 }
 
+// binaries are searched by file name only: their bytes compile the sources already searched.
+const binaries = "go/bin/"
+
 // firstHit is the first line of content naming f outside a path into features/, or "file name" when the path itself names it.
 func firstHit(f formerName, path string, content []byte) (string, bool) {
 	if f.pattern.MatchString(featuresPath.ReplaceAllString(path, "")) {
 		return "file name", true
+	}
+	if strings.HasPrefix(path, binaries) {
+		return "", false
 	}
 	for _, line := range bytes.Split(content, []byte("\n")) {
 		kept := featuresPath.ReplaceAll(line, nil)
@@ -152,5 +190,29 @@ func TestAPathIntoFeaturesPasses(t *testing.T) {
 	}
 	if line, ok := firstHit(formerNames[1], "docs/Compound.md", nil); !ok || line != "file name" {
 		t.Errorf("%q %v", line, ok)
+	}
+}
+
+func TestABinaryIsSearchedByItsFileNameOnly(t *testing.T) {
+	rbc := formerNames[4]
+	if _, ok := firstHit(rbc, "go/bin/vanadium.exe", []byte("rbc: no executable")); ok {
+		t.Error("the bytes of a binary were searched")
+	}
+	if line, ok := firstHit(rbc, "go/bin/rbc-linux-amd64", nil); !ok || line != "file name" {
+		t.Errorf("%q %v", line, ok)
+	}
+}
+
+func TestRbcIsCaseSensitiveAndWordBounded(t *testing.T) {
+	rbc := formerNames[4]
+	for _, text := range []string{"RBC-12345", "herbcide", "rbcx", "Rbc"} {
+		if _, ok := firstHit(rbc, "docs/x.md", []byte(text)); ok {
+			t.Errorf("%q reported", text)
+		}
+	}
+	for _, text := range []string{"go/bin/rbc", "rbc.yaml", "rbc bulker", "rbc-audit"} {
+		if _, ok := firstHit(rbc, "docs/x.md", []byte(text)); !ok {
+			t.Errorf("%q missed", text)
+		}
 	}
 }

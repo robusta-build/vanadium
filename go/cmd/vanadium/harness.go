@@ -69,9 +69,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 const (
@@ -128,7 +128,7 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 
 func harnessFail(stdio cli.Stdio, code int, message string) int {
 	message = strings.Join(strings.Fields(message), " ")
-	fmt.Fprintf(stdio.Err, "rbc harness: %s\n", message)
+	fmt.Fprintf(stdio.Err, "vanadium harness: %s\n", message)
 	return code
 }
 

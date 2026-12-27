@@ -18,7 +18,7 @@ func migrate(t *testing.T, kind DocKind, text string) Migration {
 func TestMigrateMovesTheHeaderZoneIntoANewBlock(t *testing.T) {
 	text := "# Story : x\n\n**Feature :** x\n**Infix :** X\n**Status :** DONE (2026-11-20, commit 4ba3c6a on main)\n\n## Goal\n\n**Infix :** Y\n"
 	m := migrate(t, "story", text)
-	want := "---\nrbc: 0.1.0-rc.3\nfeature: x\ninfix: X\nstatus: DONE\nstatusDate: '2026-11-20'\ncommit: '4ba3c6a'\nbranch: 'main'\n---\n# Story : x\n\n\n## Goal\n\n**Infix :** Y\n"
+	want := "---\nvanadium: 0.1.0-rc.3\nfeature: x\ninfix: X\nstatus: DONE\nstatusDate: '2026-11-20'\ncommit: '4ba3c6a'\nbranch: 'main'\n---\n# Story : x\n\n\n## Goal\n\n**Infix :** Y\n"
 	if !m.Changed || m.Text != want {
 		t.Errorf("changed %v\n%q", m.Changed, m.Text)
 	}
@@ -29,7 +29,7 @@ func TestMigrateMovesTheHeaderZoneIntoANewBlock(t *testing.T) {
 
 func TestMigrateStatusNoteReplacesTheStatusLine(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Infix :** X\n**Status :** ACTIVE (reopened: scope changed)\n## A\n")
-	want := "---\nrbc: 0.1.0-rc.3\ninfix: X\nstatus: ACTIVE\n---\n# S\nStatus note: reopened: scope changed\n## A\n"
+	want := "---\nvanadium: 0.1.0-rc.3\ninfix: X\nstatus: ACTIVE\n---\n# S\nStatus note: reopened: scope changed\n## A\n"
 	if m.Text != want {
 		t.Errorf("%q", m.Text)
 	}
@@ -37,7 +37,7 @@ func TestMigrateStatusNoteReplacesTheStatusLine(t *testing.T) {
 
 func TestMigrateRepeatedMarkerStaysInTheBody(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Infix :** A\n**Infix :** B\n## A\n")
-	if m.Text != "---\nrbc: 0.1.0-rc.3\ninfix: A\n---\n# S\n**Infix :** B\n## A\n" {
+	if m.Text != "---\nvanadium: 0.1.0-rc.3\ninfix: A\n---\n# S\n**Infix :** B\n## A\n" {
 		t.Errorf("%q", m.Text)
 	}
 	if !reflect.DeepEqual(m.Repeated, []MarkerLine{{Line: 3, Key: "infix"}}) {
@@ -64,7 +64,7 @@ func TestMigrateWithoutMarkerReturnsTheTextWhateverItsBlock(t *testing.T) {
 
 func TestMigrateExistingBlockWins(t *testing.T) {
 	m := migrate(t, "story", "---\ninfix: X\n---\n# S\n**Infix :** X\n**Feature :** f\n## A\n")
-	if !m.Changed || m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n# S\n## A\n" {
+	if !m.Changed || m.Text != "---\nvanadium: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n# S\n## A\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
@@ -83,12 +83,12 @@ func TestMigrateConflictLeavesTheTextAndListsEveryConflict(t *testing.T) {
 
 func TestMigrateKeepsBOMAndTheEndingOfTheFirstLine(t *testing.T) {
 	cases := []struct{ name, in, want string }{
-		{"crlf", "# S\r\n**Infix :** X\n## A\n", "---\r\nrbc: 0.1.0-rc.3\r\ninfix: X\r\n---\r\n# S\r\n## A\n"},
-		{"lf then crlf", "# S\n**Infix :** X\r\n## A\r\n", "---\nrbc: 0.1.0-rc.3\ninfix: X\n---\n# S\n## A\r\n"},
-		{"bom", "\uFEFF# S\r\n**Infix :** X\r\n", "\uFEFF---\r\nrbc: 0.1.0-rc.3\r\ninfix: X\r\n---\r\n# S\r\n"},
-		{"no ending", "**Infix :** X", "---\nrbc: 0.1.0-rc.3\ninfix: X\n---\n"},
-		{"existing block crlf", "---\r\nfeature: f\r\n---\r\n# S\r\n**Infix :** X\r\n", "---\r\nrbc: 0.1.0-rc.3\r\nfeature: f\r\ninfix: X\r\n---\r\n# S\r\n"},
-		{"existing block with bom", "\uFEFF---\nfeature: f\n---\n**Infix :** X\n", "\uFEFF---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n"},
+		{"crlf", "# S\r\n**Infix :** X\n## A\n", "---\r\nvanadium: 0.1.0-rc.3\r\ninfix: X\r\n---\r\n# S\r\n## A\n"},
+		{"lf then crlf", "# S\n**Infix :** X\r\n## A\r\n", "---\nvanadium: 0.1.0-rc.3\ninfix: X\n---\n# S\n## A\r\n"},
+		{"bom", "\uFEFF# S\r\n**Infix :** X\r\n", "\uFEFF---\r\nvanadium: 0.1.0-rc.3\r\ninfix: X\r\n---\r\n# S\r\n"},
+		{"no ending", "**Infix :** X", "---\nvanadium: 0.1.0-rc.3\ninfix: X\n---\n"},
+		{"existing block crlf", "---\r\nfeature: f\r\n---\r\n# S\r\n**Infix :** X\r\n", "---\r\nvanadium: 0.1.0-rc.3\r\nfeature: f\r\ninfix: X\r\n---\r\n# S\r\n"},
+		{"existing block with bom", "\uFEFF---\nfeature: f\n---\n**Infix :** X\n", "\uFEFF---\nvanadium: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n"},
 	}
 	for _, c := range cases {
 		if m := migrate(t, "story", c.in); m.Text != c.want {
@@ -99,21 +99,21 @@ func TestMigrateKeepsBOMAndTheEndingOfTheFirstLine(t *testing.T) {
 
 func TestMigrateAppliesAndListsTheRepairsOfTheBlock(t *testing.T) {
 	m := migrate(t, "story", "---\n# a comment\ninfix: X\n---\n**Feature :** f\n")
-	if m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n" || len(m.Repairs) != 1 || m.Repairs[0].Kind != Comment {
+	if m.Text != "---\nvanadium: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n" || len(m.Repairs) != 1 || m.Repairs[0].Kind != Comment {
 		t.Errorf("%q %v", m.Text, m.Repairs)
 	}
 }
 
 func TestMigrateDoesNotInventMissingKeysAndWritesLegacyStatusAsRead(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Status :** LANDED (2026-05-01, commit abc1234)\n")
-	if m.Text != "---\nrbc: 0.1.0-rc.3\nstatus: LANDED\nstatusDate: '2026-05-01'\ncommit: 'abc1234'\n---\n# S\n" {
+	if m.Text != "---\nvanadium: 0.1.0-rc.3\nstatus: LANDED\nstatusDate: '2026-05-01'\ncommit: 'abc1234'\n---\n# S\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
 
 func TestMigrateEmptyMarkerValueMigratesTheLineWithoutKey(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Infix :**\n**Feature :** f\n")
-	if !m.Changed || m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: f\n---\n# S\n" {
+	if !m.Changed || m.Text != "---\nvanadium: 0.1.0-rc.3\nfeature: f\n---\n# S\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
@@ -159,61 +159,61 @@ func TestMigrateLeavesAModuleMarkerAsBodyText(t *testing.T) {
 
 const testVersion = "0.1.0-rc.3"
 
-func TestMigrateWritesRbcFirstOnAChangedDocument(t *testing.T) {
+func TestMigrateWritesTheVersionKeyFirstOnAChangedDocument(t *testing.T) {
 	m := migrate(t, "story", "# S\n\n**Feature :** x\n\n## G\n")
-	if !strings.HasPrefix(m.Text, "---\nrbc: 0.1.0-rc.3\nfeature: x\n---\n") {
+	if !strings.HasPrefix(m.Text, "---\nvanadium: 0.1.0-rc.3\nfeature: x\n---\n") {
 		t.Errorf("%q", m.Text)
 	}
 }
 
-func TestMigrateReplacesAnyPreviousRbcValueAndKeepsItFirstOnce(t *testing.T) {
+func TestMigrateReplacesAnyPreviousVersionKeyValueAndKeepsItFirstOnce(t *testing.T) {
 	for _, old := range []string{"banana", "0.2.0"} {
-		text := "---\ninfix: X\nfoo: bar\nrbc: " + old + "\n---\n# S\n\n**Feature :** x\n"
+		text := "---\ninfix: X\nfoo: bar\nvanadium: " + old + "\n---\n# S\n\n**Feature :** x\n"
 		m := migrate(t, "story", text)
-		want := "---\nrbc: 0.1.0-rc.3\nfeature: x\ninfix: X\nfoo: bar\n---\n# S\n\n"
+		want := "---\nvanadium: 0.1.0-rc.3\nfeature: x\ninfix: X\nfoo: bar\n---\n# S\n\n"
 		if m.Text != want {
 			t.Errorf("%s: %q", old, m.Text)
 		}
 	}
 }
 
-func TestMigrateLeavesAnUnchangedDocumentByteForByteRbcIncluded(t *testing.T) {
-	text := "---\nfeature: x\nrbc: 0.0.1\n---\n# S\n"
+func TestMigrateLeavesAnUnchangedDocumentByteForByteVersionKeyIncluded(t *testing.T) {
+	text := "---\nfeature: x\nvanadium: 0.0.1\n---\n# S\n"
 	m := migrate(t, "story", text)
 	if m.Changed || m.Text != text {
 		t.Errorf("%v %q", m.Changed, m.Text)
 	}
 }
 
-func TestMigrateKeepsThirdPartyKeysBesideRbc(t *testing.T) {
+func TestMigrateKeepsThirdPartyKeysBesideTheVersionKey(t *testing.T) {
 	m := migrate(t, "story", "---\nproject: p\nmodule: m\n---\n**Feature :** x\n")
-	if m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: x\nproject: p\nmodule: m\n---\n" {
+	if m.Text != "---\nvanadium: 0.1.0-rc.3\nfeature: x\nproject: p\nmodule: m\n---\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
 
-func TestMigrateRepeatedRbcLineKeepsTheFirstValueRepairedAndWritesOne(t *testing.T) {
-	m := migrate(t, "story", "---\nrbc: 1\nrbc: 2\n---\n**Feature :** x\n")
-	if strings.Count(m.Text, "rbc:") != 1 || !strings.Contains(m.Text, "rbc: 0.1.0-rc.3\n") {
+func TestMigrateRepeatedVersionKeyLineKeepsTheFirstValueRepairedAndWritesOne(t *testing.T) {
+	m := migrate(t, "story", "---\nvanadium: 1\nvanadium: 2\n---\n**Feature :** x\n")
+	if strings.Count(m.Text, "vanadium:") != 1 || !strings.Contains(m.Text, "vanadium: 0.1.0-rc.3\n") {
 		t.Errorf("%q", m.Text)
 	}
-	if len(m.Repairs) != 1 || m.Repairs[0].Kind != RepeatedKey || m.Repairs[0].Text != "rbc: 2" {
+	if len(m.Repairs) != 1 || m.Repairs[0].Kind != RepeatedKey || m.Repairs[0].Text != "vanadium: 2" {
 		t.Errorf("%v", m.Repairs)
 	}
 }
 
-func TestRbcIsOptionalForEveryKindAndAnyValueIsValid(t *testing.T) {
+func TestTheVersionKeyIsOptionalForEveryKindAndAnyValueIsValid(t *testing.T) {
 	for _, kind := range []DocKind{"epic", "story", "design", "brainstorm", "fix"} {
 		for _, status := range []string{"", "DONE", "DRAFT"} {
-			if KeyPresence(kind, "rbc", status) != Optional {
+			if KeyPresence(kind, "vanadium", status) != Optional {
 				t.Errorf("%s %s", kind, status)
 			}
 		}
-		if _, ok := Validate(kind, "rbc", "banana"); !ok {
+		if _, ok := Validate(kind, "vanadium", "banana"); !ok {
 			t.Errorf("%s: banana", kind)
 		}
-		for _, f := range Check(kind, "f", "---\nrbc: banana\n---\n") {
-			if f.Key == "rbc" {
+		for _, f := range Check(kind, "f", "---\nvanadium: banana\n---\n") {
+			if f.Key == "vanadium" {
 				t.Errorf("%s: %v", kind, f)
 			}
 		}
@@ -222,7 +222,7 @@ func TestRbcIsOptionalForEveryKindAndAnyValueIsValid(t *testing.T) {
 
 func TestMigrateCancelledStoryMarkerReadsStatusAndStatusDate(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Status :** cancelled (2026-12-12)\n")
-	if m.Text != "---\nrbc: 0.1.0-rc.3\nstatus: cancelled\nstatusDate: '2026-12-12'\n---\n# S\n" {
+	if m.Text != "---\nvanadium: 0.1.0-rc.3\nstatus: cancelled\nstatusDate: '2026-12-12'\n---\n# S\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
@@ -232,5 +232,45 @@ func TestMigrateLegacyEpicStatusBecomesAnOutOfSetError(t *testing.T) {
 	got := shorts(Check("epic", "e", m.Text))
 	if len(got) != 1 || got[0].Reason != StatusOutOfSet {
 		t.Errorf("%q %v", m.Text, got)
+	}
+}
+
+func TestTheVersionKeyReadsItsFormerName(t *testing.T) {
+	if got := Aliases("vanadium"); !reflect.DeepEqual(got, []string{"vanadium", "rbc"}) {
+		t.Errorf("%v", got)
+	}
+	former := Meta{{Key: "rbc", Value: "0.1.0"}}
+	if v, ok := former.Lookup("vanadium"); !ok || v != "0.1.0" {
+		t.Errorf("%q %v", v, ok)
+	}
+	both := Meta{{Key: "rbc", Value: "0.1.0"}, {Key: "vanadium", Value: "0.2.0"}}
+	if v, _ := both.Lookup("vanadium"); v != "0.2.0" {
+		t.Errorf("%q", v)
+	}
+}
+
+func TestMigrateReplacesTheFormerKeyAndBothKeysByTheVersionKeyOnce(t *testing.T) {
+	for _, block := range []string{"rbc: 0.0.1\n", "rbc: 0.0.1\nvanadium: 0.0.9\n", "vanadium: 0.0.9\nrbc: 0.0.1\n"} {
+		m := migrate(t, "story", "---\n"+block+"feature: x\n---\n# S\n**Infix :** X\n")
+		if m.Text != "---\nvanadium: 0.1.0-rc.3\nfeature: x\ninfix: X\n---\n# S\n" {
+			t.Errorf("%q: %q", block, m.Text)
+		}
+	}
+}
+
+func TestMigrateLeavesTheFormerKeyOfABlockWithNothingElseToMigrate(t *testing.T) {
+	text := "---\nrbc: 0.0.1\nfeature: x\n---\n# S\n"
+	if m := migrate(t, "story", text); m.Changed || m.Text != text {
+		t.Errorf("%v %q", m.Changed, m.Text)
+	}
+}
+
+func TestCheckReportsNeitherVersionKeyAloneOrTogether(t *testing.T) {
+	for _, block := range []string{"rbc: 0.1.0\n", "vanadium: 0.2.0\n", "vanadium: 0.2.0\nrbc: 0.1.0\n"} {
+		for _, f := range Check("story", "f", "---\n"+block+"feature: x\ninfix: X\nstatus: ACTIVE\n---\n# S\n") {
+			if f.Key == "rbc" || f.Key == "vanadium" {
+				t.Errorf("%q: %v", block, f)
+			}
+		}
 	}
 }

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 const goodReport = `{"version":1,"agent":"vanadium:tddman","story":"s","status":"BLOCKED","files":[],"commands":[],"tests":{"passed":1,"failed":0},"ruled":[]}`
@@ -322,7 +322,7 @@ func TestUnsafeAgentIDLetsThroughWithOneStderrLine(t *testing.T) {
 	e := start()
 	e["agent_id"] = "../x"
 	code, out, errOut := runAt(t, dir, clock, e)
-	if code != 0 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc hook: ") {
+	if code != 0 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "vanadium hook: ") {
 		t.Errorf("code %d out %q err %q", code, out, errOut)
 	}
 }

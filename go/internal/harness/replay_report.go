@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
 var replayLimits = []string{

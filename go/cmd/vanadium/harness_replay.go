@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 const replayUsage = "usage: harness replay run --epic <path> --ref <git ref> [--budget <usd>] | harness replay report --dir <replay dir> [--transcript <file>] | harness replay compare <before.json> <after.json>"

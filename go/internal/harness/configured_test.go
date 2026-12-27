@@ -6,19 +6,19 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
-func writeRbc(t *testing.T, dir, content string) {
+func writeConfig(t *testing.T, dir, content string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "rbc.yaml"), []byte(content), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
 
-func TestLaunchTakesRbcYamlOverDefaultAndPresetOverRbcYaml(t *testing.T) {
+func TestLaunchTakesVanadiumYamlOverDefaultAndPresetOverVanadiumYaml(t *testing.T) {
 	s, dir := openRepo(t)
-	writeRbc(t, dir, "settings: {rloqAnswer: human, pullRequest: false}\ndelivery: {tidy: true}\nbudgets: {fixRounds: 8, hookRelaunches: 9}\n")
+	writeConfig(t, dir, "settings: {rloqAnswer: human, pullRequest: false}\ndelivery: {tidy: true}\nbudgets: {fixRounds: 8, hookRelaunches: 9}\n")
 	if _, err := seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "e"}); err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestResumeAppliesARaisedBudgetAndKeepsCounters(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	writeRbc(t, dir, "budgets: {hookRelaunches: 6}\n")
+	writeConfig(t, dir, "budgets: {hookRelaunches: 6}\n")
 	if _, err := seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "e"}); err != nil {
 		t.Fatalf("raised budget should resume: %v", err)
 	}
@@ -56,9 +56,9 @@ func TestResumeAppliesARaisedBudgetAndKeepsCounters(t *testing.T) {
 	}
 }
 
-func TestInvalidRbcYamlLaunchWritesNothing(t *testing.T) {
+func TestInvalidVanadiumYamlLaunchWritesNothing(t *testing.T) {
 	s, dir := openRepo(t)
-	writeRbc(t, dir, "budgets: {fixRounds: -1}\n")
+	writeConfig(t, dir, "budgets: {fixRounds: -1}\n")
 	git(t, dir, "commit", "-q", "--allow-empty", "-m", "base")
 	_, err := seededLaunch(t, s, LaunchRequest{Preset: PMF, Target: "e"})
 	var ke *config.KeyError
@@ -80,7 +80,7 @@ func TestEffectiveSourcesAndOrder(t *testing.T) {
 	budget := 12.5
 	fix := 8
 	got := Effective(config.Config{Budgets: config.BudgetsOverride{FixRounds: &fix}, Replay: config.ReplayOverride{Budget: &budget}})
-	want := map[string]string{"settings.rloqAnswer": "default boss", "budgets.fixRounds": "rbc.yaml 8", "replay.budget": "rbc.yaml 12.5", "delivery.tidy": "default true"}
+	want := map[string]string{"settings.rloqAnswer": "default boss", "budgets.fixRounds": "vanadium.yaml 8", "replay.budget": "vanadium.yaml 12.5", "delivery.tidy": "default true"}
 	if len(got) != 9 || got[0].Key != "settings.rloqAnswer" || got[8].Key != "replay.budget" {
 		t.Fatalf("%v", got)
 	}
@@ -100,14 +100,14 @@ func TestReplayBudgetOrder(t *testing.T) {
 	if b, err := replayBudget(ReplayInput{}, src); err != nil || b != 25 {
 		t.Fatalf("%v %v", b, err)
 	}
-	writeRbc(t, dir, "replay: {budget: 7}\n")
+	writeConfig(t, dir, "replay: {budget: 7}\n")
 	if b, _ := replayBudget(ReplayInput{}, src); b != 7 {
 		t.Fatalf("from file: %v", b)
 	}
 	if b, _ := replayBudget(ReplayInput{Budget: 3}, src); b != 3 {
 		t.Fatalf("flag: %v", b)
 	}
-	writeRbc(t, dir, "replay: {budget: -1}\n")
+	writeConfig(t, dir, "replay: {budget: -1}\n")
 	if _, err := replayBudget(ReplayInput{}, src); err == nil {
 		t.Fatal("invalid file accepted")
 	}

@@ -2,6 +2,9 @@
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-01, R-RUNTRACE-02, R-RUNTRACE-03, R-RUNTRACE-04, R-RUNTRACE-21, R-RUNTRACE-22, R-RUNTRACE-23, R-RUNTRACE-41, R-RUNTRACE-43, R-RUNTRACE-44, R-RUNTRACE-45, R-RUNTRACE-81, R-RUNTRACE-82, R-RUNTRACE-83
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-41
 package trace
 
 import (
@@ -15,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/audit"
 )
 
 // Guard names the guard that wrote a verdict.
@@ -78,7 +81,7 @@ type Tracer interface {
 // Deps are the outside effects of a Tracer.
 type Deps struct {
 	DataDir string
-	Journal func(cwd string) (audit.Journal, bool) // false: audit off, rbc.yaml invalid or no data folder
+	Journal func(cwd string) (audit.Journal, bool) // false: audit off, vanadium.yaml invalid or no data folder
 	Run     func(cwd string) *string               // run id of the worktree of cwd
 	Load    func() *float64                        // 1-minute load average; nil: unreadable or Windows
 	Now     func() time.Time

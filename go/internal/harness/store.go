@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
 const excludeLine = "/" + StateFile + "*"

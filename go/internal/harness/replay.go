@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
 // ReplayChannel is the way a question reached Nicolas.
@@ -224,11 +224,11 @@ func buildReplayDir(dir string, src replaySource, in ReplayInput) (Replay, error
 		return Replay{}, err
 	}
 	rep.Command = replayCommand(rep, src, in.PluginRoot, id, fence, budget)
-	rep.ReportCommand = "rbc harness replay report --dir " + shellQuote(dir)
+	rep.ReportCommand = "vanadium harness replay report --dir " + shellQuote(dir)
 	return rep, nil
 }
 
-// replayBudget is --budget, then replay.budget of the repository's rbc.yaml, then 25.
+// replayBudget is --budget, then replay.budget of the repository's vanadium.yaml, then 25.
 func replayBudget(in ReplayInput, src replaySource) (float64, error) {
 	if in.Budget != 0 {
 		return in.Budget, nil

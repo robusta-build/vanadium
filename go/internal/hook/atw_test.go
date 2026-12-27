@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 const testRoot = "/opt/rb compound"
@@ -193,7 +193,7 @@ func TestMainSessionTurnEndWithoutStopIsBlockedAndCounted(t *testing.T) {
 		t.Fatalf("code %d err %q", code, errOut)
 	}
 	reason := blocked(t, out)
-	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/rbc", "harness stop --motive", "Relaunches left: 2"} {
+	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/vanadium", "harness stop --motive", "Relaunches left: 2"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("reason lacks %q: %q", want, reason)
 		}
@@ -477,7 +477,7 @@ func TestACorruptStateLetsThroughWithOneStderrLine(t *testing.T) {
 	os.WriteFile(path, []byte(bad), 0o644)
 	for _, e := range []ev{turnEnd(nil), tool("AskUserQuestion", ev{})} {
 		code, out, errOut := run(t, dir, e)
-		if code != 0 || out != "" || !strings.HasPrefix(errOut, "rbc hook: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 0 || out != "" || !strings.HasPrefix(errOut, "vanadium hook: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("code %d out %q err %q", code, out, errOut)
 		}
 	}
@@ -493,7 +493,7 @@ func TestAStoreFailureFailsOpen(t *testing.T) {
 	raw, _ := json.Marshal(turnEnd(ev{"cwd": dir}))
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	code := Run(cli.Stdio{In: strings.NewReader(string(raw)), Out: out, Err: errOut}, d)
-	if code != 0 || out.Len() != 0 || errOut.String() != "rbc hook: boom\n" {
+	if code != 0 || out.Len() != 0 || errOut.String() != "vanadium hook: boom\n" {
 		t.Errorf("code %d out %q err %q", code, out, errOut)
 	}
 }
@@ -547,10 +547,10 @@ func TestStatusBlockGrammar(t *testing.T) {
 }
 
 func TestTheCommandFormFollowsTheOperatingSystem(t *testing.T) {
-	if got := stopCommand("/r", "linux"); got != "/r/go/bin/rbc harness stop --motive <n> --detail \"<text>\"" {
+	if got := stopCommand("/r", "linux"); got != "/r/go/bin/vanadium harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)
 	}
-	if got := stopCommand(`C:\r`, "windows"); got != "& C:/r/go/bin/rbc.exe harness stop --motive <n> --detail \"<text>\"" {
+	if got := stopCommand(`C:\r`, "windows"); got != "& C:/r/go/bin/vanadium.exe harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)
 	}
 }

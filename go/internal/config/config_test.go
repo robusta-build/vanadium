@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
+	"github.com/robusta-build/vanadium/go/internal/version"
 )
 
 func write(t *testing.T, content string) string {
@@ -143,7 +143,7 @@ func TestAgentValuesSourcePerField(t *testing.T) {
 			got = append(got, v.Key+" "+string(v.Source)+" "+v.Value)
 		}
 	}
-	if strings.Join(got, "|") != "agents.bsman.model rbc.yaml fable|agents.bsman.effort session " {
+	if strings.Join(got, "|") != "agents.bsman.model vanadium.yaml fable|agents.bsman.effort session " {
 		t.Fatalf("%v", got)
 	}
 	if len(AgentValues(c)) != 28 || AgentValues(c)[0].Key != "agents.boss.model" {
@@ -226,9 +226,9 @@ func TestTemplateCarriesTheStoriesSectionCommented(t *testing.T) {
 	}
 }
 
-func TestTemplateOpensWithTheRbcKey(t *testing.T) {
+func TestTemplateOpensWithTheVersionKey(t *testing.T) {
 	tpl := Template(harnessDefaults())
-	if !strings.HasPrefix(tpl, "rbc: "+rbcversion.Current()+"\n") {
+	if !strings.HasPrefix(tpl, "vanadium: "+version.Current()+"\n") {
 		t.Errorf("%q", tpl[:40])
 	}
 	if _, err := Load(write(t, tpl)); err != nil {
@@ -236,8 +236,8 @@ func TestTemplateOpensWithTheRbcKey(t *testing.T) {
 	}
 }
 
-func TestLoadAcceptsAnyRbcValueAndItsAbsence(t *testing.T) {
-	for _, text := range []string{"rbc: banana\n", "rbc: 0.2.0\nsettings:\n", "settings:\n"} {
+func TestLoadAcceptsAnyVersionKeyValueAndItsAbsence(t *testing.T) {
+	for _, text := range []string{"vanadium: banana\n", "vanadium: 0.2.0\nsettings:\n", "settings:\n"} {
 		if _, err := Load(write(t, text)); err != nil {
 			t.Errorf("%q: %v", text, err)
 		}
@@ -271,5 +271,78 @@ func TestTemplateCarriesTheAuditKeyCommented(t *testing.T) {
 	tpl := Template(harnessDefaults())
 	if !strings.Contains(tpl, "\n# audit: false") {
 		t.Fatalf("%s", tpl)
+	}
+}
+
+func TestFileNamesAndSource(t *testing.T) {
+	if File != "vanadium.yaml" || FormerFile != "rbc.yaml" || FromFile != "vanadium.yaml" {
+		t.Errorf("%q %q %q", File, FormerFile, FromFile)
+	}
+}
+
+func TestLoadNeverReadsAFormerFileAlone(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, FormerFile), []byte("audit: true\nagents:\n  bsman: {model: fable}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(dir)
+	if err != nil || c.Audit != nil || len(c.Agents) != 0 {
+		t.Fatalf("%+v %v", c, err)
+	}
+	if path, ok := Former(dir); !ok || path != filepath.Join(dir, FormerFile) {
+		t.Errorf("%q %v", path, ok)
+	}
+}
+
+func TestAFormerFileNextToTheFileChangesNothingToLoadAndIsStillFound(t *testing.T) {
+	dir := write(t, "audit: true\n")
+	if err := os.WriteFile(filepath.Join(dir, FormerFile), []byte("audit: false\nbad: 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(dir)
+	if err != nil || c.Audit == nil || !*c.Audit {
+		t.Fatalf("%+v %v", c, err)
+	}
+	if _, ok := Former(dir); !ok {
+		t.Error("former file not found")
+	}
+}
+
+func TestFormerIsFalseWithoutAFormerFile(t *testing.T) {
+	if path, ok := Former(write(t, "audit: true\n")); ok || path != "" {
+		t.Errorf("%q %v", path, ok)
+	}
+}
+
+func TestFormerLine(t *testing.T) {
+	if got := FormerLine(); got != "rbc.yaml: no longer read, rename it vanadium.yaml" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestInitRefusesNextToAFormerFileAndWritesNothing(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, FormerFile), []byte("audit: true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Init(dir, "audit: false\n"); !errors.Is(err, ErrFormer) {
+		t.Fatalf("%v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, File)); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("%s written: %v", File, err)
+	}
+}
+
+func TestAFormerFileRenamedByHandIsValidItsVersionKeyIncluded(t *testing.T) {
+	for _, text := range []string{"rbc: 0.1.0\naudit: true\n", "vanadium: 0.2.0\nrbc: 0.1.0\naudit: true\n"} {
+		if c, err := Load(write(t, text)); err != nil || c.Audit == nil || !*c.Audit {
+			t.Errorf("%q: %+v %v", text, c, err)
+		}
+	}
+}
+
+func TestLinePrefixIsTheFile(t *testing.T) {
+	if got := Line(errors.New("bad: 1: unknown key")); got != "vanadium.yaml: bad: 1: unknown key" {
+		t.Errorf("%q", got)
 	}
 }

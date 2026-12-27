@@ -33,7 +33,7 @@ func knownAgent(name string) bool {
 	return false
 }
 
-// AgentValues gives the model and the effort of each workflow agent, source session for a field rbc.yaml does not set.
+// AgentValues gives the model and the effort of each workflow agent, source session for a field vanadium.yaml does not set.
 func AgentValues(c Config) []Value {
 	var out []Value
 	for _, a := range agents {

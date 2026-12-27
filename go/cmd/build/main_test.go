@@ -37,7 +37,7 @@ func newRepo(t *testing.T) (root, goDir string) {
 	goDir = filepath.Join(root, "go")
 	git(t, root, "init", "-q")
 	put(t, filepath.Join(goDir, "go.mod"), "module x\n")
-	put(t, filepath.Join(goDir, "cmd/launch/rbc.sh"), "#!/bin/sh\n")
+	put(t, filepath.Join(goDir, "cmd/launch/vanadium.sh"), "#!/bin/sh\n")
 	put(t, filepath.Join(goDir, "main.go"), "package main\n")
 	git(t, root, "add", "-A")
 	git(t, root, "commit", "-q", "-m", "sources")
@@ -126,7 +126,7 @@ func TestBuildFailureNamesTheTargetAndNeverWritesTheFingerprint(t *testing.T) {
 		return stubCompile(pkg, goos, goarch, out, ldflags)
 	}
 	err := build(goDir, failing, noTag, &bytes.Buffer{})
-	if err == nil || !strings.Contains(err.Error(), "rbc-linux-amd64") {
+	if err == nil || !strings.Contains(err.Error(), "vanadium-linux-amd64") {
 		t.Fatalf("err %v", err)
 	}
 	if _, statErr := os.Stat(filepath.Join(goDir, "bin", "fingerprint.txt")); statErr == nil {
@@ -195,11 +195,11 @@ func TestCheckBuildNotCommittedExits3EvenWhenTheWorkingTreeIsInSync(t *testing.T
 func TestCheckCommittedBinaryDifferingFromItsRecordExits3(t *testing.T) {
 	root, goDir := newRepo(t)
 	commitBuild(t, root, goDir)
-	put(t, filepath.Join(goDir, "bin", "rbc-linux-amd64"), "tampered")
+	put(t, filepath.Join(goDir, "bin", "vanadium-linux-amd64"), "tampered")
 	git(t, root, "add", "-A")
 	git(t, root, "commit", "-q", "-m", "tamper")
 	code, out := runCheck(root)
-	if code != 3 || !strings.Contains(out, "rbc-linux-amd64: committed ") || !strings.Contains(out, ", recorded ") {
+	if code != 3 || !strings.Contains(out, "vanadium-linux-amd64: committed ") || !strings.Contains(out, ", recorded ") {
 		t.Errorf("code %d, %s", code, out)
 	}
 }
@@ -216,19 +216,19 @@ func TestRunUsage(t *testing.T) {
 
 func noTag(string) (string, bool) { return "", false }
 
-func TestBuildInjectsTheTagWithoutItsVInTheRbcExecutablesOnly(t *testing.T) {
+func TestBuildInjectsTheTagWithoutItsVInTheVanadiumExecutablesOnly(t *testing.T) {
 	_, goDir := newRepo(t)
 	tag := func(string) (string, bool) { return "v0.1.0-rc.3", true }
 	if err := build(goDir, stubCompile, tag, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
-	const flag = "-X github.com/robusta-build/rb-compound/go/internal/rbcversion.version=0.1.0-rc.3"
-	exe, _ := os.ReadFile(filepath.Join(goDir, "bin", "rbc-linux-amd64"))
+	const flag = "-X github.com/robusta-build/vanadium/go/internal/version.version=0.1.0-rc.3"
+	exe, _ := os.ReadFile(filepath.Join(goDir, "bin", "vanadium-linux-amd64"))
 	if !strings.Contains(string(exe), flag) {
-		t.Errorf("rbc executable: %s", exe)
+		t.Errorf("vanadium executable: %s", exe)
 	}
-	launcher, _ := os.ReadFile(filepath.Join(goDir, "bin", "rbc.exe"))
-	if strings.Contains(string(launcher), "rbcversion") {
+	launcher, _ := os.ReadFile(filepath.Join(goDir, "bin", "vanadium.exe"))
+	if strings.Contains(string(launcher), "internal/version.version") {
 		t.Errorf("launcher: %s", launcher)
 	}
 }
@@ -238,8 +238,8 @@ func TestBuildWithoutATagInjectsNothingAndSucceeds(t *testing.T) {
 	if err := build(goDir, stubCompile, noTag, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
-	exe, _ := os.ReadFile(filepath.Join(goDir, "bin", "rbc-linux-amd64"))
-	if strings.Contains(string(exe), "rbcversion") {
+	exe, _ := os.ReadFile(filepath.Join(goDir, "bin", "vanadium-linux-amd64"))
+	if strings.Contains(string(exe), "internal/version.version") {
 		t.Errorf("%s", exe)
 	}
 }
@@ -256,5 +256,16 @@ func TestGitTagReadsTheLastReachableTagWhateverTheCommitsAfterIt(t *testing.T) {
 	git(t, root, "commit", "-q", "-am", "again")
 	if got, ok := gitTag(goDir); !ok || got != "v0.1.0-rc.3" {
 		t.Errorf("got %q %v", got, ok)
+	}
+}
+
+func TestVersionVarIsTheModulePathOfGoModThenPackageVersion(t *testing.T) {
+	mod, err := os.ReadFile(filepath.Join("..", "..", "go.mod"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	module := strings.TrimPrefix(strings.SplitN(string(mod), "\n", 2)[0], "module ")
+	if want := strings.TrimSpace(module) + "/internal/version.version"; versionVar != want {
+		t.Errorf("versionVar %q, want %q", versionVar, want)
 	}
 }

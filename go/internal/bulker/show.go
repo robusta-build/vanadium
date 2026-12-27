@@ -7,7 +7,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
 func (r runner) show(input string) (string, Report) {

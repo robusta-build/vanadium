@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
 const today = "2026-08-08"

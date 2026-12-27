@@ -13,11 +13,11 @@ Documentation: [the agents](docs/agents.md), [boss](docs/boss.md).
 In a Claude Code session:
 
 ```
-/plugin marketplace add robusta-build/rb-compound
+/plugin marketplace add robusta-build/vanadium
 /plugin install vanadium@robusta-build
 ```
 
-The plugin is `vanadium`, its marketplace `robusta-build`. Its harness `rbc` ships built for macOS (Intel, ARM), Windows (x64, ARM) and Linux x64: nothing else to install.
+The plugin is `vanadium`, its marketplace `robusta-build`. Its harness `vanadium` ships built for macOS (Intel, ARM), Windows (x64, ARM) and Linux x64: nothing else to install.
 
 ## Vanadium Documents
 
@@ -50,7 +50,7 @@ Each agent does one job and leaves a file under `features/`: the next agent star
 
 Every step is optional.
 
-Each agent runs on the model and effort of the main session. A `rbc.yaml` at the project root sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `stories.ticketRequired: true` makes a ticket key mandatory to submit a story (epics stay optional). `rbc config init` writes the template, opening with the `rbc` version key and the proposed levels as comments; `rbc config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
+Each agent runs on the model and effort of the main session. A `vanadium.yaml` at the project root sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `stories.ticketRequired: true` makes a ticket key mandatory to submit a story (epics stay optional). `vanadium config init` writes the template, opening with the `vanadium` version key and the proposed levels as comments; `vanadium config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
 
 An epic that compares todo-list algorithms, one of its stories:
 
@@ -148,7 +148,7 @@ The original [PMF Manifesto](https://programming-motherfucker.com/).
 
 ## Audit journal
 
-Off by default. An `audit: true` key in the `rbc.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
+Off by default. An `audit: true` key in the `vanadium.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/vanadium-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
 
 The kinds `agent`, `decision`, `running`, `shell` and `test` trace a `boss` run: `run` holds its run id, `agentId` the sub-agent concerned. A shell line carries the SHA-256 of the command, never its text.
 
@@ -157,12 +157,12 @@ The kinds `agent`, `decision`, `running`, `shell` and `test` trace a `boss` run:
 The external client is a tool outside Claude Code that reads the open entries of an epic and answers them. From the root of the project:
 
 ```
-rbc bulker show <epic folder>
+vanadium bulker show <epic folder>
 ```
 
-`rbc` is the harness in `go/bin/` of the plugin. The YAML bulk comes out on stdout, the JSON report on stderr, and no file is written. To answer, the external client fills the `Answer:` line of the entry in its source document.
+`vanadium` is the harness in `go/bin/` of the plugin. The YAML bulk comes out on stdout, the JSON report on stderr, and no file is written. To answer, the external client fills the `Answer:` line of the entry in its source document.
 
-The bulk as a file, `<epic>.bulk.yaml`, comes from `vanadium:bulkman <epic> yaml` in a session, or from `rbc bulker <epic folder> --yaml` in a shell. The external client fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the file is rebuilt by every run of bulker but `show`, the resync of boss included.
+The bulk as a file, `<epic>.bulk.yaml`, comes from `vanadium:bulkman <epic> yaml` in a session, or from `vanadium bulker <epic folder> --yaml` in a shell. The external client fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the file is rebuilt by every run of bulker but `show`, the resync of boss included.
 
 Format: [BULK-FORMAT.md](go/internal/bulker/BULK-FORMAT.md). Reading the two outputs: [Output of `show`](go/internal/bulker/README.md#output-of-show).
 
@@ -175,10 +175,10 @@ Try it first, then €20, once.
 
 ## Versions
 
-Releases are git tags, listed on the [tags page](https://github.com/robusta-build/rb-compound/tags). To pin one, add the marketplace with its tag:
+Releases are git tags, listed on the [tags page](https://github.com/robusta-build/vanadium/tags). To pin one, add the marketplace with its tag:
 
 ```
-/plugin marketplace add robusta-build/rb-compound#v0.1.0-rc.3
+/plugin marketplace add robusta-build/vanadium#v0.1.0-rc.3
 ```
 
 Without a tag, the plugin follows the commits of `main`, fetched by `/plugin marketplace update robusta-build`. To change tag, run `/plugin marketplace remove robusta-build`, which also uninstalls the plugin and its license number, then add the marketplace with the new tag and install the plugin again. The new content loads at the next session.

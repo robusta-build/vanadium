@@ -7,6 +7,8 @@ import (
 	"unicode/utf8"
 
 	"go.yaml.in/yaml/v3"
+
+	vanadiumversion "github.com/robusta-build/vanadium/go/internal/version"
 )
 
 // yamlTexts are the entry fields read as text, in writing order, with their Markdown label.
@@ -15,12 +17,32 @@ var yamlTexts = []struct{ key, label string }{
 }
 
 // rebuiltKeys are the bulk keys bulker writes itself; neither form keeps them as unknown keys.
-var rebuiltKeys = []string{"rbc", "epic", "infix", "title", "featureStatement", "context", "questions"}
+var rebuiltKeys = []string{versionKey, formerKey, "epic", "infix", "title", "featureStatement", "context", "questions"}
 
 // entryTextKeys are the entry keys read as text; the others are kept as they are.
 var entryTextKeys = []string{"source", "key", "question", "proposition", "rationale", "rloq", "route", "answer"}
 
 const format01 = "bulkFormat"
+
+// versionKey opens a 0.3 bulk and its entries; formerKey is its name in a 0.2 bulk, read and never written.
+const (
+	versionKey = vanadiumversion.Key
+	formerKey  = vanadiumversion.FormerKey
+)
+
+// versionKeyed carries the version key once: its own value, else the value of its former name.
+func (f yamlFields) versionKeyed() yamlFields {
+	if f.get(versionKey) != nil {
+		return f.without(formerKey)
+	}
+	out := append(yamlFields{}, f...)
+	for i := range out {
+		if out[i].key == formerKey {
+			out[i].key = versionKey
+		}
+	}
+	return out
+}
 
 var yamlErrorLineRe = regexp.MustCompile(`line (\d+)`)
 
@@ -49,7 +71,7 @@ func parseYAMLBulk(text, path string) (*bulkFile, *ParseError) {
 	for i := 0; i+1 < len(root.Content); i += 2 {
 		if root.Content[i].Value == format01 {
 			value, _, _ := scalarText(root.Content[i+1])
-			return fail(root.Content[i].Line, "bulk format 0.1 ("+format01+": "+value+") is not read: rebuild the bulk with rbc bulker <target> --yaml")
+			return fail(root.Content[i].Line, "bulk format 0.1 ("+format01+": "+value+") is not read: rebuild the bulk with vanadium bulker <target> --yaml")
 		}
 	}
 	if repeated := repeatedKey(root); repeated != nil {
@@ -62,12 +84,17 @@ func parseYAMLBulk(text, path string) (*bulkFile, *ParseError) {
 
 	bulk := &bulkFile{path: path, text: text}
 	var questions *yaml.Node
+	var former string
 	for i := 0; i+1 < len(root.Content); i += 2 {
 		key, value := resolveAlias(root.Content[i]).Value, root.Content[i+1]
 		switch key {
-		case "rbc":
+		case versionKey:
 			if v, present, ok := scalarText(value); ok && present {
 				bulk.version = v
+			}
+		case formerKey:
+			if v, present, ok := scalarText(value); ok && present {
+				former = v
 			}
 		case "infix":
 			if v, present, ok := scalarText(value); ok && present {
@@ -83,6 +110,9 @@ func parseYAMLBulk(text, path string) (*bulkFile, *ParseError) {
 			}
 			bulk.extras = append(bulk.extras, yamlField{key, kept})
 		}
+	}
+	if bulk.version == "" {
+		bulk.version = former
 	}
 	if questions == nil || questions.Kind != yaml.SequenceNode {
 		line := root.Line
@@ -171,7 +201,7 @@ func yamlEntry(item *yaml.Node, path string, x *expansion) (*entry, string, *Par
 	}
 	head := lineOfYAML(texts["key"], texts["question"])
 	head.line = lines["key"]
-	e := &entry{key: key, head: head.label + head.sep + head.text, question: valueOf(head), headLine: head, line: item.Line, extras: extras}
+	e := &entry{key: key, head: head.label + head.sep + head.text, question: valueOf(head), headLine: head, line: item.Line, extras: extras.versionKeyed()}
 	for _, field := range yamlTexts {
 		if value, ok := texts[field.key]; ok {
 			line := lineOfYAML(field.label, value)
@@ -210,7 +240,7 @@ func fieldOf(e *entry, label string) *labelledLine {
 	return nil
 }
 
-// plainScalar is an rbc as bulker writes it: a scalar without quotes when YAML allows it, any other node as it is.
+// plainScalar is a version as bulker writes it: a scalar without quotes when YAML allows it, any other node as it is.
 func plainScalar(n *yaml.Node) *yaml.Node {
 	if n.Kind != yaml.ScalarNode {
 		return n
@@ -233,15 +263,15 @@ func yamlEntryNode(e *entry, sourcePath string) *yaml.Node {
 		}
 		fields = append(fields, yamlField{field.key, stringNode(yamlValue(line))})
 	}
-	if rbc := e.extras.get("rbc"); rbc != nil {
-		fields = append(fields, yamlField{"rbc", plainScalar(rbc)})
+	if v := e.extras.get(versionKey); v != nil {
+		fields = append(fields, yamlField{versionKey, plainScalar(v)})
 	}
-	return mappingOf(append(fields, e.extras.without(append([]string{"rbc"}, entryTextKeys...)...)...))
+	return mappingOf(append(fields, e.extras.without(append([]string{versionKey, formerKey}, entryTextKeys...)...)...))
 }
 
 // renderYAMLBulk renders the YAML form, keyless and non-UTF-8 entries left out.
 func renderYAMLBulk(version string, header epicHeader, extras yamlFields, docs []*bulkDoc) string {
-	fields := yamlFields{{"rbc", plainString(version)}}
+	fields := yamlFields{{versionKey, plainString(version)}}
 	kept := extras.without(rebuiltKeys...).firstly("project", "module")
 	for _, key := range []string{"project", "module"} {
 		if value := kept.get(key); value != nil {

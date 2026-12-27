@@ -4,9 +4,9 @@
 
 `bulker` runs the Vanadium bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into the epic's bulk, and copies the Answers filled there back into the documents they came from. The bulk has two forms, in the epic folder: the YAML form `<epic>.bulk.yaml`, described in [BULK-FORMAT.md](BULK-FORMAT.md), and the Markdown form `<epic>.bulk.md`.
 
-## In rb-compound
+## In Vanadium
 
-`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `vanadium:bulkman` and `vanadium:boss` run it from the plugin root, through the entry of the platform: `vanadium:bulkman <epic>` gathers with `--markdown`, `vanadium:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. The external client reads the YAML bulk with `rbc bulker show <target>` ([Output of `show`](#output-of-show)), or gets it as a file by `vanadium:bulkman <epic> yaml` or `rbc bulker <target> --yaml`. Below, `bulker` stands for that command.
+`bulker` is the subcommand `bulker` of the executable `go/bin/vanadium`. The agents `vanadium:bulkman` and `vanadium:boss` run it from the plugin root, through the entry of the platform: `vanadium:bulkman <epic>` gathers with `--markdown`, `vanadium:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. The external client reads the YAML bulk with `vanadium bulker show <target>` ([Output of `show`](#output-of-show)), or gets it as a file by `vanadium:bulkman <epic> yaml` or `vanadium bulker <target> --yaml`. Below, `bulker` stands for that command.
 
 ## Commands
 
@@ -31,7 +31,7 @@ Gathering and `resolve` share one removal rule: an entry leaves the bulk when it
 For the external client:
 
 - Run it from the root of the project to read.
-- Read stdout and stderr at the same time, or redirect each to a file outside the project. Reading one to its end before the other can leave `rbc` blocked on a full pipe.
+- Read stdout and stderr at the same time, or redirect each to a file outside the project. Reading one to its end before the other can leave `vanadium` blocked on a full pipe.
 - Read `unparsable` before trusting an empty bulk. Exit 0 covers a document that does not open or parse and a folder of the epic that does not open (`line` 1); their questions are missing from the bulk. A gathering and `resolve` do not report such a folder.
 - `pending` can count more questions than the bulk: a question without a key (`key: null`) or whose text is not UTF-8 is in `pending` and named in `warnings`, never in the bulk.
 - `path` in `unparsable` is absolute; `source`, in `pending` and in the bulk, is relative to the epic folder.
@@ -66,7 +66,7 @@ A document whose doubts sit under a legacy heading, `## Open Questions` or `## G
 The Markdown form carries the keys of the YAML form that bulker does not rebuild from the epic, each line written only when it holds a key, its value one YAML flow mapping on one line:
 
 - `**Yaml:**`, after `**Epic:**`: `project`, `module`, then the unknown keys of the bulk.
-- `- Yaml:`, before `- Answer:`: the entry's `rbc`, then its unknown keys.
+- `- Yaml:`, before `- Answer:`: the entry's `vanadium`, then its unknown keys.
 
 A source document refuses a `- Yaml:` line like any unknown field line.
 
@@ -92,7 +92,7 @@ A source document refuses a `- Yaml:` line like any unknown field line.
 
 The source documents are the truth and the bulk is disposable.
 
-- Gathering is idempotent: on unchanged sources, the second run writes nothing, whatever the version of `bulker`. The Markdown form keeps its `Last update` stamp, the YAML form its `rbc`.
+- Gathering is idempotent: on unchanged sources, the second run writes nothing, whatever the version of `bulker`. The Markdown form keeps its `Last update` stamp, the YAML form its `vanadium`.
 - `show` creates, changes and deletes no file, whatever its exit code.
 - Gathering and `convert` write the forms only, deletion included. They never open a source for writing.
 - Each file is written to a temporary sibling and renamed over its target.

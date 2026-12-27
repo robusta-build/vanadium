@@ -1,4 +1,4 @@
-# Architecture: rb-compound
+# Architecture: Vanadium
 
 **Last updated:** 2026-12-06
 **Kind:** app
@@ -10,18 +10,18 @@
 
 ## Overview
 
-`vanadium` is Vanadium, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `vanadium` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists the single plugin `rbc` (source `./`). It ships fifteen agents, each carrying its method as body: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codebot, the quality gate agent checkbot, the bug capture agent fixman, the closing agents docman, archiman and donebot, the worktree agent wkbot, boss, which runs the routine without human validation as the session agent, and reviewbot, the independent reviewer of an epic in an ATW run. It also ships the interactive skill `brainstorm`, the routine skill `routine`, eight shared skills, the skill `frontmatter`, the command `/vanadium:start`, the hook registrations of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rbc`, called by the skill `frontmatter`, by the agents bulkman and boss and by the hooks.
+`vanadium` is Vanadium, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `vanadium` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists the single plugin `vanadium` (source `./`). It ships fifteen agents, each carrying its method as body: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codebot, the quality gate agent checkbot, the bug capture agent fixman, the closing agents docman, archiman and donebot, the worktree agent wkbot, boss, which runs the routine without human validation as the session agent, and reviewbot, the independent reviewer of an epic in an ATW run. It also ships the interactive skill `brainstorm`, the routine skill `routine`, eight shared skills, the skill `frontmatter`, the command `/vanadium:start`, the hook registrations of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `vanadium`, called by the skill `frontmatter`, by the agents bulkman and boss and by the hooks.
 
 ## Apps, modules, packages
 
-- app `rbc` — the plugin and its marketplace, read in place from the checkout; the manifests carry no `version`; `plugin.json` declares one `userConfig` option, `license_number`; the marketplace entry `rb-business-rules` points to a github repository, its content is not part of this project
+- app `vanadium` — the plugin and its marketplace, read in place from the checkout; the manifests carry no `version`; `plugin.json` declares one `userConfig` option, `license_number`; the marketplace entry `rb-business-rules` points to a github repository, its content is not part of this project
 - package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codebot,checkbot,fixman,docman,archiman,donebot,wkbot,boss,reviewbot}.md`, one file per agent: its frontmatter (`name`, `description`, `model`, `effort`, `tools`; boss's `tools` ends with `Agent(...)` naming the agents it launches) and its method as body; boss also holds the ATW instructions, the stop list, the decision register and the replay procedure
 - package `references` — `references/<agent>/`, the side files of an agent, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: `boss` (`delivery.md`, tidy, pull request, review, merge gate and auto-merge of an ATW delivery, read only when `delivery.branch` is set), `designman` (`design.template.md`, `bulk.md`, the bulk contract, read only when the epic has a bulk), `epicman` (`epic.template.md`), `storyman` (`story.template.md`); no README, no agent, no skill
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/vanadium:brainstorm`
 - package `routine` — the Vanadium routine, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Vanadium call only; `references/ubiquitous-language.md`, the Vanadium glossary, `references/progress.md`, the grammar of a design's `## Progress` block, `references/fix-loop.md`, the correction loop, and `references/headers.md`, the French and English series of document headers
-- package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/rbc frontmatter migrate` and `check` on a directory of the Claude project; the schema is `routine`, `references/frontmatter.md`
+- package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/vanadium frontmatter migrate` and `check` on a directory of the Claude project; the schema is `routine`, `references/frontmatter.md`
 - package `start` — `commands/start.md`, the command `/vanadium:start`
-- package `hooks` — `hooks/hooks.json`, `hooks/hooks.json` alone, the registrations of `SessionStart` (startup, `/clear`, compaction), `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` and `PermissionDenied`, which run `go/bin/rbc hook`; `hooks/permissions.template.json` and `hooks/README.md` document the permission model; the logic, the session context, the free-version reminder and the ATW guards, is in package `internal/hook` of module `go`, [hooks.archi.md](hooks/hooks.archi.md)
+- package `hooks` — `hooks/hooks.json`, `hooks/hooks.json` alone, the registrations of `SessionStart` (startup, `/clear`, compaction), `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` and `PermissionDenied`, which run `go/bin/vanadium hook`; `hooks/permissions.template.json` and `hooks/README.md` document the permission model; the logic, the session context, the free-version reminder and the ATW guards, is in package `internal/hook` of module `go`, [hooks.archi.md](hooks/hooks.archi.md)
 - package `boundaries` — notation of the APIs a document crosses, and its overview figure
 - package `commit` — the commit convention `type(scope): description` and the precommit checklist, also typed as `/vanadium:commit`
 - package `code-comments` — rules for comments in code, write and review modes
@@ -29,7 +29,7 @@
 - package `open-question` — format of the `## Open Questions & Gaps` section
 - package `relevant-oq` — sorts a doubt into `RLOQ`, `decide` or nothing before it is written
 - package `schematic` — ASCII schematics in markdown, 80 columns, patterns in `references/patterns.md`
-- module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `rbc`, its build tooling and its binaries in `go/bin/`; subcommands `version`, `frontmatter`, `hook`, `bulker` and `harness`
+- module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `vanadium`, its build tooling and its binaries in `go/bin/`; subcommands `version`, `frontmatter`, `hook`, `bulker` and `harness`
 
 ## Diagram
 
@@ -50,12 +50,12 @@
   `code-comments`, `deslop`, `commit`
 
   package `start` ──skill──→ package `routine`
-  package `frontmatter` ──runs──→ module `go` (`go/bin/rbc`)
+  package `frontmatter` ──runs──→ module `go` (`go/bin/vanadium`)
   package `frontmatter` ──reads──→ `routine` `references/frontmatter.md`
-  package `hooks` ──exec `hook`──→ module `go` (`go/bin/rbc`)
+  package `hooks` ──exec `hook`──→ module `go` (`go/bin/vanadium`)
   module `go` `internal/hook` ──reads SKILL.md, agents/boss.md──→ package `routine`
-  package `agents` (bulkman) ──runs `bulker`──→ module `go` (`go/bin/rbc`)
-  package `agents` (boss, reviewbot) ──runs `harness`──→ module `go` (`go/bin/rbc`)
+  package `agents` (bulkman) ──runs `bulker`──→ module `go` (`go/bin/vanadium`)
+  package `agents` (boss, reviewbot) ──runs `harness`──→ module `go` (`go/bin/vanadium`)
 ```
 
 - `routine` loads no other package: it names the agents `vanadium:<agent>` as routing.
@@ -64,7 +64,7 @@
 - `storyman`, `bsman`, `designman` and `tddman` carry an `## ATW mode` section, applied only when line 1 of the prompt is `Mode: atw`, which boss passes to them; the final message then starts with `Status: <DONE|DONE_WITH_CONCERNS|NEEDS_CONTEXT|BLOCKED>`.
 - `boss` loads `relevant-oq` and `commit`, and launches storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman, archiman, fixman and reviewbot with the Agent tool, and no other agent; fixman and reviewbot only in an ATW run.
 - `tddman`, `codebot` and `checkbot` name `/vanadium:commit` to the user and never load it; `tddman` launches `checkbot` and `reviewbot` with the Agent tool, `codebot` ends its final message with the call `Launch: vanadium:checkbot after <paths>`.
-- `bulkman` runs `go/bin/rbc bulker`, with no Node and no install.
+- `bulkman` runs `go/bin/vanadium bulker`, with no Node and no install.
 - `wkbot` loads no shared skill; it runs `git`, and `herdr` when usable.
 - `donebot` names `vanadium:storyman` §done and never loads it.
 - `hooks` holds no code; `hook` of module `go` dispatches on the event and, on `SessionStart`, reads `skills/routine/SKILL.md`, the `SessionStart` stdin and the environment variables `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, `CLAUDE_CODE_ENTRYPOINT` and `CI`; nothing in the plugin depends on `hooks`.
@@ -72,7 +72,7 @@
 
 ## Boundaries
 
-### agent API of app `rbc`
+### agent API of app `vanadium`
 
 Client code: the user's session, or another Vanadium agent.
 
@@ -99,7 +99,7 @@ vanadium:wkbot wk <name> | wk open <name> | wk close <name>
 - tddman and codebot never write the design doc: their final report hands the `## Progress` counts to the main agent.
 - A subagent without the Agent tool returns the launch lines to its caller.
 
-### skill API of app `rbc`
+### skill API of app `vanadium`
 
 Client code: the user, the session, and the agents and command of the plugin.
 
@@ -110,14 +110,14 @@ Client code: the user, the session, and the agents and command of the plugin.
   - Read paths: `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/ubiquitous-language.md` and `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/progress.md`.
 - `vanadium:<skill>` for `boundaries`, `code-comments`, `commit`, `deslop`, `open-question`, `relevant-oq`, `schematic`; agents name them in full, shared skills name each other by short name.
 
-### CLI API of app `rbc`
+### CLI API of app `vanadium`
 
 Client code: a Claude Code user.
 
 ```
 /plugin configure vanadium@robusta-build
 claude plugin configure vanadium@robusta-build --values-stdin
-/plugin marketplace add robusta-build/rb-compound
+/plugin marketplace add robusta-build/vanadium
 /plugin install vanadium@robusta-build
 claude --plugin-dir <path-to-checkout>
 /vanadium:start
@@ -149,25 +149,25 @@ On `SessionStart`: a session started with `claude --agent vanadium:<agent>` gets
 
 ```
 SessionStart, matcher startup|clear|compact, timeout 10 s
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc hook
+${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium hook
 ```
 
 - One handler, exec form (`args: ["hook"]`): no `node`, no shell. The behavior is that of the subcommand `hook` of module `go`, [go.archi.md](go/go.archi.md).
 - Reads `skills/routine/SKILL.md` under the plugin root (`CLAUDE_PLUGIN_ROOT`, else derived from the executable path), and the `SessionStart` input on stdin when it is not a TTY; only `source` is used, a read or parse failure reads as no source.
 - Stdout, exit 0: one JSON line `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<header>\n<body>"}}`, or `{"systemMessage":"<text>","hookSpecificOutput":{…}}` when a reminder is drawn; `hookSpecificOutput` is the same in both. Header: `vanadium:routine is loaded below; do not load it again with the Skill tool.` Body: `SKILL.md` without its front matter, read as LF, every `${CLAUDE_PLUGIN_ROOT}` replaced by the plugin root.
-- Exit 1, stdout empty, one stderr line `rbc hook: <reason>`: `SKILL.md` unreadable, front matter never closed, context above 10,000 characters. Never exit 2. The reminder path never changes the exit code and writes nothing to stderr.
+- Exit 1, stdout empty, one stderr line `vanadium hook: <reason>`: `SKILL.md` unreadable, front matter never closed, context above 10,000 characters. Never exit 2. The reminder path never changes the exit code and writes nothing to stderr.
 - Reminder: only when `source` is `startup`, the session is interactive (`CLAUDE_CODE_ENTRYPOINT` not starting with `sdk-`, `CI` unset, `0` or `false`), the license number is absent or refused, and one draw in 40 succeeds. The check is, in order: prefix `RBC`, 19 characters, `0-9A-Z`, Luhn mod 36 check character; no expiry, no network, the number is in no output.
 - Writes no file, starts no process, sets no variable.
 
 ### CLI API of subcommand `bulker`
 
-Client code: agents `bulkman` and `boss`, an external client, through `go/bin/rbc`. The code is package `internal/bulker` of module `go`, [go.archi.md](go/go.archi.md).
+Client code: agents `bulkman` and `boss`, an external client, through `go/bin/vanadium`. The code is package `internal/bulker` of module `go`, [go.archi.md](go/go.archi.md).
 
 ```
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker resolve <target> [--json] [--dry-run] [--if-exists]
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker convert <bulk file> --to yaml|md [--json] [--dry-run]
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker --help | --version
+${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker resolve <target> [--json] [--dry-run] [--if-exists]
+${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker convert <bulk file> --to yaml|md [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker --help | --version
 ```
 
 - `<target>`: an epic folder, an `<epic>.epic.md`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml`, required, never inferred. `<bulk file>`: an `<epic>.bulk.md` or an `<epic>.bulk.yaml` on disk.
@@ -178,6 +178,6 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker --help | --version
 
 ## Dependencies
 
-- Depends on: Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rbc`, for the skill `frontmatter`, the agents bulkman, boss and reviewbot and the hooks; no Node; `git`, for wkbot and the commits of boss, and `herdr` when usable, with its config file, for wkbot.
+- Depends on: Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/vanadium`, for the skill `frontmatter`, the agents bulkman, boss and reviewbot and the hooks; no Node; `git`, for wkbot and the commits of boss, and `herdr` when usable, with its config file, for wkbot.
 - Module `go` depends on: `go.yaml.in/yaml/v3` and `golang.org/x/text`.
 - Used by: Claude Code sessions that install `vanadium@robusta-build`.

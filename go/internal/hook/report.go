@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 const reportFormat = "Fields of the JSON file: version (1), agent (your agent type), story (the story slug; the epic slug or the target of your prompt when you work on no story), " +

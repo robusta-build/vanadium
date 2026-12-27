@@ -120,7 +120,7 @@ The fix cycle: fixman captures the entry, you arbitrate it in the fix document, 
 
 ### bulkman
 
-Runs `bulker`, a subcommand of the `rbc` executable: nothing to install. bulkman never writes a file itself.
+Runs `bulker`, a subcommand of the `vanadium` executable: nothing to install. bulkman never writes a file itself.
 
 - `bulkman <epic>`: gathers the open entries of the epic and of its stories into `<epic>.bulk.md`.
 - `bulkman resolve <epic>`: copies the filled Answers back to their documents and resyncs the bulk. `storyman resolve <epic>` then carries them into the stories.

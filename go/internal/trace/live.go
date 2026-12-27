@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/audit"
 )
 
 const (
-	liveDir      = "rbc-audit/live"
+	liveDir      = "vanadium-audit/live"
 	maxPending   = 10 * time.Minute
 	liveLifetime = 30 * 24 * time.Hour
 	lockStale    = 10 * time.Second

@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/vanadium/go/internal/frontmatter"
 )
 
 // epicHeader is what the YAML form takes from the epic at each write; "" is an absent field.

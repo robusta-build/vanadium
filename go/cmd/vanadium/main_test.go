@@ -10,15 +10,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/frontmattercmd"
 )
 
 func TestVersionPrintsOSArchVersionAndTwelveHexOfTheFingerprint(t *testing.T) {
 	sources = "0123456789abcdef0123"
 	out := &bytes.Buffer{}
 	code := versionCommand{}.Run(nil, cli.Stdio{Out: out, Err: &bytes.Buffer{}})
-	want := "rbc " + runtime.GOOS + "/" + runtime.GOARCH + " 0.0.0-dev 0123456789ab\n"
+	want := "vanadium " + runtime.GOOS + "/" + runtime.GOARCH + " 0.0.0-dev 0123456789ab\n"
 	if code != 0 || out.String() != want {
 		t.Errorf("code %d, out %q, want %q", code, out.String(), want)
 	}
@@ -30,11 +30,11 @@ func buildExecutable(t *testing.T) string {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(dir, "rbc-test")
+	exe := filepath.Join(dir, "vanadium-test")
 	if runtime.GOOS == "windows" {
 		exe += ".exe"
 	}
-	build := exec.Command("go", "build", "-ldflags", "-X main.sources=abcdef0123456789 -X github.com/robusta-build/rb-compound/go/internal/rbcversion.version=0.1.0-rc.3", "-o", exe, ".")
+	build := exec.Command("go", "build", "-ldflags", "-X main.sources=abcdef0123456789 -X github.com/robusta-build/vanadium/go/internal/version.version=0.1.0-rc.3", "-o", exe, ".")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
@@ -62,7 +62,7 @@ func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
 func TestFrontmatterWithoutCommandPrintsItsUsageOnStderrAndExits1(t *testing.T) {
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	code := frontmattercmd.Command{}.Run(nil, cli.Stdio{Out: out, Err: errOut})
-	if code != 1 || out.Len() != 0 || !strings.Contains(errOut.String(), "usage: rbc frontmatter migrate") {
+	if code != 1 || out.Len() != 0 || !strings.Contains(errOut.String(), "usage: vanadium frontmatter migrate") {
 		t.Errorf("code %d, out %q, err %q", code, out.String(), errOut.String())
 	}
 }
@@ -107,14 +107,14 @@ func TestBulkerIsRegisteredAfterFrontmatterAndRunsItsHelp(t *testing.T) {
 
 func TestHookAuditFlagJournalsAndPrintsNothing(t *testing.T) {
 	project, data := t.TempDir(), t.TempDir()
-	if err := os.WriteFile(filepath.Join(project, "rbc.yaml"), []byte("audit: true\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(project, "vanadium.yaml"), []byte("audit: true\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("CLAUDE_PLUGIN_DATA", data)
 	event, _ := json.Marshal(map[string]any{"hook_event_name": "Stop", "cwd": project, "session_id": "s"})
 	var out, errOut bytes.Buffer
 	code := hookCommand{}.Run([]string{"--audit"}, cli.Stdio{In: strings.NewReader(string(event)), Out: &out, Err: &errOut})
-	files, _ := filepath.Glob(filepath.Join(data, "rbc-audit", "*.jsonl"))
+	files, _ := filepath.Glob(filepath.Join(data, "vanadium-audit", "*.jsonl"))
 	if code != 0 || out.Len() != 0 || errOut.Len() != 0 || len(files) != 1 {
 		t.Fatalf("%d %q %q %v", code, out.String(), errOut.String(), files)
 	}

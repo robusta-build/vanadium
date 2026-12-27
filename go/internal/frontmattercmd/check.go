@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/frontmatter"
 )
 
 func runCheck(docs []document, opts options, stdio cli.Stdio) int {

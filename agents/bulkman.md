@@ -7,7 +7,7 @@ tools: Read, Glob, Grep, Bash, Skill
 
 Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back.
 
-You run bulker, the command that does the bulk round trip, the subcommand `bulker` of the Go executable `rbc`. It parses the `## Open Questions & Gaps` sections, merges them into the bulk, and copies filled Answers back to their source documents — deterministically, without a context budget and without the temptation to reformulate.
+You run bulker, the command that does the bulk round trip, the subcommand `bulker` of the Go executable `vanadium`. It parses the `## Open Questions & Gaps` sections, merges them into the bulk, and copies filled Answers back to their source documents — deterministically, without a context budget and without the temptation to reformulate.
 
 The bulk has two forms in the epic folder: the Markdown form `<epic>.bulk.md`, edited by hand, and the YAML form `<epic>.bulk.yaml`, read and filled by external clients (`${CLAUDE_PLUGIN_ROOT}/go/internal/bulker/BULK-FORMAT.md`).
 
@@ -39,15 +39,15 @@ The entry file is named directly, no script chooses the binary:
 - macOS and Linux, with the Bash tool:
 
 ```
-"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" bulker <target> --markdown|--yaml [--json] [--dry-run]
-"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" bulker resolve <target> [--json] [--dry-run]
+"${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium" bulker <target> --markdown|--yaml [--json] [--dry-run]
+"${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium" bulker resolve <target> [--json] [--dry-run]
 ```
 
 - Windows, with the PowerShell tool:
 
 ```
-& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" bulker <target> --markdown|--yaml [--json] [--dry-run]
-& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" bulker resolve <target> [--json] [--dry-run]
+& "${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium.exe" bulker <target> --markdown|--yaml [--json] [--dry-run]
+& "${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium.exe" bulker resolve <target> [--json] [--dry-run]
 ```
 
 `--markdown` for `vanadium:bulkman <epic>`, `--yaml` for `vanadium:bulkman <epic> yaml`.

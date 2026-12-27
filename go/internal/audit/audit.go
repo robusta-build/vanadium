@@ -8,6 +8,9 @@
 //
 // Design: features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-08
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-41
 package audit
 
 import (
@@ -45,7 +48,7 @@ var RelaunchWords = []string{"lgtm", "lfg", "commit", "ok"}
 var ErrTooLong = errors.New("audit line too long")
 
 const (
-	folder  = "rbc-audit"
+	folder  = "vanadium-audit"
 	maxLine = 4096
 )
 
@@ -129,7 +132,7 @@ type wire struct {
 	Load      *float64 `json:"load,omitempty"`
 }
 
-// Journal appends lines under <dataDir>/rbc-audit.
+// Journal appends lines under <dataDir>/vanadium-audit.
 type Journal struct{ dir, version string }
 
 // Open is the journal of a data folder; it does no I/O before the first Append.

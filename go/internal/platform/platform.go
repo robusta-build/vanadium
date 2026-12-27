@@ -2,6 +2,9 @@
 //
 // Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-22, R-GOFOUNDATION-23
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-01
 package platform
 
 import (
@@ -44,9 +47,9 @@ func Select(os, arch string) (Platform, error) {
 	return Platform{}, fmt.Errorf("no executable for %s/%s", os, arch)
 }
 
-// FileName is "rbc-<os>-<arch>", with ".exe" on windows.
+// FileName is "vanadium-<os>-<arch>", with ".exe" on windows.
 func (p Platform) FileName() string {
-	name := "rbc-" + p.OS + "-" + p.Arch
+	name := "vanadium-" + p.OS + "-" + p.Arch
 	if p.OS == "windows" {
 		name += ".exe"
 	}

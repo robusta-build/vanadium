@@ -1,4 +1,4 @@
-package rbcversion
+package version
 
 import "testing"
 
@@ -24,8 +24,8 @@ func TestCurrentGivesTheLinkedVersion(t *testing.T) {
 	}
 }
 
-func TestKeyIsLowercaseRbc(t *testing.T) {
-	if Key != "rbc" {
-		t.Errorf("got %q", Key)
+func TestKeyIsVanadiumAndTheFormerKeyIsRbc(t *testing.T) {
+	if Key != "vanadium" || FormerKey != "rbc" {
+		t.Errorf("got %q, %q", Key, FormerKey)
 	}
 }

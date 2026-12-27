@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
 )
 
 // Guarantees of bulker/README.md §What you can rely on and the exit codes 0 to 4, replayed on small projects.

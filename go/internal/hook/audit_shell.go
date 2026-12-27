@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/audit"
 )
 
 var assignmentRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
@@ -56,7 +56,7 @@ func (r *auditReader) segment(words []shellWord, d dialect, cur *dirState, depth
 		return r.git(rest, *cur)
 	case name == "gh" && positionals(rest, 2) == "pr create", name == "glab" && positionals(rest, 2) == "mr create":
 		return r.line(audit.KindGit, "pr", "", *cur, rest)
-	case name == "rbc":
+	case name == "vanadium":
 		return r.bulker(rest, *cur)
 	case oneOf(posixShells, name) && depth < maxNesting:
 		if command, ok := optionCommand(rest); ok {

@@ -1,4 +1,4 @@
-// Subcommand `config` — checks, shows and initialises `rbc.yaml` through internal/config.
+// Subcommand `config` — checks, shows and initialises `vanadium.yaml` through internal/config.
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
@@ -8,6 +8,9 @@
 //
 // Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-82
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-22
 package main
 
 import (
@@ -16,9 +19,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 const configUsage = "usage: config check|show|init [<project path>] | config get <key> [<project path>]"
@@ -52,7 +55,7 @@ func (c configCommand) Run(args []string, stdio cli.Stdio) int {
 }
 
 func configUsageError(stdio cli.Stdio, message string) int {
-	fmt.Fprintf(stdio.Err, "rbc config: %s\n", message)
+	fmt.Fprintf(stdio.Err, "vanadium config: %s\n", message)
 	return exitCheckUsage
 }
 
@@ -76,6 +79,10 @@ func (c configCommand) root(rest []string, stdio cli.Stdio) (string, bool) {
 }
 
 func configCheck(root string, stdio cli.Stdio) int {
+	if _, ok := config.Former(root); ok {
+		fmt.Fprintln(stdio.Out, config.FormerLine())
+		return 1
+	}
 	if _, err := config.Load(root); err != nil {
 		fmt.Fprintln(stdio.Out, config.Line(err))
 		return 1
@@ -105,7 +112,7 @@ func effective(cfg config.Config) []config.Value {
 	return append(append(config.AgentValues(cfg), harness.Effective(cfg)...), append(config.StoryValues(cfg), config.AuditValues(cfg))...)
 }
 
-// get prints the effective value of one dotted key: 0 printed, 1 invalid rbc.yaml, 5 bad usage.
+// get prints the effective value of one dotted key: 0 printed, 1 invalid vanadium.yaml, 5 bad usage.
 func (c configCommand) get(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 || len(args) > 2 {
 		return configUsageError(stdio, "get takes a key and an optional project path")
@@ -134,12 +141,16 @@ func (c configCommand) get(args []string, stdio cli.Stdio) int {
 
 func configInit(root string, stdio cli.Stdio) int {
 	path, err := config.Init(root, config.Template(harness.Effective(config.Config{})))
+	if errors.Is(err, config.ErrFormer) {
+		fmt.Fprintln(stdio.Err, config.FormerLine())
+		return 1
+	}
 	if errors.Is(err, config.ErrExists) {
-		fmt.Fprintf(stdio.Err, "rbc.yaml exists: %s\n", path)
+		fmt.Fprintf(stdio.Err, "%s exists: %s\n", config.File, path)
 		return 1
 	}
 	if err != nil {
-		fmt.Fprintf(stdio.Err, "rbc config: %s\n", err)
+		fmt.Fprintf(stdio.Err, "vanadium config: %s\n", err)
 		return 1
 	}
 	fmt.Fprintln(stdio.Out, path)

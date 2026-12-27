@@ -6,24 +6,30 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
 const (
 	welcomeMarker  = "welcome-shown"
-	welcomeMessage = "Welcome to Vanadium, the plugin formerly named rbc: https://www.robusta.build/vanadium. An optional rbc.yaml at the project root sets agent levels and harness defaults; rbc config init writes its template."
+	welcomeMessage = "Welcome to Vanadium, the plugin formerly named rbc: https://www.robusta.build/vanadium. An optional vanadium.yaml at the project root sets agent levels and harness defaults; vanadium config init writes its template."
 )
 
-// levels reads rbc.yaml at this event: the table of the overridden agents, or the warning of an invalid file; both empty without Deps.Config or without override.
+// levels reads vanadium.yaml at this event: the table of the overridden agents, the warning of an invalid file, and the line of a former file left.
 func levels(deps Deps, cwd string) (table, warning string) {
+	var former string
+	if deps.Former != nil {
+		if _, ok := deps.Former(cwd); ok {
+			former = config.FormerLine()
+		}
+	}
 	if deps.Config == nil {
-		return "", ""
+		return "", former
 	}
 	cfg, err := deps.Config(cwd)
 	if err != nil {
-		return "", config.Line(err) + "; agent levels not injected"
+		return "", joinLines(former, config.Line(err)+"; agent levels not injected")
 	}
-	return levelsTable(cfg), ""
+	return levelsTable(cfg), former
 }
 
 func levelsTable(cfg config.Config) string {
@@ -45,7 +51,7 @@ func levelsTable(cfg config.Config) string {
 	if len(rows) == 0 {
 		return ""
 	}
-	return "Agent levels (rbc.yaml). On each Agent call, pass `model` and `effort` from this table; for an agent with no row, pass the model and effort of the session.\n" +
+	return "Agent levels (vanadium.yaml). On each Agent call, pass `model` and `effort` from this table; for an agent with no row, pass the model and effort of the session.\n" +
 		strings.Join(rows, "\n") + "\nOther agents: model and effort of the session."
 }
 

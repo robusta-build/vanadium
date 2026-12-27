@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/audit"
 )
 
 type rig struct {
@@ -43,7 +43,7 @@ func (r *rig) advance(seconds int) { r.now = r.now.Add(time.Duration(seconds) * 
 
 func (r *rig) lines() []map[string]any {
 	r.t.Helper()
-	raw, err := os.ReadFile(filepath.Join(r.dir, "rbc-audit", "2026-12.jsonl"))
+	raw, err := os.ReadFile(filepath.Join(r.dir, "vanadium-audit", "2026-12.jsonl"))
 	if os.IsNotExist(err) {
 		return nil
 	}
@@ -469,7 +469,7 @@ func TestEveryLineOfTheFiveKindsCarriesTheLoad(t *testing.T) {
 func TestALockNotObtainedWritesTheLineWithoutItsLiveDerivedFields(t *testing.T) {
 	r := newRig(t)
 	launch(r, "", "toolu_01", "vanadium:tddman")
-	lock := filepath.Join(r.dir, "rbc-audit", "live", "s1.json.lock")
+	lock := filepath.Join(r.dir, "vanadium-audit", "live", "s1.json.lock")
 	if err := os.WriteFile(lock, []byte("held"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -512,7 +512,7 @@ func TestARunningLineOverTheLimitIsNotWritten(t *testing.T) {
 func TestALiveFileUntouchedFor30DaysIsDeletedWhenAnotherIsCreated(t *testing.T) {
 	r := newRig(t)
 	r.record(Event{Name: "SubagentStart", Session: "old", AgentID: "a", AgentType: "t"}, nil)
-	oldFile := filepath.Join(r.dir, "rbc-audit", "live", "old.json")
+	oldFile := filepath.Join(r.dir, "vanadium-audit", "live", "old.json")
 	past := r.now.Add(-31 * 24 * time.Hour)
 	if err := os.Chtimes(oldFile, past, past); err != nil {
 		t.Fatal(err)
@@ -532,7 +532,7 @@ func TestNoSecretReachesTheLiveFile(t *testing.T) {
 		e.ToolInput = raw(map[string]any{"command": "echo SECRET-COMMAND", "run_in_background": true})
 		e.ToolResponse = raw(map[string]any{"backgroundTaskId": "b1", "stdout": "SECRET-OUT"})
 	})
-	live, err := os.ReadFile(filepath.Join(r.dir, "rbc-audit", "live", "s1.json"))
+	live, err := os.ReadFile(filepath.Join(r.dir, "vanadium-audit", "live", "s1.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,4 +1,4 @@
-// Command rbc — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker`, `harness`, `config` and `run`.
+// Command vanadium — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker`, `harness`, `config` and `run`.
 //
 // Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
@@ -77,6 +77,9 @@
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-66
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-01, R-EXECUTABLE_FORMATS-02, R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-04, R-EXECUTABLE_FORMATS-22
 package main
 
 import (
@@ -84,10 +87,10 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
-	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/frontmattercmd"
+	"github.com/robusta-build/vanadium/go/internal/version"
 )
 
 // sources is set at link time by cmd/build.
@@ -102,7 +105,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 	if len(prefix) > 12 {
 		prefix = prefix[:12]
 	}
-	fmt.Fprintf(stdio.Out, "rbc %s/%s %s %s\n", runtime.GOOS, runtime.GOARCH, rbcversion.Current(), prefix)
+	fmt.Fprintf(stdio.Out, "vanadium %s/%s %s %s\n", runtime.GOOS, runtime.GOARCH, version.Current(), prefix)
 	return 0
 }
 

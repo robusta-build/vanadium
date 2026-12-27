@@ -16,8 +16,8 @@ type refreshPlan struct {
 	duplicates       []string   // a key met in two documents: the later occurrence is dropped
 }
 
-// bulkEntryOf: the source owns the question and its rbc, the bulk carries the answer and the unknown keys until it is copied.
-func bulkEntryOf(source *entry, previous *entry, rbc string) *entry {
+// bulkEntryOf: the source owns the question and its version, the bulk carries the answer and the unknown keys until it is copied.
+func bulkEntryOf(source *entry, previous *entry, sourceVersion string) *entry {
 	answer := &labelledLine{label: "Answer", sep: ":"}
 	if previous != nil && isFilled(previous.answer) {
 		for _, f := range previous.fields {
@@ -41,10 +41,10 @@ func bulkEntryOf(source *entry, previous *entry, rbc string) *entry {
 	copied.fields = append(fields, answer)
 	copied.extras = nil
 	if previous != nil {
-		copied.extras = previous.extras.without("rbc")
+		copied.extras = previous.extras.without(versionKey, formerKey)
 	}
-	if rbc != "" {
-		copied.extras = append(yamlFields{{"rbc", plainString(rbc)}}, copied.extras...)
+	if sourceVersion != "" {
+		copied.extras = append(yamlFields{{versionKey, plainString(sourceVersion)}}, copied.extras...)
 	}
 	return &copied
 }
@@ -150,7 +150,7 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, relativise func(strin
 				}
 				continue
 			}
-			bulkEntry := bulkEntryOf(e, previous, source.rbc)
+			bulkEntry := bulkEntryOf(e, previous, source.version)
 			ref := refOf(bulkEntry, sourcePath)
 			if !isFilled(bulkEntry.answer) {
 				plan.pending = append(plan.pending, ref)

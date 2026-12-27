@@ -7,7 +7,7 @@ import (
 )
 
 func TestKeysAreTheFourteenInWritingOrder(t *testing.T) {
-	want := []string{"rbc", "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
+	want := []string{"vanadium", "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 	if !reflect.DeepEqual(Keys(), want) {
 		t.Errorf("got %v", Keys())
 	}
@@ -119,7 +119,7 @@ func TestDroppedMarkersMapToNoKeyAndMigrateRemovesTheirLine(t *testing.T) {
 	if err != nil || !m.Changed || len(m.Conflicts) != 0 {
 		t.Fatalf("%v %+v", err, m)
 	}
-	if want := "---\nrbc: 0.1.0-rc.3\ninfix: B\n---\n# B\n\n\n## A\n"; m.Text != want {
+	if want := "---\nvanadium: 0.1.0-rc.3\ninfix: B\n---\n# B\n\n\n## A\n"; m.Text != want {
 		t.Errorf("%q", m.Text)
 	}
 }
@@ -130,7 +130,7 @@ func TestMigrateKeepsLastUpdateOfAnotherProjectByteForByte(t *testing.T) {
 	if err != nil || len(m.Conflicts) != 0 {
 		t.Fatalf("%v %+v", err, m)
 	}
-	want := "---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\nlastUpdate:   2026-01-01\ntool: \"t\"\n---\n# S\n"
+	want := "---\nvanadium: 0.1.0-rc.3\nfeature: f\ninfix: X\nlastUpdate:   2026-01-01\ntool: \"t\"\n---\n# S\n"
 	if m.Text != want {
 		t.Errorf("%q", m.Text)
 	}

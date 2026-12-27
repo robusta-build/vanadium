@@ -67,7 +67,7 @@ type entry struct {
 	headLine *labelledLine
 	fields   []*labelledLine // in source order
 	line     int             // 1-based, of the head line
-	extras   yamlFields      // the entry's rbc and its unknown keys, bulk only
+	extras   yamlFields      // the entry's version key and its unknown keys, bulk only
 }
 
 type docSection struct {
@@ -79,7 +79,7 @@ type sourceDoc struct {
 	path     string
 	kind     docKind
 	infix    string // "" when none
-	rbc      string // the frontmatter rbc, "" when none
+	version  string // the frontmatter version key, else its former name, "" when none
 	text     string
 	section  *docSection
 	warnings []string
@@ -100,7 +100,7 @@ type bulkFile struct {
 	lastUpdate string     // Markdown `**Last update:**`
 	epicSlug   string     // Markdown `**Epic:**`
 	epicInfix  string     // Markdown `# Epic`
-	version    string     // YAML `rbc`, "" when absent or not a scalar
+	version    string     // YAML version key, else its former name, "" when absent or not a scalar
 	extras     yamlFields // project, module and the unknown keys of the bulk
 	docs       []*bulkDoc
 }

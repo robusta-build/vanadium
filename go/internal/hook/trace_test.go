@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 type tracedRepo struct {
@@ -27,7 +27,7 @@ func newTraced(t *testing.T, rbcYaml string) *tracedRepo {
 	t.Helper()
 	dir, _ := enforcedRepo(t)
 	if rbcYaml != "" {
-		if err := os.WriteFile(filepath.Join(dir, "rbc.yaml"), []byte(rbcYaml), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(rbcYaml), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -64,7 +64,7 @@ func (r *tracedRepo) fire(e ev) (int, string, string) {
 
 func (r *tracedRepo) lines() []map[string]any {
 	r.t.Helper()
-	files, _ := filepath.Glob(filepath.Join(r.data, "rbc-audit", "*.jsonl"))
+	files, _ := filepath.Glob(filepath.Join(r.data, "vanadium-audit", "*.jsonl"))
 	var out []map[string]any
 	for _, f := range files {
 		raw, _ := os.ReadFile(f)

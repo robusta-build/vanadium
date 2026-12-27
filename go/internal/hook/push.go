@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 var protectedBranches = []string{"develop", "main", "master"}
@@ -38,7 +38,7 @@ func pushGuard(stdio cli.Stdio, deps Deps, ev Event) *trace.Decision {
 	}
 	binds, err := pushGuardBinds(deps, ev.Cwd)
 	if err != nil {
-		fmt.Fprintf(stdio.Err, "rbc hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
+		fmt.Fprintf(stdio.Err, "vanadium hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
 		return nil
 	}
 	if !binds {
@@ -104,7 +104,7 @@ func appendRefusal(stdio cli.Stdio, deps Deps, ev Event, source harness.RefusalS
 			Source: source, Tool: ev.ToolName, Command: command, Reason: reason})
 	}
 	if err != nil {
-		fmt.Fprintf(stdio.Err, "rbc hook: journal: %s\n", strings.Join(strings.Fields(err.Error()), " "))
+		fmt.Fprintf(stdio.Err, "vanadium hook: journal: %s\n", strings.Join(strings.Fields(err.Error()), " "))
 	}
 }
 

@@ -1,5 +1,5 @@
 {
   "exit": 1,
   "stdout": "",
-  "stderr": "rbc session-start: context of 10001 characters exceeds 10000; routine loads by its description\n"
+  "stderr": "vanadium session-start: context of 10001 characters exceeds 10000; routine loads by its description\n"
 }

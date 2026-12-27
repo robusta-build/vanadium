@@ -15,7 +15,7 @@ import (
 const harborEpic = "---\nepic: crane-watch\ninfix: CRANE_WATCH\n---\n# Epic : Watch the cranes\n\n## Context\n\nThe harbor.\n\nIts cranes.\n\n" +
 	"## Open Questions & Gaps\n\n- OQ-CRANE_WATCH-1: Which crane first?\n- Answer:\n"
 
-const harborStory = "---\nrbc: 0.1.0-rc.2\ninfix: CRANE_FEED\n---\n# Story\n\n## Open Questions & Gaps\n\n" +
+const harborStory = "---\nvanadium: 0.1.0-rc.2\ninfix: CRANE_FEED\n---\n# Story\n\n## Open Questions & Gaps\n\n" +
 	"- OQ-CRANE_FEED-3: Which feed wins on a tie?\n- Proposition: The newest,\n  then the closest.\n- Answer:\n"
 
 func answered(text string) string {
@@ -146,7 +146,7 @@ func TestBulkerShowOnTheBuiltExecutable(t *testing.T) {
 	t.Run("the bytes of a gathering", func(t *testing.T) {
 		root := harbor(t, map[string]string{"crane-watch.epic.md": harborEpic, "crane-feed/crane-feed.story.md": harborStory})
 		out, report := show(t, root)
-		if want := gathered(t, root); out != want || !strings.HasPrefix(out, "rbc: 0.1.0-rc.3\n") {
+		if want := gathered(t, root); out != want || !strings.HasPrefix(out, "vanadium: 0.1.0-rc.3\n") {
 			t.Errorf("got\n%s\nwant\n%s", out, want)
 		}
 		if len(report.Pending) != 2 || report.BulkYaml.Path != filepath.Join(root, target, "crane-watch.bulk.yaml") {
@@ -157,7 +157,7 @@ func TestBulkerShowOnTheBuiltExecutable(t *testing.T) {
 	t.Run("an epic with nothing pending", func(t *testing.T) {
 		root := harbor(t, map[string]string{"crane-watch.epic.md": answered(harborEpic), "crane-feed/crane-feed.story.md": answered(harborStory)})
 		out, report := show(t, root)
-		want := "rbc: 0.1.0-rc.3\nepic: \"crane-watch\"\ninfix: \"CRANE_WATCH\"\ntitle: \"Watch the cranes\"\ncontext: |-\n  The harbor.\n\n  Its cranes.\nquestions: []\n"
+		want := "vanadium: 0.1.0-rc.3\nepic: \"crane-watch\"\ninfix: \"CRANE_WATCH\"\ntitle: \"Watch the cranes\"\ncontext: |-\n  The harbor.\n\n  Its cranes.\nquestions: []\n"
 		if out != want || len(report.Pending) != 0 {
 			t.Errorf("got\n%s\n%+v", out, report)
 		}

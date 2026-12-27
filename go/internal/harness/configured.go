@@ -3,10 +3,10 @@ package harness
 import (
 	"strconv"
 
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
-// applyConfig sets settings, delivery.merge, delivery.tidy and budgets: built-in default, overridden by rbc.yaml.
+// applyConfig sets settings, delivery.merge, delivery.tidy and budgets: built-in default, overridden by vanadium.yaml.
 func applyConfig(s *State, c config.Config) {
 	d := defaults()
 	s.Settings, s.Delivery.Merge, s.Delivery.Tidy, s.Budgets = d.Settings, d.Delivery.Merge, d.Delivery.Tidy, d.Budgets
@@ -27,7 +27,7 @@ func pick[T any](dst *T, override *T) {
 	}
 }
 
-// Effective lists settings, delivery.merge, delivery.tidy, budgets and replay.budget in file order, source default or rbc.yaml, flags excluded.
+// Effective lists settings, delivery.merge, delivery.tidy, budgets and replay.budget in file order, source default or vanadium.yaml, flags excluded.
 func Effective(c config.Config) []config.Value {
 	var out []config.Value
 	add := func(key string, set bool, value string) {

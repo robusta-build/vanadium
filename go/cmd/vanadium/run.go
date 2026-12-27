@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
 const exitRunRefused = 5
@@ -18,7 +18,7 @@ type runCommand struct{ Cwd string }
 
 func (runCommand) Name() string { return "run" }
 
-// Run is `rbc run start <target> [--reset]`: it prints `closed <id> <target>` for a replaced run, then `created <id>` or `resumed <id>`; exit 5 when the run of another target is open.
+// Run is `vanadium run start <target> [--reset]`: it prints `closed <id> <target>` for a replaced run, then `created <id>` or `resumed <id>`; exit 5 when the run of another target is open.
 func (c runCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 || args[0] != "start" {
 		return runFail(stdio, exitUsage, "usage: run start <target> [--reset]")
@@ -74,6 +74,6 @@ func startArguments(args []string) (target string, reset bool, err error) {
 }
 
 func runFail(stdio cli.Stdio, code int, message string) int {
-	fmt.Fprintf(stdio.Err, "rbc run: %s\n", strings.Join(strings.Fields(message), " "))
+	fmt.Fprintf(stdio.Err, "vanadium run: %s\n", strings.Join(strings.Fields(message), " "))
 	return code
 }
