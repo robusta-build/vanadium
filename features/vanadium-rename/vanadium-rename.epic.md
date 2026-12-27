@@ -2,7 +2,6 @@
 epic: vanadium-rename
 infix: VANADIUM_RENAME
 version: MVP
-dependsOn: improve-resolve
 ---
 
 # Epic : RB Compound becomes Vanadium
@@ -106,6 +105,7 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - 2026-12-21 — The automated search for former names is created in plugin-names, as a test of the Go suite, with its list of allowed places; executable-formats and license-prefix each add the names they retire, rename-release runs it complete. Why: each story protects what it has just renamed. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-11
 - 2026-12-21 — The stories are coded in a linked worktree; the checkout that serves the plugin to Nicolas's sessions keeps the former names until the release. Why: renaming a folder or the executable there would stop the agents and hooks doing the work. Decided by epicman, not by Nicolas. Ref: OQ-VANADIUM_RENAME-12
 - 2026-12-22 — The epic waits for the story improve-resolve of agent-iteration-4, which itself waits for linear-epicman: `dependsOn: improve-resolve` carries the earlier wait of OQ-AGENT_ITER_FOUR-2. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`; started in between, the rename would rewrite them under it. Decided by boss atw, not by Nicolas. Ref: OQ-IMPROVE_RESOLVE-7
+- 2026-12-27 — The rename starts now, before linear-epicman, improve-resolve, boss-fix and the work on harness2; the epic waits for nothing. Replaces the decisions of 2026-12-22 (OQ-AGENT_ITER_FOUR-2, OQ-IMPROVE_RESOLVE-7) and of 2026-12-24 on the order. Why: the chain linear-epicman → improve-resolve → boss-fix holds back a rename wanted today; the stories of agent-iteration-4 still to code are written with the new names. Decided by Nicolas.
 
 ## Out of scope
 

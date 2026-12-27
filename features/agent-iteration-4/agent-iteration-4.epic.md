@@ -21,7 +21,7 @@ Three problems open it, all met on 2026-12-21:
 - The main session launched four storymen in parallel on the four stories an epicman had just planned. The epicman had used about 153,000 tokens; the smallest storyman used about 107,000 for an 80-line story, mostly to read the same sources again.
 - The agent levels of `rbc.yaml` never reach the main session: the routine takes 9,902 of the 10,000 characters a hook may inject, and the levels table is dropped with a warning.
 
-Order with [vanadium-rename](../vanadium-rename/vanadium-rename.epic.md), which rewrites the same files: review-rounds and linear-epicman go before it (OQ-AGENT_ITER_FOUR-2), levels-table after its story plugin-names, which shortens the routine.
+Order with [vanadium-rename](../vanadium-rename/vanadium-rename.epic.md), which rewrites the same files: the rename goes first (decision of 2026-12-27). The stories here not started wait for its release, or are rewritten with the new names; levels-table comes after its story plugin-names, which shortens the routine.
 
 ## Boundaries
 
@@ -116,6 +116,7 @@ rbc hook   SessionStart: the context holds the routine and the whole levels tabl
 - 2026-12-22 — Boss reads the epic of an answer in its relay id `<epic>/<…>#<key>`, the source passed verbatim by the main session, never regrouped under one `Epic:` line per epic; the `Epic:` line, then the last commit, place only the answers that name no epic. Why: the relay already writes that id, and a regrouping would rewrite the source before boss reads it. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-6
 - 2026-12-22 — vanadium-rename waits for improve-resolve, which itself waits for linear-epicman: the `dependsOn` of vanadium-rename names improve-resolve. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2, which ordered review-rounds and linear-epicman before the rename. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`, and the rename has not started. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-7
 - 2026-12-24 — boss-fix goes before vanadium-rename, which waits for it after improve-resolve. Applies the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2. Why: boss-fix rewrites `agents/boss.md`, the rename has not started, and going last it renames the text of boss-fix with the rest.
+- 2026-12-27 — vanadium-rename goes first, before linear-epicman, improve-resolve, boss-fix and the work on harness2; the stories of this epic not started wait for its release, or are rewritten with the new names. Replaces the decisions of 2026-12-22 (OQ-AGENT_ITER_FOUR-2, OQ-IMPROVE_RESOLVE-7) and of 2026-12-24 on the order with vanadium-rename. Why: the chain linear-epicman → improve-resolve → boss-fix holds back a rename wanted today. Decided by Nicolas.
 
 ## Out of scope
 
