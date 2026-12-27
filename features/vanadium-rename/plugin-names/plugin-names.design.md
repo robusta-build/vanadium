@@ -1,8 +1,9 @@
 ---
 feature: plugin-names
 infix: PLUGIN_NAMES
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-27'
+commit: 'ee61b9b'
 sources: '[story](plugin-names.story.md), [brainstorm](plugin-names.brainstorm.md), [epic](../vanadium-rename.epic.md)'
 ---
 

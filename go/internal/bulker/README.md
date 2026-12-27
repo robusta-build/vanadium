@@ -1,6 +1,6 @@
 # bulker
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-27
 
 `bulker` runs the Vanadium bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into the epic's bulk, and copies the Answers filled there back into the documents they came from. The bulk has two forms, in the epic folder: the YAML form `<epic>.bulk.yaml`, described in [BULK-FORMAT.md](BULK-FORMAT.md), and the Markdown form `<epic>.bulk.md`.
 

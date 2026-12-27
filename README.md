@@ -24,7 +24,7 @@ The plugin is `vanadium`, its marketplace `robusta-build`. Its harness `rbc` shi
 By default, the epic is the unit of work for humans, the story the unit of work for agents.
 
 ```
-features/          <-- folder for rbc features
+features/          <-- folder for Vanadium documents
   benchmark/       <-- first level: epics
     benchmark.epic.md
     insert-speed/      <-- second level: stories 
@@ -146,8 +146,6 @@ The original [PMF Manifesto](https://programming-motherfucker.com/).
 - Agent by agent: the six agents and the open questions at the end of each document. You call each agent, seven commands per story.
 - With boss: the six agents plus boss, two commands per epic. boss answers the questions a Proposition settles, signs them, stops where you tell it and logs every decision.
 
-Same plugin, same version, same license.
-
 ## Audit journal
 
 Off by default. An `audit: true` key in the `rbc.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
@@ -173,7 +171,7 @@ Format: [BULK-FORMAT.md](go/internal/bulker/BULK-FORMAT.md). Reading the two out
 Try it first, then €20, once.
 
 - Noncommercial use is free, with no time limit, no signup and no card.
-- Commercial use: €20 per developer, one payment, no subscription. Checkout by Stripe, invoice by email, on [robusta.build](https://www.robusta.build/rb-compound).
+- Commercial use: €20 per developer, one payment, no subscription. Checkout by Stripe, invoice by email, on [robusta.build](https://www.robusta.build/vanadium).
 
 ## Versions
 
@@ -189,9 +187,7 @@ To release: tag the commit locally, rebuild `go/bin`, commit it, move the tag on
 
 ## License
 
-rbc is source-available under PolyForm Noncommercial 1.0.0: free for noncommercial use, paid for commercial use. Commercial license: https://robusta.build
-
-The full text is in `LICENSE`.
+Vanadium is source-available under PolyForm Noncommercial 1.0.0, full text in `LICENSE`.
 
 The Go executables compile in `go.yaml.in/yaml/v3` v3.0.6, licensed under MIT and Apache 2.0; the module ships its `LICENSE` and `NOTICE`.
 

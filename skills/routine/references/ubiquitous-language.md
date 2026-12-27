@@ -87,8 +87,9 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - skill — a procedure under `skills/`, loaded into the caller's context rather than delegated.
 - command — a slash entry under `commands/`.
 - plugin — a Claude Code package of skills, agents, hooks and commands, installed from a marketplace. Its skills are listed as `<plugin>:<skill>`.
-- marketplace — a catalogue of plugins that a machine adds once, then updates. `robusta-build` is the repository `robusta-build/rb-compound`, its catalogue in `.claude-plugin/marketplace.json`.
-- `vanadium` — the plugin of Vanadium, formerly `rbc`, in the private repository `robusta-build/rb-compound`, under PolyForm Noncommercial 1.0.0. It carries every workflow agent, each with its method as body, the skills `brainstorm`, `routine` and `commit`, the shared skills and the command `/vanadium:start`.
+- marketplace — a catalogue of plugins that a machine adds once, then updates. `robusta-build` is the repository `robusta-build/rb-compound`, its catalogue in `.claude-plugin/marketplace.json`, whose `renames` map points the plugin name `rbc` to `vanadium`.
+- `vanadium` — the plugin Vanadium, `vanadium@robusta-build`, in the repository `robusta-build/rb-compound`, under PolyForm Noncommercial 1.0.0. It carries every workflow agent, each with its method as body, the skills `brainstorm`, `routine` and `commit`, the shared skills and the command `/vanadium:start`. Its agents and skills are called `vanadium:<name>`.
+- routine — the skill `routine`, the pipeline of Vanadium as the main session reads it. The `SessionStart` hook injects it into the session context under the header `vanadium:routine is loaded below`, with the levels table of `rbc.yaml`; without hooks it loads by its description.
 
 Work whose artefacts do not survive the subagent belongs in a skill; work that must be called on purpose rather than fired from any caller's context is an agent.
 
