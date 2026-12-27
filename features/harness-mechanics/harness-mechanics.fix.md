@@ -214,7 +214,7 @@ Un run qui finit sans story à prendre, parce que le reste attend une dépendanc
 - Retenu : boss lance `harness finish`, ou un équivalent qui retire la clé, quand le run finit sur Pick ; coût : amender boss.md:94 et R-RUNTRACE-65.
 - Voie possible, non tranchée : `run start` d'une autre cible reprend un run sans story running ni session vivante, au lieu de refuser.
 
-- Fixed:
+- Fixed: 2026-12-24
 
 ## FIX-HARNESSMECH-7 — `harness write` écrase l'état d'un run ouvert d'une autre cible (P1)
 
@@ -246,4 +246,4 @@ L'écriture de l'état refuse, comme le démarrage du run, quand la clé de run 
 - Retenu : `harness write` sort en code 5 quand la clé de run nomme une autre cible, sauf `--reset` ; coût : amender R-RUNTRACE-62.
 - Retenu : boss lance `run start` seul et lit son exit avant `harness write` ; coût : une phrase de boss.md:86.
 
-- Fixed:
+- Fixed: 2026-12-24
