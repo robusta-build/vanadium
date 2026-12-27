@@ -2,6 +2,7 @@
 feature: executable-formats
 infix: EXECUTABLE_FORMATS
 status: ACTIVE
+resolved: '2026-12-27'
 dependsOn: plugin-names
 ---
 
@@ -17,7 +18,7 @@ After plugin-names, the plugin is `vanadium` but its executable, its project fil
 
 - executable `go/bin/rbc` → `go/bin/vanadium`, with its platform binaries and its messages; `rbc` disappears at once, without an alias
 - project file `rbc.yaml` → `vanadium.yaml`; the former file is no longer read, but named by a message
-- audit folder `rbc-audit/` → `vanadium-audit/`
+- audit folder `rbc-audit/` → `vanadium-audit/`; a journal already in `rbc-audit/` stays in place, neither read nor deleted, and new lines go to `vanadium-audit/`
 - version key `rbc` → `vanadium` in the frontmatter, the project file and the YAML bulk, whose format goes from 0.2 to 0.3; `rbc` is still read as its former name
 - Go module path → `github.com/robusta-build/vanadium/go`; the repository address in the documentation follows
 
@@ -34,6 +35,8 @@ What changes in `<epic>.bulk.yaml`:
 
 - the first key of the file: `rbc` → `vanadium`, the version of the executable that wrote it
 - in each entry, the version of the source document: `rbc` → `vanadium`, whichever of the two names the source carries; same place, still absent when the source has none
+
+A 0.2 file is rewritten in 0.3 at the first run, even when nothing else changed; the following runs write nothing.
 
 Nothing else changes: file name, other keys, order, quoting, refusals, exit codes, JSON report (`version: 2`). The file carries no format number: a client recognises 0.3 by the key `vanadium`.
 
@@ -52,7 +55,7 @@ To switch, it changes the path of the executable and the name of the version key
 - AC-EXECUTABLE_FORMATS-2 : Given a project whose `vanadium.yaml` turns the audit on, When a session works in it, Then `vanadium-audit/` receives the same lines as before the rename, those of the `vanadium bulker` commands included.
 - AC-EXECUTABLE_FORMATS-3 : Given a document or a YAML bulk written before the rename, answers filled or not, When an agent or the executable reads or rewrites it, Then it is neither refused nor reported, its content and Answers are kept, and once rewritten by the executable it carries the version key once per block or entry, as `vanadium`.
 - AC-EXECUTABLE_FORMATS-4 : Given an external client that still calls `rbc` in the installed plugin, When it runs its command, Then the call fails visibly with the system's "file not found", exit 127 in a POSIX shell, and no document changes.
-- AC-EXECUTABLE_FORMATS-5 : Given a project that still has an `rbc.yaml`, When a session starts or `vanadium config check` runs, Then a message names the file and asks to rename it `vanadium.yaml`, and none of its settings apply until then.
+- AC-EXECUTABLE_FORMATS-5 : Given a project that still has an `rbc.yaml`, When a session starts or `vanadium config check` runs, Then a message names the file and asks to rename it `vanadium.yaml`, `vanadium config check` fails with exit 1 and one line as for an invalid file, and none of its settings apply until then.
 - AC-EXECUTABLE_FORMATS-6 : Given every tracked file outside `features/`, file names included, When the test suite runs, Then the search for former names also covers `rbc` alone and `rb-compound`, finds them only in the listed places that read or explain them, and fails as soon as one appears elsewhere. Ref: OQ-VANADIUM_RENAME-11
 - AC-EXECUTABLE_FORMATS-7 : Given the business edge cases, When they are replayed, Then a document or a bulk that carries both version keys is accepted and keeps only `vanadium` once rewritten ; an `rbc.yaml` renamed by hand is valid as it is, its `rbc` version key included ; an `rbc.yaml` next to a `vanadium.yaml` is still named, and only `vanadium.yaml` applies ; a 0.2 bulk whose sources have not changed becomes 0.3 at the first run, and the second run writes nothing.
 
@@ -104,26 +107,6 @@ questions:
     answer: "The newest."
     vanadium: 0.1.0-rc.3
 ```
-
-## Open Questions & Gaps
-
-- OQ-EXECUTABLE_FORMATS-1: Is a YAML bulk in the former format rewritten at the first run even when nothing else changed, or only once an entry changes?
-- Proposition: at the first run; the following ones write nothing.
-- Rationale: after any run of the command, the external client finds a single format on disk.
-- Rloq: false
-- Answer: lgtm (storyman)
-
-- OQ-EXECUTABLE_FORMATS-2: Does `vanadium config check` fail on an `rbc.yaml` left in the project, or pass while naming it?
-- Proposition: it fails, exit 1, with one line, as for an invalid file.
-- Rationale: the settings written by the owner do not apply, and a script only reads the exit code.
-- Rloq: false
-- Answer: lgtm (storyman)
-
-- OQ-EXECUTABLE_FORMATS-3: Is the audit journal already written in `rbc-audit/` moved to the new folder, or left where it is?
-- Proposition: left in place, neither read nor deleted; new lines go to `vanadium-audit/`.
-- Rationale: the journal is off by default, and its month files stay readable on their own.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 
