@@ -176,7 +176,7 @@
     "name": "lic-lower",
     "skill": "basic",
     "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "rbc-12345-abcde-6789z-t"
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "van-12345-abcde-6789z-t"
     },
     "stdin": "{\"source\":\"startup\"}",
     "draw": 0
@@ -185,7 +185,7 @@
     "name": "lic-spaces",
     "skill": "basic",
     "env": {
-      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "rbc 12345 abcde 6789z t"
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "van 12345 abcde 6789z t"
     },
     "stdin": "{\"source\":\"startup\"}",
     "draw": 0
@@ -258,6 +258,60 @@
     "skill": "basic",
     "env": {
       "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": " - - "
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-van-valid",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN-12345-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-van-en-dash",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN–12345—ABCDE‐6789Z‑T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-van-bom",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "﻿VAN-12345-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-van-refused-length",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN-1234-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-van-refused-character",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN-12345-ABCDE-6789*-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-van-refused-check",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN-12345-ABCDE-6789Z-U"
     },
     "stdin": "{\"source\":\"startup\"}",
     "draw": 0

@@ -10,7 +10,7 @@
     "license_number": {
       "type": "string",
       "title": "License number",
-      "description": "Commercial license number, RBC-XXXXX-XXXXX-XXXXX-C. Leave empty for noncommercial use.",
+      "description": "Commercial license number, VAN-XXXXX-XXXXX-XXXXX-C. A number in RBC-XXXXX-XXXXX-XXXXX-C stays valid. Leave empty for noncommercial use.",
       "sensitive": true
     }
   }

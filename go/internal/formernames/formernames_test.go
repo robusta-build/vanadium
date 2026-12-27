@@ -17,6 +17,8 @@ type formerName struct {
 	name    string
 	pattern *regexp.Regexp
 	places  []place
+	// inBinary searches the bytes of go/bin/; nil searches their file names only.
+	inBinary *regexp.Regexp
 }
 
 const self = "go/internal/formernames/formernames_test.go"
@@ -39,12 +41,30 @@ var (
 var featuresPath = regexp.MustCompile("(\\.\\./)*features/[^\\s)\\]>'\"`,;|]*")
 
 var formerNames = []formerName{
-	{"RB Compound", regexp.MustCompile(`RB Compound`), []place{selfPlace}},
-	{"Compound", regexp.MustCompile(`Compound`), append([]place{selfPlace}, bulkerCorpus...)},
-	{"compound-routine", regexp.MustCompile(`compound-routine`), []place{selfPlace}},
-	{"rbc:", regexp.MustCompile(`rbc:[a-z]`), []place{selfPlace, auditJournal, hookLetThrough}},
-	{"rbc", regexp.MustCompile(`\brbc\b`), append([]place{selfPlace, auditJournal, hookLetThrough}, formerExecutable...)},
-	{"rb-compound", regexp.MustCompile(`rb-compound`), append([]place{selfPlace, hookLetThrough}, formerRepository...)},
+	{"RB Compound", regexp.MustCompile(`RB Compound`), []place{selfPlace}, nil},
+	{"Compound", regexp.MustCompile(`Compound`), append([]place{selfPlace}, bulkerCorpus...), nil},
+	{"compound-routine", regexp.MustCompile(`compound-routine`), []place{selfPlace}, nil},
+	{"rbc:", regexp.MustCompile(`rbc:[a-z]`), []place{selfPlace, auditJournal, hookLetThrough}, nil},
+	{"rbc", regexp.MustCompile(`\brbc\b`), append([]place{selfPlace, auditJournal, hookLetThrough}, formerExecutable...), nil},
+	{"rb-compound", regexp.MustCompile(`rb-compound`), append([]place{selfPlace, hookLetThrough}, formerRepository...), nil},
+	{"RBC", regexp.MustCompile(`\bRBC\b`), append([]place{selfPlace}, formerLicensePrefix...), regexp.MustCompile(`RBC`)},
+}
+
+// formerLicensePrefix are the places that check, test or explain the former license prefix, still accepted.
+var formerLicensePrefix = []place{
+	{"go/internal/hook/license.go", "the accepted prefixes and the prefix reason"},
+	{"go/internal/hook/license_test.go", "license numbers issued with the former prefix"},
+	{"go/internal/hook/hook_test.go", "a license number issued with the former prefix blocks the draw"},
+	{"go/internal/hook/testdata/cases.json", "license numbers issued with the former prefix"},
+	{"go/internal/hook/testdata/golden/lic-refused-prefix.json", "the prefix reason"},
+	{".claude-plugin/plugin.json", "the license_number option says a former-prefix number stays valid"},
+	{"README.md", "the License section says a former-prefix number stays valid, and quotes the reason of older versions"},
+	{"vanadium.archi.md", "the license number accepts the former prefix"},
+	{"go/bin/vanadium-darwin-amd64", "compiles the accepted prefixes and the prefix reason"},
+	{"go/bin/vanadium-darwin-arm64", "compiles the accepted prefixes and the prefix reason"},
+	{"go/bin/vanadium-linux-amd64", "compiles the accepted prefixes and the prefix reason"},
+	{"go/bin/vanadium-windows-amd64.exe", "compiles the accepted prefixes and the prefix reason"},
+	{"go/bin/vanadium-windows-arm64.exe", "compiles the accepted prefixes and the prefix reason"},
 }
 
 // formerExecutable are the places that read or explain the former executable name, its project file and its version key.
@@ -59,8 +79,6 @@ var formerExecutable = []place{
 	{"go/internal/bulker/yaml_test.go", "a 0.2 bulk and a source carrying the former version key"},
 	{"go/internal/hook/levels.go", "the welcome message names the former plugin name"},
 	{"go/internal/hook/audit_test.go", "a call to the former program name is not journaled"},
-	{"go/internal/hook/license_test.go", "license numbers written with the lowercase prefix; license-prefix renames them"},
-	{"go/internal/hook/testdata/cases.json", "license numbers written with the lowercase prefix; license-prefix renames them"},
 	{"go/cmd/vanadium/config_test.go", "config check and config init name a former project file"},
 	{".claude-plugin/marketplace.json", "the renames entry of the marketplace"},
 	{"go/internal/bulker/BULK-FORMAT.md", "explains the former version key of a 0.2 bulk"},
@@ -113,7 +131,7 @@ func placed(f formerName, path string) bool {
 	return false
 }
 
-// binaries are searched by file name only: their bytes compile the sources already searched.
+// binaries are searched by file name, and by their bytes only for a name with an inBinary pattern: Go packs string data without separators, so a word boundary never holds there.
 const binaries = "go/bin/"
 
 // firstHit is the first line of content naming f outside a path into features/, or "file name" when the path itself names it.
@@ -122,6 +140,12 @@ func firstHit(f formerName, path string, content []byte) (string, bool) {
 		return "file name", true
 	}
 	if strings.HasPrefix(path, binaries) {
+		if f.inBinary == nil {
+			return "", false
+		}
+		if loc := f.inBinary.FindIndex(content); loc != nil {
+			return excerpt(content, loc[0]), true
+		}
 		return "", false
 	}
 	for _, line := range bytes.Split(content, []byte("\n")) {
@@ -213,6 +237,42 @@ func TestRbcIsCaseSensitiveAndWordBounded(t *testing.T) {
 	for _, text := range []string{"go/bin/rbc", "rbc.yaml", "rbc bulker", "rbc-audit"} {
 		if _, ok := firstHit(rbc, "docs/x.md", []byte(text)); !ok {
 			t.Errorf("%q missed", text)
+		}
+	}
+}
+
+func named(t *testing.T, name string) formerName {
+	t.Helper()
+	for _, f := range formerNames {
+		if f.name == name {
+			return f
+		}
+	}
+	t.Fatalf("no search for %q", name)
+	return formerName{}
+}
+
+func TestUpperRBCIsCaseSensitiveWordBoundedAndSeparateFromRbc(t *testing.T) {
+	upper := named(t, "RBC")
+	for _, text := range []string{"rbc bulker", "Rbc", "RBCX", "XRBC", "go/bin/rbc"} {
+		if _, ok := firstHit(upper, "docs/x.md", []byte(text)); ok {
+			t.Errorf("%q reported", text)
+		}
+	}
+	for _, text := range []string{"RBC-12345", "it does not start with RBC", "## RBC Documents"} {
+		if _, ok := firstHit(upper, "docs/x.md", []byte(text)); !ok {
+			t.Errorf("%q missed", text)
+		}
+	}
+	if line, ok := firstHit(upper, "go/bin/RBC-linux-amd64", nil); !ok || line != "file name" {
+		t.Errorf("%q %v", line, ok)
+	}
+	if _, ok := firstHit(upper, "go/bin/vanadium-linux-amd64", []byte("\x00\x01it starts with neither VAN nor RBC\x02")); !ok {
+		t.Error("the bytes of a binary were not searched for RBC")
+	}
+	for _, p := range named(t, "rbc").places {
+		if strings.HasPrefix(p.path, "go/internal/hook/license_test.go") || p.path == "go/internal/hook/testdata/cases.json" {
+			t.Errorf("rbc still placed in %s", p.path)
 		}
 	}
 }

@@ -9,7 +9,17 @@ func TestReadLicenseVectors(t *testing.T) {
 		reason string
 	}{
 		{"RBC-12345-ABCDE-6789Z-T", "valid", ""},
-		{"rbc 12345 abcde 6789z t", "valid", ""},
+		{"Rbc 12345 abcde 6789z t", "valid", ""},
+		{"VAN-12345-ABCDE-6789Z-T", "valid", ""},
+		{"van 12345 abcde 6789z t", "valid", ""},
+		{"VAN–12345—ABCDE‐6789Z‑T", "valid", ""},
+		{"VAN\u00a012345\u00a0ABCDE\u00a06789Z\u00a0T", "valid", ""},
+		{"\uFEFFVAN-12345-ABCDE-6789Z-T", "valid", ""},
+		{"VAN-12345-ABCDE-6789Z-U", "refused", "check"},
+		{"VAN-1234-ABCDE-6789Z-T", "refused", "length"},
+		{"VAN-12345-ABCDE-6789*-T", "refused", "character"},
+		{"VAX-12345-ABCDE-6789Z-T", "refused", "prefix"},
+		{"V-12345-ABCDE-6789Z-T", "refused", "prefix"},
 		{"RBC–12345—ABCDE‐6789Z‑T", "valid", ""},
 		{"RBC 12345 ABCDE 6789Z T", "valid", ""},
 		{"\uFEFFRBC-12345-ABCDE-6789Z-T", "valid", ""},
@@ -37,7 +47,7 @@ func TestReminderTexts(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 	words := map[string]string{
-		"prefix":    "it does not start with RBC",
+		"prefix":    "it starts with neither VAN nor RBC",
 		"length":    "wrong number of characters",
 		"character": "a character outside 0-9 and A-Z",
 		"check":     "wrong check character",
@@ -75,11 +85,20 @@ func TestInteractive(t *testing.T) {
 }
 
 func TestARefusedTextNeverEchoesTheNumber(t *testing.T) {
-	raw := "rbc-12345-abcde-6789z-u"
-	text := reminderText(readLicense(raw))
-	for _, secret := range []string{raw, "RBC12345ABCDE6789ZU", "12345ABCDE6789Z", "12345", "ABCDE"} {
-		if contains(text, secret) {
-			t.Errorf("text holds %q", secret)
+	for _, raw := range []string{"Rbc-12345-abcde-6789z-u", "van-12345-abcde-6789z-u"} {
+		text := reminderText(readLicense(raw))
+		for _, secret := range []string{raw, normalise(raw), "12345ABCDE6789Z", "12345", "ABCDE"} {
+			if contains(text, secret) {
+				t.Errorf("%s: text holds %q", raw, secret)
+			}
+		}
+	}
+}
+
+func TestTheSameBodyIsTheSameLicenseUnderBothPrefixes(t *testing.T) {
+	for _, body := range []string{"-12345-ABCDE-6789Z-T", "-00000-00000-00000-0", "-12345-ABCDE-6789Z-U", "-1234-ABCDE-6789Z-T"} {
+		if former, current := readLicense("RBC"+body), readLicense("VAN"+body); former != current {
+			t.Errorf("%s: RBC %+v, VAN %+v", body, former, current)
 		}
 	}
 }

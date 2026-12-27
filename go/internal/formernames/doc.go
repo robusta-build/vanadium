@@ -5,4 +5,7 @@
 //
 // Design: features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-82
+//
+// Design: features/vanadium-rename/license-prefix/license-prefix.design.md
+// Requirements: R-LICENSE_PREFIX-41, R-LICENSE_PREFIX-42
 package formernames

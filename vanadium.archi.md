@@ -125,7 +125,7 @@ claude --plugin-dir <path-to-checkout>
 claude --agent vanadium:boss "<request>"
 ```
 
-- `userConfig.license_number` (`plugin.json`): optional, `sensitive`, no `required`, no `default`; a string `RBC-XXXXX-XXXXX-XXXXX-C`, case, spaces and dashes ignored. Claude Code stores it (Keychain, else its credentials file) and passes it to the hook as `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, from the next session; unset, the variable is absent. The plugin writes no file for it.
+- `userConfig.license_number` (`plugin.json`): optional, `sensitive`, no `required`, no `default`; a string `VAN-XXXXX-XXXXX-XXXXX-C`, or `RBC-XXXXX-XXXXX-XXXXX-C`, case, spaces and dashes ignored. Claude Code stores it (Keychain, else its credentials file) and passes it to the hook as `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, from the next session; unset, the variable is absent. The plugin writes no file for it.
 - `/vanadium:start`, no argument: reads `README.md` and `ubiquitous-language.md` at the root of the working directory, loads `vanadium:routine` once, only when the context does not hold the header line of package `hooks`; reads nothing in `features/`. Stdout: the project's purpose in at most 3 lines, one line `<file>: absent` per missing file. Writes nothing, creates no missing file.
 - `/vanadium:commit`: commits the files of the current task, `type(scope): description`, no AI attribution, no emoji; a build or test known broken stops it.
 - `claude --agent vanadium:boss "<request>"`: boss as the session agent; in any other session, `routine` §boss launches `vanadium:boss` as a background agent. Requests, in the launch message or later in the session:
@@ -156,7 +156,7 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium hook
 - Reads `skills/routine/SKILL.md` under the plugin root (`CLAUDE_PLUGIN_ROOT`, else derived from the executable path), and the `SessionStart` input on stdin when it is not a TTY; only `source` is used, a read or parse failure reads as no source.
 - Stdout, exit 0: one JSON line `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<header>\n<body>"}}`, or `{"systemMessage":"<text>","hookSpecificOutput":{…}}` when a reminder is drawn; `hookSpecificOutput` is the same in both. Header: `vanadium:routine is loaded below; do not load it again with the Skill tool.` Body: `SKILL.md` without its front matter, read as LF, every `${CLAUDE_PLUGIN_ROOT}` replaced by the plugin root.
 - Exit 1, stdout empty, one stderr line `vanadium hook: <reason>`: `SKILL.md` unreadable, front matter never closed, context above 10,000 characters. Never exit 2. The reminder path never changes the exit code and writes nothing to stderr.
-- Reminder: only when `source` is `startup`, the session is interactive (`CLAUDE_CODE_ENTRYPOINT` not starting with `sdk-`, `CI` unset, `0` or `false`), the license number is absent or refused, and one draw in 40 succeeds. The check is, in order: prefix `RBC`, 19 characters, `0-9A-Z`, Luhn mod 36 check character; no expiry, no network, the number is in no output.
+- Reminder: only when `source` is `startup`, the session is interactive (`CLAUDE_CODE_ENTRYPOINT` not starting with `sdk-`, `CI` unset, `0` or `false`), the license number is absent or refused, and one draw in 40 succeeds. The check is, in order: prefix `VAN` or `RBC`, 19 characters, `0-9A-Z`, Luhn mod 36 check character of the 15-character body; no expiry, no network, the number is in no output.
 - Writes no file, starts no process, sets no variable.
 
 ### CLI API of subcommand `bulker`

@@ -32,6 +32,9 @@
 //
 // Design: features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-22, R-EXECUTABLE_FORMATS-23, R-EXECUTABLE_FORMATS-42
+//
+// Design: features/vanadium-rename/license-prefix/license-prefix.design.md
+// Requirements: R-LICENSE_PREFIX-01, R-LICENSE_PREFIX-02, R-LICENSE_PREFIX-03, R-LICENSE_PREFIX-04, R-LICENSE_PREFIX-05
 package hook
 
 import (

@@ -260,6 +260,7 @@ func TestDrawIsCalledOnlyWhenEveryOtherConditionHolds(t *testing.T) {
 	runHook(root, `{"source":"clear"}`, nil, draw)
 	runHook(root, `{"source":"startup"}`, map[string]string{"CI": "true"}, draw)
 	runHook(root, `{"source":"startup"}`, map[string]string{"CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789Z-T"}, draw)
+	runHook(root, `{"source":"startup"}`, map[string]string{"CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAN-12345-ABCDE-6789Z-T"}, draw)
 	if calls != 0 {
 		t.Fatalf("draw called %d times", calls)
 	}
