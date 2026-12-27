@@ -2,6 +2,7 @@
 feature: former-names-purge
 infix: FORMER_NAMES_PURGE
 status: ACTIVE
+resolved: '2026-12-27'
 ---
 
 # Story : No former name left outside features/
@@ -27,13 +28,13 @@ Decided by Nicolas on 2026-12-27; the SUBMITTED stories are not reopened, epicma
 
 ## Acceptance Criteria
 
-- AC-FORMER_NAMES_PURGE-1 : Given every tracked file outside `features/`, file names, tests, testdata and `go/bin` included, When the test suite runs, Then no former name appears in any case, and the guard test fails as soon as one does, without writing any former name as a literal in its own code.
+- AC-FORMER_NAMES_PURGE-1 : Given every tracked file outside `features/`, tests, testdata and `go/bin` included, When the test suite runs, Then no former name appears, in any case and even inside a word (`rbcYaml`, `IsRbc`), in the name of any file nor in the content of a text file; a binary file (`go/bin`, `assets/agents.png`) is checked by its name only, its content being covered by clean sources and the rebuild of AC-6; the guard test fails as soon as one appears, without writing any former name as a literal in its own code.
 - AC-FORMER_NAMES_PURGE-2 : Given a license number starting with `RBC-`, When an interactive session starts, Then it is refused like any other wrong prefix, and the plugin option, the README and `vanadium.archi.md` give `VAN-` as the only form.
-- AC-FORMER_NAMES_PURGE-3 : Given a project or a document written with the former names (an `rbc.yaml`, a frontmatter or a YAML bulk with the former version key), When Vanadium runs, Then it reads none of them as Vanadium data and never mentions them, and the README says nothing of `rbc.yaml`.
+- AC-FORMER_NAMES_PURGE-3 : Given a project or a document written with the former names (an `rbc.yaml`, a frontmatter or a YAML bulk with the former version key), When Vanadium runs, Then it reads none of them as Vanadium data and never mentions them: `vanadium frontmatter check` reports a document carrying only the former version key exactly like a document with no version key; and the README says nothing of `rbc.yaml`.
 - AC-FORMER_NAMES_PURGE-4 : Given the plugin manifests, When Nicolas reinstalls `vanadium@robusta-build` by hand, Then the marketplace declares no rename, every agent and skill answers to `vanadium:`, and the welcome message no longer says "formerly named rbc".
 - AC-FORMER_NAMES_PURGE-5 : Given `docs/optimization`, When `measure.py` runs, Then it strips no former prefix, and the agents cost column carries a Vanadium name (`vanadiumAgentsUSD`) in the script, `method.md` and the headers of the CSV data; `history.md` no longer speaks of `rbc.yaml`.
 - AC-FORMER_NAMES_PURGE-6 : Given the version to release, When the release check (R-RENAME_RELEASE-22) runs again on the committed head, Then it passes with `go/bin` rebuilt, and `rooftop.yaml` reads `name: vanadium`, infix `VANADIUM`, as the project name alone.
-- AC-FORMER_NAMES_PURGE-7 : Given the business edge cases, When they are replayed, Then a distributed file that pointed into a `features/` path holding a former name (`compound-plugins-epic` in `agents/boss.md`, `skills/routine/references/headers.md`) points to a neutral example instead; `assets/agents.png`, if it cannot be regenerated, is reported and does not stop the story; `features/` keeps its former names and folders untouched.
+- AC-FORMER_NAMES_PURGE-7 : Given the business edge cases, When they are replayed, Then a distributed file that pointed into a `features/` path holding a former name (`compound-plugins-epic` in `agents/boss.md`, `skills/routine/references/headers.md`) points to a neutral example instead; a bulker test corpus copied from a `features/` document gets neutral text in place of its former names and the bulker tests pass unchanged on it; an agent whose type starts with the former plugin prefix (an old plugin still installed) is treated by the Vanadium hooks as a foreign agent, with no special pass; an audit journal line written by the former plugin in a user project stays as written and is not counted as a Vanadium agent; `assets/agents.png`, if it cannot be regenerated, is reported and does not stop the story; `features/` keeps its former names and folders untouched.
 
 ## Boundaries
 
@@ -72,6 +73,8 @@ vanadium config init | check      a leftover former project file is neither refu
 vanadium bulker resolve <target>  reads the version key `vanadium` only
 vanadium frontmatter              reads the version key `vanadium` only
 ```
+
+The guard is a test of module `go`: internal code, no API changed.
 
 ## Documentation updates
 
