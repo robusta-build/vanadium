@@ -92,7 +92,8 @@ rbc hook   SessionStart: the context holds the routine and the whole levels tabl
 
 - [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — ready
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
-- [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — brainstorm
+- [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
+- [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — not-ready
 - levels-table — The main session receives the agent levels set in `rbc.yaml`, even with every agent overridden — not-ready
   - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `rbc.yaml` on 2026-12-17.
   - To write with `dependsOn: plugin-names`, which shortens the routine to about 9,000 characters, room for the largest table included.
@@ -114,6 +115,7 @@ rbc hook   SessionStart: the context holds the routine and the whole levels tabl
 - 2026-12-22 — The report of a resolve gives one line per epic written (its commit, the documents written outside the epics of the source, the keys of the reservations written), then only what needs Nicolas. Why: the run now writes epics Nicolas did not name, and he must see where; what needs him stays apart. Decided by boss atw. Ref: Gap-IMPROVE_RESOLVE-4
 - 2026-12-22 — Boss reads the epic of an answer in its relay id `<epic>/<…>#<key>`, the source passed verbatim by the main session, never regrouped under one `Epic:` line per epic; the `Epic:` line, then the last commit, place only the answers that name no epic. Why: the relay already writes that id, and a regrouping would rewrite the source before boss reads it. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-6
 - 2026-12-22 — vanadium-rename waits for improve-resolve, which itself waits for linear-epicman: the `dependsOn` of vanadium-rename names improve-resolve. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2, which ordered review-rounds and linear-epicman before the rename. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`, and the rename has not started. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-7
+- 2026-12-24 — boss-fix goes before vanadium-rename, which waits for it after improve-resolve. Applies the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2. Why: boss-fix rewrites `agents/boss.md`, the rename has not started, and going last it renames the text of boss-fix with the rest.
 
 ## Out of scope
 
