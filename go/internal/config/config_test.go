@@ -7,7 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
+	"github.com/robusta-build/vanadium/go/internal/formernames"
+	"github.com/robusta-build/vanadium/go/internal/version"
 )
 
 func write(t *testing.T, content string) string {
@@ -143,7 +144,7 @@ func TestAgentValuesSourcePerField(t *testing.T) {
 			got = append(got, v.Key+" "+string(v.Source)+" "+v.Value)
 		}
 	}
-	if strings.Join(got, "|") != "agents.bsman.model rbc.yaml fable|agents.bsman.effort session " {
+	if strings.Join(got, "|") != "agents.bsman.model vanadium.yaml fable|agents.bsman.effort session " {
 		t.Fatalf("%v", got)
 	}
 	if len(AgentValues(c)) != 28 || AgentValues(c)[0].Key != "agents.boss.model" {
@@ -226,9 +227,9 @@ func TestTemplateCarriesTheStoriesSectionCommented(t *testing.T) {
 	}
 }
 
-func TestTemplateOpensWithTheRbcKey(t *testing.T) {
+func TestTemplateOpensWithTheVersionKey(t *testing.T) {
 	tpl := Template(harnessDefaults())
-	if !strings.HasPrefix(tpl, "rbc: "+rbcversion.Current()+"\n") {
+	if !strings.HasPrefix(tpl, "vanadium: "+version.Current()+"\n") {
 		t.Errorf("%q", tpl[:40])
 	}
 	if _, err := Load(write(t, tpl)); err != nil {
@@ -236,8 +237,8 @@ func TestTemplateOpensWithTheRbcKey(t *testing.T) {
 	}
 }
 
-func TestLoadAcceptsAnyRbcValueAndItsAbsence(t *testing.T) {
-	for _, text := range []string{"rbc: banana\n", "rbc: 0.2.0\nsettings:\n", "settings:\n"} {
+func TestLoadAcceptsAnyVersionKeyValueAndItsAbsence(t *testing.T) {
+	for _, text := range []string{"vanadium: banana\n", "vanadium: 0.2.0\nsettings:\n", "settings:\n"} {
 		if _, err := Load(write(t, text)); err != nil {
 			t.Errorf("%q: %v", text, err)
 		}
@@ -271,5 +272,63 @@ func TestTemplateCarriesTheAuditKeyCommented(t *testing.T) {
 	tpl := Template(harnessDefaults())
 	if !strings.Contains(tpl, "\n# audit: false") {
 		t.Fatalf("%s", tpl)
+	}
+}
+
+func TestFileNamesAndSource(t *testing.T) {
+	if File != "vanadium.yaml" || FromFile != "vanadium.yaml" {
+		t.Errorf("%q %q", File, FromFile)
+	}
+}
+
+func formerFile() string { return formernames.Abbrev() + ".yaml" }
+
+func putFormerFile(t *testing.T, dir, content string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, formerFile()), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLoadNeverReadsAFormerFileAlone(t *testing.T) {
+	dir := t.TempDir()
+	putFormerFile(t, dir, "audit: true\nagents:\n  bsman: {model: fable}\n")
+	if c, err := Load(dir); err != nil || c.Audit != nil || len(c.Agents) != 0 {
+		t.Fatalf("%+v %v", c, err)
+	}
+}
+
+func TestAFormerFileNextToTheFileChangesNothingToLoad(t *testing.T) {
+	dir := write(t, "audit: true\n")
+	putFormerFile(t, dir, "audit: false\nbad: 1\n")
+	if c, err := Load(dir); err != nil || c.Audit == nil || !*c.Audit {
+		t.Fatalf("%+v %v", c, err)
+	}
+}
+
+func TestInitWritesTheFileNextToAFormerFile(t *testing.T) {
+	dir := t.TempDir()
+	putFormerFile(t, dir, "audit: true\n")
+	path, err := Init(dir, "audit: false\n")
+	if err != nil || path != filepath.Join(dir, File) {
+		t.Fatalf("%q %v", path, err)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != "audit: false\n" {
+		t.Errorf("%q %v", got, err)
+	}
+}
+
+func TestTheFormerVersionKeyIsAnUnknownKey(t *testing.T) {
+	text := formernames.Abbrev() + ": 0.1.0\naudit: true\n"
+	_, err := Load(write(t, text))
+	var keyErr *KeyError
+	if !errors.As(err, &keyErr) || keyErr.Key != formernames.Abbrev() || keyErr.Reason != "unknown key" {
+		t.Errorf("%v", err)
+	}
+}
+
+func TestLinePrefixIsTheFile(t *testing.T) {
+	if got := Line(errors.New("bad: 1: unknown key")); got != "vanadium.yaml: bad: 1: unknown key" {
+		t.Errorf("%q", got)
 	}
 }

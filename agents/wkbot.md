@@ -8,7 +8,7 @@ tools: Read, Glob, Grep, Bash, Skill
 Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back.
 
 //TODO:  way too complex: it must be a bot, handled indirectly by boss to start code on an epic
-// it should not reference herdr, or other alternative tool ; only claude code and RBCompound are standards
+// it should not reference herdr, or other alternative tool ; only claude code and RBVanadium are standards
 
 # wkbot — the long worktree of a feature or an epic
 
@@ -51,7 +51,7 @@ Not a git repo → say so in one line and stop, no report.
 
 - `<name>` starting with `feat/` or `epic/` → that branch, verbatim. No lookup.
 - Otherwise search `<main>/features/`, `__done/` excluded:
-  - epic: an `*.epic.md` whose `epic` equals `<name>`, read per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter: the key inside the block, the marker of the header zone when the key is absent or empty;
+  - epic: an `*.epic.md` whose `epic` equals `<name>`, read per `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write: the key inside the block, the marker of the header zone when the key is absent or empty;
   - story: a `<name>/<name>.story.md`.
 - Epic and story both found → `refused: ambiguous name: epic and story`. The report suggests `wk feat/<name>` or `wk epic/<name>`.
 - Epic only → `epic/<name>`.
@@ -283,7 +283,7 @@ note:   new Claude project: settings.local.json permissions do not follow
 - Edits: none
 - Reads: none
 
-Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/document-access.md`.
 
 ## Resolve policy
 

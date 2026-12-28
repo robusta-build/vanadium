@@ -7,7 +7,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// yamlField is one key of a YAML mapping bulker keeps without reading it: project, module, an unknown key, an entry's rbc.
+// yamlField is one key of a YAML mapping bulker keeps without reading it: project, module, an unknown key, an entry's version key.
 type yamlField struct {
 	key   string
 	value *yaml.Node

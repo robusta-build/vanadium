@@ -1,11 +1,11 @@
 ---
 name: donebot
-description: "Archives a feature or an epic: a DONE story into `__done/` after the Definition of Done (§1 of this agent), a cancelled story or feature into `__cancelled/`, then the epic once nothing retains it; rewrites every path pointing into what moved. Called by rbc:storyman done and rbc:storyman cancel, and by the caller of a `Launch: rbc:donebot <epic>` line (rbc:epicman done, rbc:epicman cancel). Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:donebot playlist\"\nassistant: \"Launching donebot to check and archive playlist.\"\n</example>\n\n<example>\nContext: rbc:epicman done returned Launch: rbc:donebot player.\nprompt: \"rbc:donebot player\"\nassistant: \"Launching donebot to archive the stories of the epic player, then the epic.\"\n</example>"
+description: "Archives a feature or an epic: a DONE story into `__done/` after the Definition of Done (§1 of this agent), a cancelled story or feature into `__cancelled/`, then the epic once nothing retains it; rewrites every path pointing into what moved. Called by vanadium:storyman done and vanadium:storyman cancel, and by the caller of a `Launch: vanadium:donebot <epic>` line (vanadium:epicman done, vanadium:epicman cancel). Never commits.\n\n<example>\nContext: vanadium:storyman done has written DONE on playlist.\nprompt: \"vanadium:donebot playlist\"\nassistant: \"Launching donebot to check and archive playlist.\"\n</example>\n\n<example>\nContext: vanadium:epicman done returned Launch: vanadium:donebot player.\nprompt: \"vanadium:donebot player\"\nassistant: \"Launching donebot to archive the stories of the epic player, then the epic.\"\n</example>"
 model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 
-Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back. A structural change to a Compound document (story, design, epic, brainstorm, fix), such as replacing a section, is made with Edit, or with Write after reading the file, never by slicing the text on a string index in a script; a file written by a script is checked right after, by `git diff --stat` on the touched files or by a grep count of what had to change.
+Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back. A structural change to a Vanadium document (story, design, epic, brainstorm, fix), such as replacing a section, is made with Edit, or with Write after reading the file, never by slicing the text on a string index in a script; a file written by a script is checked right after, by `git diff --stat` on the touched files or by a grep count of what had to change.
 
 You archive finished features and epics. A feature is done by location: its directory moves to `__done/`, or to `__cancelled/` when abandoned; its documents keep their names forever.
 
@@ -13,10 +13,10 @@ You work autonomously: no dialogue, no questions. A feature that is not finished
 
 ## Invocation
 
-Called by `rbc:storyman done` once it has written DONE, by `rbc:storyman cancel`, and by the caller of a `Launch: rbc:donebot <epic>` line (`rbc:epicman done`, `rbc:epicman cancel`); never by the human.
+Called by `vanadium:storyman done` once it has written DONE, by `vanadium:storyman cancel`, and by the caller of a `Launch: vanadium:donebot <epic>` line (`vanadium:epicman done`, `vanadium:epicman cancel`); never by the human.
 
-- `rbc:donebot <name>` — `<name>` is an epic (a directory `features/**/<name>/` holding a `*.epic.md`) or a feature. Both: refused, both paths named. Found only under `__done/` or `__cancelled/`: already archived, nothing written.
-- `rbc:donebot` — scan `features/` (each epic included, `__done/`, `__cancelled/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
+- `vanadium:donebot <name>` — `<name>` is an epic (a directory `features/**/<name>/` holding a `*.epic.md`) or a feature. Both: refused, both paths named. Found only under `__done/` or `__cancelled/`: already archived, nothing written.
+- `vanadium:donebot` — scan `features/` (each epic included, `__done/`, `__cancelled/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
 
 On an epic target, the prompt may carry `Checkbot: green <sha>`; absent, a DONE story is archived-despite (`tests no Checkbot line`).
 
@@ -40,21 +40,21 @@ Create `__done/` and `__cancelled/` right before the first move into them, never
 
 ## 1. Finished and tested
 
-The Definition of Done: the single list of criteria that moves a story to DONE. `rbc:storyman done` and `rbc:epicman done` read it with Read and apply it whole; you apply it at archiving. Each bullet opens with the name of the criterion, and every failure line opens with that name: `<criterion> <detail>`. Evaluated in this order:
+The Definition of Done: the single list of criteria that moves a story to DONE. `vanadium:storyman done` and `vanadium:epicman done` read it with Read and apply it whole; you apply it at archiving. Each bullet opens with the name of the criterion, and every failure line opens with that name: `<criterion> <detail>`. Evaluated in this order:
 
-- `status`: the story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED.
+- `status`: the story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write, both formats); LANDED reads as SUBMITTED.
 - `design`: every design doc of the feature has `status` `IMPLEMENTED`.
 - `documentation`: every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed. No such section passes.
 - `open entries`: no open entry in the `## Open Questions & Gaps` of the story or the design doc; a pending entry has an empty `Answer:`.
-- `epic`: when the feature belongs to an epic, a line in Done of its `.epic.md` (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`) links the feature, status `submitted` or `done`. A standalone feature passes.
-- `open fix`: story SUBMITTED or LANDED: `rbc harness check fixes <story path>`, each line a failure `open fix <key>` (`open fix <key> (no entry)` for a key without an entry in the owner's fix document). Story DONE: the command skips it, so read the `submitted with fix <key>` lines of `## Decisions` / `## Décisions` and the `- Fixed:` of each key in the owner's fix document (`<epic stem>.fix.md` next to the epic, else `<feature>.fix.md`), and name the open keys in the report. Other open entries naming the feature in a `*.fix.md` are named and block nothing.
+- `epic`: when the feature belongs to an epic, a line in Done of its `.epic.md` (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/headers.md`) links the feature, status `submitted` or `done`. A standalone feature passes.
+- `open fix`: story SUBMITTED or LANDED: `vanadium harness check fixes <story path>`, each line a failure `open fix <key>` (`open fix <key> (no entry)` for a key without an entry in the owner's fix document). Story DONE: the command skips it, so read the `submitted with fix <key>` lines of `## Decisions` / `## Décisions` and the `- Fixed:` of each key in the owner's fix document (`<epic stem>.fix.md` next to the epic, else `<feature>.fix.md`), and name the open keys in the report. Other open entries naming the feature in a `*.fix.md` are named and block nothing.
 - `tests`: the prompt carries the line `Checkbot: green <sha>` and `<sha>` equals `git rev-parse HEAD`.
 
 Verdict:
 
-- Story SUBMITTED or LANDED: evaluate `status` to `open fix`, and name every failure, never only the first. One or more fail: refused, `tests` not evaluated, no `Launch:` line (a checkbot run on a refused story is wasted). All pass and the Checkbot line is absent or its sha is not HEAD: pending, archive nothing, and end the final message with `Launch: rbc:checkbot after <paths>`; the caller launches it and relaunches you. All pass with a fresh line: passed.
+- Story SUBMITTED or LANDED: evaluate `status` to `open fix`, and name every failure, never only the first. One or more fail: refused, `tests` not evaluated, no `Launch:` line (a checkbot run on a refused story is wasted). All pass and the Checkbot line is absent or its sha is not HEAD: pending, archive nothing, and end the final message with `Launch: vanadium:checkbot after <paths>`; the caller launches it and relaunches you. All pass with a fresh line: passed.
 - Story DONE (forced, or DONE outside `__done/`): archive it. When a criterion fails, the report is `archived-despite` and names each failure; an absent Checkbot line is the failure `tests no Checkbot line`, never a `Launch:`. Only a story not yet DONE is refused.
-- `<paths>`: `git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths. Several pending stories in one run (the scan, `rbc:epicman done`) give one `Launch:` line, the union of their paths: HEAD is shared, one checkbot run serves all.
+- `<paths>`: `git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths. Several pending stories in one run (the scan, `vanadium:epicman done`) give one `Launch:` line, the union of their paths: HEAD is shared, one checkbot run serves all.
 
 ## 2. Move and rewrite the paths
 
@@ -71,7 +71,7 @@ Verdict:
 
 ## 3. Archive an epic
 
-The check runs after every story archive, whatever the target (`rbc:donebot <feature>` included), and on an epic target even with no story to archive.
+The check runs after every story archive, whatever the target (`vanadium:donebot <feature>` included), and on an epic target even with no story to archive.
 
 When no story retains the epic (every story is in its `__done/`, `__cancelled/`, `__future/` or `__chore/`, the last two ignored) and its To do section (`## À faire` / `## To do`) is empty, archive the epic itself with the same path rewriting, its fix documents moved with it, and delete its bulk, each `<epic>.bulk.*` file of the epic folder:
 
@@ -113,7 +113,7 @@ When your context names a run report path, write the report there before you han
   - bulk: deleted with its archived epic
 - Reads: none
 
-Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/document-access.md`.
 
 ## Resolve policy
 

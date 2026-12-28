@@ -26,6 +26,18 @@
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-21, R-RUNTRACE-22, R-RUNTRACE-23, R-RUNTRACE-41, R-RUNTRACE-42, R-RUNTRACE-63, R-RUNTRACE-82, R-RUNTRACE-83
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-01, R-PLUGIN_NAMES-02, R-PLUGIN_NAMES-03, R-PLUGIN_NAMES-04, R-PLUGIN_NAMES-05, R-PLUGIN_NAMES-06, R-PLUGIN_NAMES-07, R-PLUGIN_NAMES-09, R-PLUGIN_NAMES-25, R-PLUGIN_NAMES-26
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-22, R-EXECUTABLE_FORMATS-23, R-EXECUTABLE_FORMATS-42
+//
+// Design: features/vanadium-rename/license-prefix/license-prefix.design.md
+// Requirements: R-LICENSE_PREFIX-01, R-LICENSE_PREFIX-02, R-LICENSE_PREFIX-03, R-LICENSE_PREFIX-04, R-LICENSE_PREFIX-05
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-21, R-FORMER_NAMES_PURGE-43, R-FORMER_NAMES_PURGE-44
 package hook
 
 import (
@@ -40,18 +52,18 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 const (
 	contextCap    = 10000
 	rootToken     = "${CLAUDE_PLUGIN_ROOT}"
-	header        = "rbc:compound-routine is loaded below; do not load it again with the Skill tool."
-	skillPath     = "skills/compound-routine/SKILL.md"
+	header        = "vanadium:routine is loaded below; do not load it again with the Skill tool."
+	skillPath     = "skills/routine/SKILL.md"
 	reminderOneIn = 40
 )
 
@@ -71,7 +83,7 @@ type hookSpecificOutput struct {
 	AdditionalContext string `json:"additionalContext"`
 }
 
-// Deps are the outside effects of Run; production values in cmd/rbc.
+// Deps are the outside effects of Run; production values in cmd/vanadium.
 type Deps struct {
 	Env         Env
 	Executable  func() (string, error)
@@ -82,8 +94,8 @@ type Deps struct {
 	Now         func() time.Time
 	Config      func(cwd string) (config.Config, error)     // config.Load(config.Root(cwd)); nil: no table, no warning
 	Audit       func(dataDir, version string) audit.Journal // nil: nothing journaled
-	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid rbc.yaml
-	Version     string                                      // the RB Compound version written in each audit line
+	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid vanadium.yaml
+	Version     string                                      // the Vanadium version written in each audit line
 	Trace       trace.Tracer                                // nil: nothing traced; NewTracer(deps) in production
 }
 
@@ -122,7 +134,7 @@ func sessionStart(stdio cli.Stdio, deps Deps, ev Event) int {
 			}
 		}
 	}
-	fmt.Fprintf(stdio.Err, "rbc hook: %s\n", err)
+	fmt.Fprintf(stdio.Err, "vanadium hook: %s\n", err)
 	return 1
 }
 
@@ -132,7 +144,7 @@ func withTable(context, table, warning string) (string, string) {
 		return context, warning
 	}
 	if utf8.RuneCountInString(context+"\n"+table) > contextCap {
-		return context, joinLines(warning, fmt.Sprintf("rbc.yaml: levels table over the %d characters of the context; agent levels not injected", contextCap))
+		return context, joinLines(warning, fmt.Sprintf("vanadium.yaml: levels table over the %d characters of the context; agent levels not injected", contextCap))
 	}
 	return context + "\n" + table, warning
 }
@@ -166,7 +178,7 @@ func sessionContext(root string) (string, error) {
 	}
 	context := header + "\n" + strings.ReplaceAll(body, rootToken, root)
 	if n := utf8.RuneCountInString(context); n > contextCap {
-		return "", fmt.Errorf("context of %d characters exceeds %d; compound-routine loads by its description", n, contextCap)
+		return "", fmt.Errorf("context of %d characters exceeds %d; routine loads by its description", n, contextCap)
 	}
 	return context, nil
 }

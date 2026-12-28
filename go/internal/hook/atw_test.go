@@ -11,11 +11,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
 )
 
-const testRoot = "/opt/rb compound"
+const testRoot = "/opt/my project"
 
 type ev map[string]any
 
@@ -100,12 +100,12 @@ func turnEnd(extra ev) ev {
 }
 
 func boss(e ev) ev {
-	e["agent_id"], e["agent_type"] = "a1", "rbc:boss"
+	e["agent_id"], e["agent_type"] = "a1", "vanadium:boss"
 	return e
 }
 
-func compound(e ev) ev {
-	e["agent_id"], e["agent_type"] = "a2", "rbc:tddman"
+func pluginAgent(e ev) ev {
+	e["agent_id"], e["agent_type"] = "a2", "vanadium:tddman"
 	return e
 }
 
@@ -193,7 +193,7 @@ func TestMainSessionTurnEndWithoutStopIsBlockedAndCounted(t *testing.T) {
 		t.Fatalf("code %d err %q", code, errOut)
 	}
 	reason := blocked(t, out)
-	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/rbc", "harness stop --motive", "Relaunches left: 2"} {
+	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/vanadium", "harness stop --motive", "Relaunches left: 2"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("reason lacks %q: %q", want, reason)
 		}
@@ -266,7 +266,7 @@ func TestOtherToolEventsNeverSync(t *testing.T) {
 	before, _ := store.Read()
 	writeStory(t, dir, "a", "SUBMITTED", "")
 	assertSilent(t, dir, tool("Bash", ev{"command": "ls"}))
-	assertSilent(t, dir, compound(tool("Read", ev{})))
+	assertSilent(t, dir, pluginAgent(tool("Read", ev{})))
 	if after, _ := store.Read(); after.Stories[0].Status != before.Stories[0].Status {
 		t.Errorf("synced on a tool use: %+v", after.Stories)
 	}
@@ -326,7 +326,7 @@ func TestAStateThatIsNotEnforcedActivatesNoGuard(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	probes := []ev{turnEnd(nil), boss(turnEnd(nil)), compound(turnEnd(ev{"hook_event_name": "SubagentStop", "last_assistant_message": "no status"})), tool("AskUserQuestion", ev{}), compound(tool("SubagentHandback", ev{"message": "x"}))}
+	probes := []ev{turnEnd(nil), boss(turnEnd(nil)), pluginAgent(turnEnd(ev{"hook_event_name": "SubagentStop", "last_assistant_message": "no status"})), tool("AskUserQuestion", ev{}), pluginAgent(tool("SubagentHandback", ev{"message": "x"}))}
 	for _, p := range probes {
 		assertSilent(t, dir, p)
 	}
@@ -375,13 +375,13 @@ func TestQuestionToolIsDeniedUntilAValidStopExists(t *testing.T) {
 
 func TestQuestionToolOfOtherAgentsPasses(t *testing.T) {
 	dir, _ := enforcedRepo(t)
-	assertSilent(t, dir, compound(tool("AskUserQuestion", ev{})))
+	assertSilent(t, dir, pluginAgent(tool("AskUserQuestion", ev{})))
 	other := tool("AskUserQuestion", ev{})
 	other["agent_id"], other["agent_type"] = "x", "Explore"
 	assertSilent(t, dir, other)
 }
 
-func TestCompoundHandbackNeedsAStatusBlock(t *testing.T) {
+func TestPluginAgentHandbackNeedsAStatusBlock(t *testing.T) {
 	dir, store := enforcedRepo(t)
 	refused := []string{
 		"report\nWhat now?",
@@ -391,7 +391,7 @@ func TestCompoundHandbackNeedsAStatusBlock(t *testing.T) {
 		"",
 	}
 	for _, msg := range refused {
-		_, out, _ := run(t, dir, compound(tool("SubagentHandback", ev{"message": msg})))
+		_, out, _ := run(t, dir, pluginAgent(tool("SubagentHandback", ev{"message": msg})))
 		if reason := denied(t, out); !strings.Contains(reason, "Status:") {
 			t.Errorf("reason %q", reason)
 		}
@@ -404,7 +404,7 @@ func TestCompoundHandbackNeedsAStatusBlock(t *testing.T) {
 		"x\nStatus: DONE_WITH_CONCERNS",
 	}
 	for _, msg := range accepted {
-		assertSilent(t, dir, compound(tool("SubagentHandback", ev{"message": msg})))
+		assertSilent(t, dir, pluginAgent(tool("SubagentHandback", ev{"message": msg})))
 	}
 	if relaunches(t, store) != 0 {
 		t.Error("counted")
@@ -420,17 +420,17 @@ func TestOtherAgentsPassWithoutStatus(t *testing.T) {
 	assertSilent(t, dir, handback)
 }
 
-func TestCompoundSubagentStopBlocksOnceOnLastAssistantMessage(t *testing.T) {
+func TestPluginAgentSubagentStopBlocksOnceOnLastAssistantMessage(t *testing.T) {
 	dir, store := enforcedRepo(t)
 	stop := ev{"hook_event_name": "SubagentStop", "last_assistant_message": "I am done."}
-	_, out, _ := run(t, dir, compound(stop))
+	_, out, _ := run(t, dir, pluginAgent(stop))
 	if !strings.Contains(blocked(t, out), "Status:") {
 		t.Error("reason lacks the status")
 	}
 	stop["stop_hook_active"] = true
-	assertSilent(t, dir, compound(stop))
+	assertSilent(t, dir, pluginAgent(stop))
 	good := ev{"hook_event_name": "SubagentStop", "last_assistant_message": "ok\nStatus: DONE"}
-	assertSilent(t, dir, compound(good))
+	assertSilent(t, dir, pluginAgent(good))
 	if relaunches(t, store) != 0 {
 		t.Error("counted")
 	}
@@ -455,15 +455,15 @@ func transcript(t *testing.T, messages ...string) string {
 	return path
 }
 
-func TestCompoundSubagentStopReadsTheLastHandbackOfTheTranscript(t *testing.T) {
+func TestPluginAgentSubagentStopReadsTheLastHandbackOfTheTranscript(t *testing.T) {
 	dir, _ := enforcedRepo(t)
 	valid := transcript(t, "no status", "ok\nStatus: DONE")
-	assertSilent(t, dir, compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": valid, "last_assistant_message": "no status here"}))
+	assertSilent(t, dir, pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": valid, "last_assistant_message": "no status here"}))
 	denied := transcript(t, "ok\nStatus: DONE", "refused\nWhat now?")
-	_, out, _ := run(t, dir, compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": denied, "last_assistant_message": "ok\nStatus: DONE"}))
+	_, out, _ := run(t, dir, pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": denied, "last_assistant_message": "ok\nStatus: DONE"}))
 	blocked(t, out)
 	missing := filepath.Join(t.TempDir(), "absent.jsonl")
-	assertSilent(t, dir, compound(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": missing, "last_assistant_message": "ok\nStatus: BLOCKED"}))
+	assertSilent(t, dir, pluginAgent(ev{"hook_event_name": "SubagentStop", "agent_transcript_path": missing, "last_assistant_message": "ok\nStatus: BLOCKED"}))
 }
 
 func TestACorruptStateLetsThroughWithOneStderrLine(t *testing.T) {
@@ -477,7 +477,7 @@ func TestACorruptStateLetsThroughWithOneStderrLine(t *testing.T) {
 	os.WriteFile(path, []byte(bad), 0o644)
 	for _, e := range []ev{turnEnd(nil), tool("AskUserQuestion", ev{})} {
 		code, out, errOut := run(t, dir, e)
-		if code != 0 || out != "" || !strings.HasPrefix(errOut, "rbc hook: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 0 || out != "" || !strings.HasPrefix(errOut, "vanadium hook: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("code %d out %q err %q", code, out, errOut)
 		}
 	}
@@ -493,7 +493,7 @@ func TestAStoreFailureFailsOpen(t *testing.T) {
 	raw, _ := json.Marshal(turnEnd(ev{"cwd": dir}))
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	code := Run(cli.Stdio{In: strings.NewReader(string(raw)), Out: out, Err: errOut}, d)
-	if code != 0 || out.Len() != 0 || errOut.String() != "rbc hook: boom\n" {
+	if code != 0 || out.Len() != 0 || errOut.String() != "vanadium hook: boom\n" {
 		t.Errorf("code %d out %q err %q", code, out, errOut)
 	}
 }
@@ -547,10 +547,10 @@ func TestStatusBlockGrammar(t *testing.T) {
 }
 
 func TestTheCommandFormFollowsTheOperatingSystem(t *testing.T) {
-	if got := stopCommand("/r", "linux"); got != "/r/go/bin/rbc harness stop --motive <n> --detail \"<text>\"" {
+	if got := stopCommand("/r", "linux"); got != "/r/go/bin/vanadium harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)
 	}
-	if got := stopCommand(`C:\r`, "windows"); got != "& C:/r/go/bin/rbc.exe harness stop --motive <n> --detail \"<text>\"" {
+	if got := stopCommand(`C:\r`, "windows"); got != "& C:/r/go/bin/vanadium.exe harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)
 	}
 }

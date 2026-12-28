@@ -236,7 +236,7 @@ func TestReadMarkerStatusLine(t *testing.T) {
 		{"story", "**Status :** DONE (2026-11-20, commit 4ba3c6a sur feat/x)", map[string]string{"status": "DONE", "statusDate": "2026-11-20", "commit": "4ba3c6a", "branch": "feat/x"}, ""},
 		{"story", "**Status :** SUBMITTED (2026-11-20, commit 4ba3c6a on main)", map[string]string{"status": "SUBMITTED", "statusDate": "2026-11-20", "commit": "4ba3c6a"}, "on main"},
 		{"design", "**Status :** APPROVED (2026-08-08 — validated by the human, four arbitrations folded)", map[string]string{"status": "APPROVED", "statusDate": "2026-08-08"}, "validated by the human, four arbitrations folded"},
-		{"design", "**Status :** IMPLEMENTED (2026-11-18, commit 4ba3c6a in rb-compound, commit d3c35da in <claude-config>)", map[string]string{"status": "IMPLEMENTED", "statusDate": "2026-11-18", "commit": "4ba3c6a"}, "in rb-compound, commit d3c35da in <claude-config>"},
+		{"design", "**Status :** IMPLEMENTED (2026-11-18, commit 4ba3c6a in vanadium, commit d3c35da in <claude-config>)", map[string]string{"status": "IMPLEMENTED", "statusDate": "2026-11-18", "commit": "4ba3c6a"}, "in vanadium, commit d3c35da in <claude-config>"},
 		{"design", "**Status :** DRAFT", map[string]string{"status": "DRAFT"}, ""},
 		{"design", "**Status :** DRAFT (2026-01-01)", map[string]string{"status": "DRAFT"}, "2026-01-01"},
 		{"story", "**Status :** LANDED (2026-05-01, commit abc1234)", map[string]string{"status": "LANDED", "statusDate": "2026-05-01", "commit": "abc1234"}, ""},

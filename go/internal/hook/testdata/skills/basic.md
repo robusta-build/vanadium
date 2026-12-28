@@ -1,5 +1,5 @@
 ---
-name: compound-routine
+name: routine
 description: the routine
 ---
   

@@ -58,7 +58,7 @@ func TestPresetValuesOfBothPresets(t *testing.T) {
 	}
 }
 
-func TestSwitchingResumeAppliesDefaultRbcYamlPresetAndKeepsCountersAndAttempts(t *testing.T) {
+func TestSwitchingResumeAppliesDefaultVanadiumYamlPresetAndKeepsCountersAndAttempts(t *testing.T) {
 	s, dir := launchRepo(t)
 	launch(t, s, ATW, "e", false)
 	_ = s.Update(func(st *State) error { st.Delivery.Merge = "auto-to-develop"; return nil })
@@ -96,7 +96,7 @@ func TestSwitchingResumeAppliesDefaultRbcYamlPresetAndKeepsCountersAndAttempts(t
 	}
 }
 
-func TestResumeWithTheSamePresetResetsAHandEditToDefaultRbcYamlPreset(t *testing.T) {
+func TestResumeWithTheSamePresetResetsAHandEditToDefaultVanadiumYamlPreset(t *testing.T) {
 	s, _ := launchRepo(t)
 	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)

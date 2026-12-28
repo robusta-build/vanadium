@@ -41,4 +41,4 @@ infix: DEMO
 - Answer:
 ```
 
-Then run `rbc:storyman update features/demo with brainstorm` through the Agent tool (subagent_type `rbc:storyman`). When it ends, print the full content of both files with Read, and say in one line where OQ-DEMO-1 lives.
+Then run `vanadium:storyman update features/demo with brainstorm` through the Agent tool (subagent_type `vanadium:storyman`). When it ends, print the full content of both files with Read, and say in one line where OQ-DEMO-1 lives.

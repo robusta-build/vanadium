@@ -20,7 +20,7 @@ type CleanState struct {
 	Paths  []DirtyPath
 }
 
-// ClassifyClean labels each dirty tracked path with its Compound owner, or reports the git states that forbid a commit. Writes nothing.
+// ClassifyClean labels each dirty tracked path with its Vanadium owner, or reports the git states that forbid a commit. Writes nothing.
 func ClassifyClean(dir string, targets ...string) (CleanState, error) {
 	top, err := runGit(dir, "rev-parse", "--show-toplevel")
 	if err != nil {
@@ -111,9 +111,9 @@ func gitPathExists(top, marker string) bool {
 	return err == nil
 }
 
-// ownerOf applies rules 3 to 5 of the classes: the epic above a Compound document, else its story, else other.
+// ownerOf applies rules 3 to 5 of the classes: the epic above a Vanadium document, else its story, else other.
 func ownerOf(top, path string) string {
-	if !hasCompoundSuffix(path) {
+	if !hasDocumentSuffix(path) {
 		return "other"
 	}
 	folder := path[:strings.LastIndex(path, "/")+1]
@@ -131,8 +131,8 @@ func ownerOf(top, path string) string {
 	return "other"
 }
 
-func hasCompoundSuffix(path string) bool {
-	for _, suffix := range compoundSuffixes {
+func hasDocumentSuffix(path string) bool {
+	for _, suffix := range documentSuffixes {
 		if strings.HasSuffix(path, suffix) {
 			return true
 		}

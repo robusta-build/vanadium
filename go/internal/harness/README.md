@@ -1,12 +1,12 @@
 # harness
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-27
 
 `harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the replay of an epic, see Replay.
 
-## In rb-compound
+## In Vanadium
 
-`harness` is the subcommand `harness` of the executable `go/bin/rbc`. Below, `harness` stands for that command. The agent `boss` runs it through the entry of the platform, with its Bash tool.
+`harness` is the subcommand `harness` of the executable `go/bin/vanadium`. Below, `harness` stands for that command. The agent `boss` runs it through the entry of the platform, with its Bash tool.
 
 ## Commands
 
@@ -20,12 +20,12 @@
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
 - `harness stop --story <slug> --motive 4|7 --detail "<text>"` records the stop of one story of the run and skips the stories that depend on it, directly or not. Exit 1 when the story is not in the run or the motive is not 4 or 7.
 - `harness finish` sets the end marker, removes the run key and deletes a run-only file.
-- `rbc run start <target> [--reset]` is a subcommand of `rbc`, not of `harness`. It writes the run key before `harness write` and prints `created <id>` or `resumed <id>`. The run key of another target is replaced when its run reads over, or on `--reset`, and `closed <id> <target>` is printed first; otherwise exit 5, nothing written. A run reads over when the file holds a state of its target with the end marker, a valid run stop, or stories and none `running`. Without a state file it writes a run-only file.
+- `vanadium run start <target> [--reset]` is a subcommand of `vanadium`, not of `harness`. It writes the run key before `harness write` and prints `created <id>` or `resumed <id>`. The run key of another target is replaced when its run reads over, or on `--reset`, and `closed <id> <target>` is printed first; otherwise exit 5, nothing written. A run reads over when the file holds a state of its target with the end marker, a valid run stop, or stories and none `running`. Without a state file it writes a run-only file.
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
 - `harness check resolved <story path>` checks that the story has resolved its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
-- `harness check clean [--target <path>[,<path>…]] [--classify]` lists the tracked files that differ from HEAD, one path per line (exit 1), nothing when the tree is clean (exit 0). Untracked and ignored files never count. With `--target`, the Compound documents under the given paths are tolerated: a story target tolerates its story, brainstorm, design and fix documents; an epic target tolerates those of the epic, plus the epic and bulk documents. Any other dirty path is listed. With `--classify`, each line is `<class> <path>`, class `target`, `epic:<slug>`, `story:<slug>` or `other` (an unmerged path is `other`); a detached HEAD or a merge, rebase, cherry-pick or revert in progress prints only `unsafe <reason>` lines, exit 1. It reads git and the file system.
+- `harness check clean [--target <path>[,<path>…]] [--classify]` lists the tracked files that differ from HEAD, one path per line (exit 1), nothing when the tree is clean (exit 0). Untracked and ignored files never count. With `--target`, the Vanadium documents under the given paths are tolerated: a story target tolerates its story, brainstorm, design and fix documents; an epic target tolerates those of the epic, plus the epic and bulk documents. Any other dirty path is listed. With `--classify`, each line is `<class> <path>`, class `target`, `epic:<slug>`, `story:<slug>` or `other` (an unmerged path is `other`); a detached HEAD or a merge, rebase, cherry-pick or revert in progress prints only `unsafe <reason>` lines, exit 1. It reads git and the file system.
 - `harness check tree --before <commit> --after <commit>` compares the trees of two commits and prints the differing paths, sorted. It writes nothing.
 - `harness check permissions` compares the allow and deny rules of `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`), `.claude/settings.json` and `.claude/settings.local.json` with `hooks/permissions.template.json`. It prints one line per missing rule or extra allow on `git push`, exit 1 when there is one, and writes nothing.
 - `harness check gate [--epic <path>] [--wait <seconds>]` evaluates the merge gate on HEAD, see Merge gate. It writes nothing.
@@ -52,7 +52,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - 2: not in a git repository, for `write`, `stop`, `finish` and `bump`.
 - 3: no state file, for `read`.
 - 4: write failure, or the file is locked by another writer.
-- 5: the run key of another target refuses `write` or `rbc run start`.
+- 5: the run key of another target refuses `write` or `vanadium run start`.
 
 `check resolved` has its own codes:
 
@@ -95,7 +95,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - `attempts`: one `{bug, round, model, changed, at}` per accepted `attempt`, `at` in RFC 3339.
 - `stop`: `null` or `{ "motive": 1..7, "detail": "<text>" }`.
 - `finished`: end marker. The push guard turns off on it.
-- `run`: `{ "id": "<run id>", "target": "<target>" }`, written by `rbc run start`, absent outside a run. A file holding only `run` is a run-only file: `write`, `read` and the guards read it as no state. `write` keeps the key as found.
+- `run`: `{ "id": "<run id>", "target": "<target>" }`, written by `vanadium run start`, absent outside a run. A file holding only `run` is a run-only file: `write`, `read` and the guards read it as no state. `write` keeps the key as found.
 
 Values written by each preset:
 

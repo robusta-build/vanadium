@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
 func overridden() config.Config {
@@ -52,10 +52,10 @@ func fixed(c config.Config) func(string) (config.Config, error) {
 }
 
 func TestLevelsTableRows(t *testing.T) {
-	want := "Agent levels (rbc.yaml). On each Agent call, pass `model` and `effort` from this table; for an agent with no row, pass the model and effort of the session.\n" +
-		"- rbc:bsman: model fable, effort max\n" +
-		"- rbc:docman: model of the session, effort low\n" +
-		"- rbc:storyman: model opus, no effort (pass none)\n" +
+	want := "Agent levels (vanadium.yaml). On each Agent call, pass `model` and `effort` from this table; for an agent with no row, pass the model and effort of the session.\n" +
+		"- vanadium:bsman: model fable, effort max\n" +
+		"- vanadium:docman: model of the session, effort low\n" +
+		"- vanadium:storyman: model opus, no effort (pass none)\n" +
 		"Other agents: model and effort of the session."
 	if got := levelsTable(overridden()); got != want {
 		t.Fatalf("got\n%s", got)
@@ -81,7 +81,7 @@ func TestSessionStartWithoutOverrideAddsNothing(t *testing.T) {
 	}
 }
 
-func TestInvalidRbcYamlWarnsAndInjectsNoTable(t *testing.T) {
+func TestInvalidVanadiumYamlWarnsAndInjectsNoTable(t *testing.T) {
 	bad := func(string) (config.Config, error) {
 		return config.Config{}, &config.KeyError{Key: "budgets.minutes", Value: "-1", Reason: "must be an integer >= 0"}
 	}
@@ -89,7 +89,7 @@ func TestInvalidRbcYamlWarnsAndInjectsNoTable(t *testing.T) {
 	if !strings.Contains(contextOf(out), "routine body") || strings.Contains(contextOf(out), "Agent levels") {
 		t.Fatalf("%q", contextOf(out))
 	}
-	if out["systemMessage"] != "rbc.yaml: budgets.minutes: -1: must be an integer >= 0; agent levels not injected" {
+	if out["systemMessage"] != "vanadium.yaml: budgets.minutes: -1: must be an integer >= 0; agent levels not injected" {
 		t.Fatalf("%v", out["systemMessage"])
 	}
 	_, sub := runEvent(t, levelsDeps(t, nil, bad), `{"hook_event_name":"SubagentStart","agent_id":"a","agent_type":"general-purpose","cwd":"`+t.TempDir()+`"}`)
@@ -111,7 +111,7 @@ func TestTableOverTheCapIsDroppedWithAWarning(t *testing.T) {
 func TestSubagentStartCarriesTheTableWithoutStateFile(t *testing.T) {
 	d := levelsDeps(t, nil, fixed(overridden()))
 	_, out := runEvent(t, d, `{"hook_event_name":"SubagentStart","agent_id":"a","agent_type":"general-purpose","cwd":"`+t.TempDir()+`"}`)
-	if !strings.HasPrefix(contextOf(out), "Agent levels (rbc.yaml)") {
+	if !strings.HasPrefix(contextOf(out), "Agent levels (vanadium.yaml)") {
 		t.Fatalf("%v", out)
 	}
 	_, none := runEvent(t, levelsDeps(t, nil, fixed(config.Config{})), `{"hook_event_name":"SubagentStart","agent_id":"a","agent_type":"x"}`)
@@ -128,7 +128,7 @@ func TestTableReadsTheFileAtEachEvent(t *testing.T) {
 		t.Fatal("first call")
 	}
 	cur = overridden()
-	if _, out := runEvent(t, d, stdin); !strings.Contains(contextOf(out), "rbc:bsman") {
+	if _, out := runEvent(t, d, stdin); !strings.Contains(contextOf(out), "vanadium:bsman") {
 		t.Fatal("edited file not read")
 	}
 }

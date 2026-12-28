@@ -2,6 +2,9 @@
 //
 // Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-43
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-03
 package cli
 
 import (
@@ -29,12 +32,12 @@ func Dispatch(commands []Command, args []string, stdio Stdio) int {
 				return c.Run(args[1:], stdio)
 			}
 		}
-		fmt.Fprintf(stdio.Err, "rbc: unknown subcommand %q\n", args[0])
+		fmt.Fprintf(stdio.Err, "vanadium: unknown subcommand %q\n", args[0])
 	}
 	names := make([]string, len(commands))
 	for i, c := range commands {
 		names[i] = c.Name()
 	}
-	fmt.Fprintf(stdio.Err, "usage: rbc <subcommand> [args]\nsubcommands: %s\n", strings.Join(names, ", "))
+	fmt.Fprintf(stdio.Err, "usage: vanadium <subcommand> [args]\nsubcommands: %s\n", strings.Join(names, ", "))
 	return 1
 }

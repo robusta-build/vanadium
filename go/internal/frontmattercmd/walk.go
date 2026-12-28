@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/vanadium/go/internal/frontmatter"
 )
 
 type document struct {

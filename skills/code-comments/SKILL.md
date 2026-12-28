@@ -1,6 +1,6 @@
 ---
 name: code-comments
-description: Rules for comments in code, against AI comment slop. The code explains itself; comments are limited to a header on each package's entry file (design reference and requirement IDs), a one-liner on each public function, and rare exceptions inside code — an algorithm or optimisation choice, a TODO where the code falls short of a good design, a scenario comment on a complex test. Language-agnostic. Two modes — write and review. Used by the Compound framework.
+description: Rules for comments in code, against AI comment slop. The code explains itself; comments are limited to a header on each package's entry file (design reference and requirement IDs), a one-liner on each public function, and rare exceptions inside code — an algorithm or optimisation choice, a TODO where the code falls short of a good design, a scenario comment on a complex test. Language-agnostic. Two modes — write and review. Used by the Vanadium framework.
 ---
 
 # code-comments — the code explains itself
@@ -65,6 +65,6 @@ Something badly done is not justified: it gets a `TODO`, or it gets fixed.
 - write — apply the rules while writing code. Every change to a package updates its header in the same change: add the `Design:` line of the design file being implemented and its `R-`, remove the `R-` a newer design file redefines. Every public function added or changed gets its one-liner in the same change.
 - review — read-only. For each offending comment: its location, the rule it breaks, and "delete" or a rewrite. End with a count per rule, and list the package entry files missing their header.
 
-## In Compound
+## In Vanadium
 
 Loaded by tddman and codebot before writing code: they update the headers of the packages they touch as they write. A change without code refreshes no header. The design file is the feature's `*.design.md`; the requirement IDs are its `R-<INFIX>-n`.

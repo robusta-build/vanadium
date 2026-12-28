@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
-	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
-	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/frontmatter"
+	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
 // Variants of the frozen corpus are built by the test with frontmatter.Stringify, never stored: the same

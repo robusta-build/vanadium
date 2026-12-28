@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
 )
 
 // `--if-exists` on `resolve` and on a gathering.

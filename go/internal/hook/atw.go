@@ -8,14 +8,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 const (
-	bossType         = "rbc:boss"
-	compoundPrefix   = "rbc:"
+	bossType         = "vanadium:boss"
+	pluginPrefix     = "vanadium:"
 	handbackTool     = "SubagentHandback"
 	questionTool     = "AskUserQuestion"
 	budgetStopDetail = "budget de relances épuisé"
@@ -27,7 +27,7 @@ type Caller int
 const (
 	MainSession Caller = iota
 	Boss
-	CompoundAgent
+	PluginAgent
 	Other
 )
 
@@ -68,8 +68,8 @@ func classify(ev Event) Caller {
 		return MainSession
 	case ev.AgentType == bossType:
 		return Boss
-	case strings.HasPrefix(ev.AgentType, compoundPrefix):
-		return CompoundAgent
+	case strings.HasPrefix(ev.AgentType, pluginPrefix):
+		return PluginAgent
 	}
 	return Other
 }
@@ -77,7 +77,7 @@ func classify(ev Event) Caller {
 func runGuards(stdio cli.Stdio, deps Deps, ev Event) int {
 	verdict, err := decide(deps, ev)
 	if err != nil {
-		fmt.Fprintf(stdio.Err, "rbc hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
+		fmt.Fprintf(stdio.Err, "vanadium hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
 		verdict = Verdict{}
 	}
 	var warning string
@@ -266,9 +266,9 @@ func atwQuestion(ev Event, scope Scope) (Verdict, error) {
 	return Verdict{Block: true, Reason: questionReason(scope.Root), Decision: &trace.Decision{Guard: trace.AtwQuestion, Reason: trace.Question, Blocked: true}}, nil
 }
 
-// atwStatus refuses the report of a Compound sub-agent that does not end with a status block.
+// atwStatus refuses the report of a plugin agent that does not end with a status block.
 func atwStatus(ev Event, scope Scope) (Verdict, error) {
-	if !scope.State.Enforced() || scope.Caller != CompoundAgent {
+	if !scope.State.Enforced() || scope.Caller != PluginAgent {
 		return Verdict{}, nil
 	}
 	var report string
@@ -296,7 +296,7 @@ func stopCommand(root, goos string) string { return harnessStop(root, goos, "") 
 func storyStopCommand(root, goos string) string { return harnessStop(root, goos, "--story <story> ") }
 
 func harnessStop(root, goos, story string) string {
-	base := strings.ReplaceAll(root, `\`, "/") + "/go/bin/rbc"
+	base := strings.ReplaceAll(root, `\`, "/") + "/go/bin/vanadium"
 	if goos == "windows" {
 		return "& " + base + ".exe harness stop " + story + "--motive <n> --detail \"<text>\""
 	}

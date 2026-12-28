@@ -17,8 +17,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
-	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/vanadium/go/internal/frontmatter"
+	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
 // FixEntry is one entry of a fix document; Line is the 1-based line of its head.

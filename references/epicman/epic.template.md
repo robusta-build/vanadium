@@ -1,6 +1,6 @@
 # Template — epic
 
-Owner: `rbc:epicman`. The agent reads this file at every write and never copies it.
+Owner: `vanadium:epicman`. The agent reads this file at every write and never copies it.
 
 - Mandatory: Feature Statement, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
@@ -9,7 +9,7 @@ Owner: `rbc:epicman`. The agent reads this file at every write and never copies 
 - `version`: the current version of the epic. `dependsOn`: the epic ids separated by `, `, omitted when empty, never an empty value.
 - Done and To do are always two separate sections, never a mixed checkbox list. The epic is an index: no `## Stories of the epic`, no delivery history.
 
-The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`, except the headers that file lists in §Shared: they are copied verbatim, never translated.
+The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/headers.md`, except the headers that file lists in §Shared: they are copied verbatim, never translated.
 
 ---- Start of the template
 
@@ -33,7 +33,7 @@ dependsOn: <epic ids>
 
 ## Boundaries
 
-<Mandatory. The boundaries the epic crosses, in the format of the `rbc:boundaries` skill (load it before writing), at sketch zoom by default, opened by the LikeC4 figure, tagged elements naming their stories. No mapping imposed between the epic and a module.>
+<Mandatory. The boundaries the epic crosses, in the format of the `vanadium:boundaries` skill (load it before writing), at sketch zoom by default, opened by the LikeC4 figure, tagged elements naming their stories. No mapping imposed between the epic and a module.>
 
 
 ## Done
@@ -54,7 +54,7 @@ dependsOn: <epic ids>
 
 ## Open Questions & Gaps
 
-<Optional. The arbitrations still open at epic level, in the format of the `rbc:open-question` skill (an RLOQ's `Answer:` born empty, answered by the human or, in atw, by boss — never an inline marker). A settled question migrates to Structuring decisions.>
+<Optional. The arbitrations still open at epic level, in the format of the `vanadium:open-question` skill (an RLOQ's `Answer:` born empty, answered by the human or, in atw, by boss — never an inline marker). A settled question migrates to Structuring decisions.>
 
 ## Out of scope
 

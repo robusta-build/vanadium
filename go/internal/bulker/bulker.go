@@ -20,13 +20,22 @@
 //
 // Design: features/frontmatter/bulker-show/bulker-show.design.md
 // Requirements: R-BULKER_SHOW-01, R-BULKER_SHOW-02, R-BULKER_SHOW-03, R-BULKER_SHOW-21, R-BULKER_SHOW-22, R-BULKER_SHOW-23, R-BULKER_SHOW-24, R-BULKER_SHOW-41, R-BULKER_SHOW-42, R-BULKER_SHOW-43, R-BULKER_SHOW-61, R-BULKER_SHOW-62, R-BULKER_SHOW-63, R-BULKER_SHOW-81
+//
+// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Requirements: R-PLUGIN_NAMES-42
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-61, R-EXECUTABLE_FORMATS-62, R-EXECUTABLE_FORMATS-63, R-EXECUTABLE_FORMATS-64
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-42
 package bulker
 
 import (
 	"os"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
+	vanadiumversion "github.com/robusta-build/vanadium/go/internal/version"
 )
 
 // Form names a form of the bulk: the YAML form <epic>.bulk.yaml or the Markdown form <epic>.bulk.md.
@@ -37,11 +46,11 @@ const (
 	FormMarkdown Form = "markdown"
 )
 
-// Options of one run. Cwd anchors the project boundary; Today is the Markdown Last update; Version is the rbc of the YAML form.
+// Options of one run. Cwd anchors the project boundary; Today is the Markdown Last update; Version is the version key of the YAML form.
 type Options struct {
 	Cwd     string
 	Today   string // YYYY-MM-DD
-	Version string // "" takes rbcversion.Current()
+	Version string // "" takes vanadiumversion.Current()
 	DryRun  bool
 	// IfExists makes Gather and Resolve return at once when no form is on disk, and lets Gather name no form.
 	IfExists bool
@@ -111,7 +120,7 @@ func newRunner(opts Options) runner {
 	}
 	version := opts.Version
 	if version == "" {
-		version = rbcversion.Current()
+		version = vanadiumversion.Current()
 	}
 	return runner{env: hostEnv(cwd), today: today, version: version, dryRun: opts.DryRun, ifExists: opts.IfExists}
 }

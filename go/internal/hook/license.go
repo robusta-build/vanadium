@@ -6,14 +6,16 @@ import (
 )
 
 const (
-	alphabet      = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-	licensePrefix = "RBC"
-	totalLength   = 19
-	freeVersion   = "This is the free version, for noncommercial use. Commercial license: https://robusta.build"
+	alphabet    = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	bodyOffset  = 3
+	totalLength = 19
+	freeVersion = "This is the free version, for noncommercial use. Commercial license: https://robusta.build"
 )
 
+const licensePrefix = "VAN"
+
 var reasonWords = map[string]string{
-	"prefix":    "it does not start with RBC",
+	"prefix":    "it does not start with " + licensePrefix,
 	"length":    "wrong number of characters",
 	"character": "a character outside 0-9 and A-Z",
 	"check":     "wrong check character",
@@ -63,7 +65,7 @@ func readLicense(raw string) licenseState {
 	if len([]rune(number)) != totalLength {
 		return licenseState{"refused", "length"}
 	}
-	tail := number[len(licensePrefix):]
+	tail := number[bodyOffset:]
 	for _, r := range tail {
 		if strings.IndexRune(alphabet, r) < 0 {
 			return licenseState{"refused", "character"}
@@ -89,7 +91,7 @@ func interactive(env Env) bool {
 
 func reminderText(state licenseState) string {
 	if state.kind == "refused" {
-		return "rbc: the configured license number is refused (" + reasonWords[state.reason] + "). " + freeVersion
+		return "vanadium: the configured license number is refused (" + reasonWords[state.reason] + "). " + freeVersion
 	}
-	return "rbc is the free version, for noncommercial use. Commercial license: https://robusta.build"
+	return "Vanadium is the free version, for noncommercial use. Commercial license: https://robusta.build"
 }

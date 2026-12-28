@@ -1,12 +1,14 @@
 {
   "name": "robusta-build",
   "description": "Claude Code plugins of Robusta Build.",
-  "owner": { "name": "Robusta Build" },
+  "owner": {
+    "name": "Robusta Build"
+  },
   "plugins": [
     {
-      "name": "rbc",
+      "name": "vanadium",
       "source": "./",
-      "description": "Compound, the documentation-first workflow of Robusta Build: its agents and the shared skills."
+      "description": "Vanadium, the documentation-first workflow of Robusta Build: its agents and the shared skills."
     }
   ]
 }

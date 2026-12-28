@@ -1,6 +1,6 @@
 convert takes an <epic>.bulk.md or an <epic>.bulk.yaml, got a.epic.md
 
-bulker — the Compound bulk round trip, as a deterministic command
+bulker — the Vanadium bulk round trip, as a deterministic command
 
   bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
   bulker show <target>                                                       print the YAML bulk on stdout and the JSON report on stderr

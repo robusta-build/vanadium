@@ -9,9 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 type auditEnv struct {
@@ -20,15 +21,15 @@ type auditEnv struct {
 	data    string
 }
 
-func newAuditEnv(t *testing.T, rbcYaml string) *auditEnv {
+func newAuditEnv(t *testing.T, configYaml string) *auditEnv {
 	t.Helper()
 	project := filepath.Join(t.TempDir(), "shop")
 	if err := os.MkdirAll(filepath.Join(project, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	e := &auditEnv{t, project, filepath.Join(t.TempDir(), "data")}
-	if rbcYaml != "" {
-		if err := os.WriteFile(filepath.Join(project, "rbc.yaml"), []byte(rbcYaml), 0o644); err != nil {
+	if configYaml != "" {
+		if err := os.WriteFile(filepath.Join(project, "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -66,7 +67,7 @@ func (e *auditEnv) fireWith(event map[string]any, env map[string]string) (int, s
 
 func (e *auditEnv) lines() []map[string]any {
 	e.t.Helper()
-	files, _ := filepath.Glob(filepath.Join(e.data, "rbc-audit", "*.jsonl"))
+	files, _ := filepath.Glob(filepath.Join(e.data, "vanadium-audit", "*.jsonl"))
 	var out []map[string]any
 	for _, f := range files {
 		raw, _ := os.ReadFile(f)
@@ -132,7 +133,7 @@ func TestAuditTurnedOnBetweenTwoEvents(t *testing.T) {
 	if len(e.lines()) != 0 {
 		t.Fatal("line while off")
 	}
-	_ = os.WriteFile(filepath.Join(e.project, "rbc.yaml"), []byte("audit: true\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(e.project, "vanadium.yaml"), []byte("audit: true\n"), 0o644)
 	e.fire(map[string]any{"hook_event_name": "Stop"})
 	if len(e.lines()) != 1 {
 		t.Fatal("no line once on")
@@ -181,7 +182,7 @@ func TestAuditStopQuestionPermission(t *testing.T) {
 }
 
 func TestAuditRelaunch(t *testing.T) {
-	for prompt, want := range map[string]string{"LGTM": "lgtm", " ok ": "ok", "lfg\n": "lfg", "commit": "commit", "lgtm merci": "", "ok.": "", "/rbc:boss": ""} {
+	for prompt, want := range map[string]string{"LGTM": "lgtm", " ok ": "ok", "lfg\n": "lfg", "commit": "commit", "lgtm merci": "", "ok.": "", "/vanadium:boss": ""} {
 		e := newAuditEnv(t, "audit: true\n")
 		e.fire(map[string]any{"hook_event_name": "UserPromptSubmit", "prompt": prompt})
 		ls := e.lines()
@@ -203,10 +204,10 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 	_ = os.MkdirAll(story, 0o755)
 	_ = os.MkdirAll(filepath.Join(e.project, "features", "e-1"), 0o755)
 	cases := []struct{ agent, prompt, verb, target any }{
-		{"rbc:storyman", "Mode: atw\nrbc:storyman submit login", "submit", "login"},
-		{"rbc:storyman", "rbc:storyman land login", "submit", "login"},
-		{"rbc:epicman", "rbc:epicman refresh e-1", "create", "e-1"},
-		{"rbc:designman", "rbc:designman features/login/login.story.md", "create", "features/login/login.story.md"},
+		{"vanadium:storyman", "Mode: atw\nvanadium:storyman submit login", "submit", "login"},
+		{"vanadium:storyman", "vanadium:storyman land login", "submit", "login"},
+		{"vanadium:epicman", "vanadium:epicman refresh e-1", "create", "e-1"},
+		{"vanadium:designman", "vanadium:designman features/login/login.story.md", "create", "features/login/login.story.md"},
 		{"Explore", "look around", nil, nil},
 		{"Explore", "Explore the auth module", nil, nil},
 		{"codeman", "Implement it with codeman.", nil, nil},
@@ -220,7 +221,7 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 		}
 	}
 	e.data = filepath.Join(t.TempDir(), "d")
-	e.fire(toolEv("Agent", map[string]any{"subagent_type": "rbc:storyman", "prompt": "rbc:storyman update login"}))
+	e.fire(toolEv("Agent", map[string]any{"subagent_type": "vanadium:storyman", "prompt": "vanadium:storyman update login"}))
 	if l := e.one(); l["feature"] != "login" {
 		t.Errorf("feature: %v", l)
 	}
@@ -228,26 +229,26 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 
 func TestAuditCallCarriesTheAgentIDAndNoRunWithoutARunKey(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
-	ev := toolEv("Agent", map[string]any{"subagent_type": "rbc:tddman", "prompt": "rbc:tddman x"})
+	ev := toolEv("Agent", map[string]any{"subagent_type": "vanadium:tddman", "prompt": "vanadium:tddman x"})
 	ev["tool_response"] = map[string]any{"agentId": "af81"}
 	ev["agent_id"] = "bossrun1"
-	ev["agent_type"] = "rbc:boss"
+	ev["agent_type"] = "vanadium:boss"
 	e.fire(ev)
 	l := e.one()
-	if l["agentId"] != "af81" || l["launcher"] != "rbc:boss" || l["run"] != nil {
+	if l["agentId"] != "af81" || l["launcher"] != "vanadium:boss" || l["run"] != nil {
 		t.Fatalf("%v", l)
 	}
 }
 
 func TestAuditMessage(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
-	e.fire(toolEv("SendMessage", map[string]any{"to": "rbc:reviewbot", "message": "private text"}))
-	if l := e.one(); l["kind"] != "message" || l["agent"] != "rbc:reviewbot" {
+	e.fire(toolEv("SendMessage", map[string]any{"to": "vanadium:reviewbot", "message": "private text"}))
+	if l := e.one(); l["kind"] != "message" || l["agent"] != "vanadium:reviewbot" {
 		t.Fatalf("%v", l)
 	}
 }
 
-func TestAuditWriteOfACompoundDocumentByTheMainAgent(t *testing.T) {
+func TestAuditWriteOfAVanadiumDocumentByTheMainAgent(t *testing.T) {
 	doc := func(e *auditEnv) string { return filepath.Join(e.project, "features", "login", "login.story.md") }
 	cases := map[string]struct {
 		old, new string
@@ -277,7 +278,7 @@ func TestAuditWriteOfACompoundDocumentByTheMainAgent(t *testing.T) {
 func TestAuditNoWriteLineForASubagentOrAnotherFile(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
 	sub := toolEv("Edit", map[string]any{"file_path": filepath.Join(e.project, "a.story.md"), "old_string": "a", "new_string": "b"})
-	sub["agent_id"], sub["agent_type"] = "x1", "rbc:storyman"
+	sub["agent_id"], sub["agent_type"] = "x1", "vanadium:storyman"
 	e.fire(sub)
 	e.fire(toolEv("Edit", map[string]any{"file_path": filepath.Join(e.project, "main.go"), "old_string": "a", "new_string": "b"}))
 	if len(e.lines()) != 0 {
@@ -338,14 +339,17 @@ func TestAuditGit(t *testing.T) {
 func TestAuditBulker(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
 	cases := []struct{ command, mode, target string }{
-		{"rbc bulker my-epic", "gather", "my-epic"},
-		{"rbc bulker resolve features/my-epic", "resolve", "my-epic"},
-		{"rbc bulker refresh features/my-epic/my-epic.epic.md", "gather", "my-epic"},
-		{"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker resolve features/e/e.bulk.md", "resolve", "e"},
-		{"rbc bulker resolve my-epic.bulk.md", "resolve", "shop"},
-		{"rbc bulker --dry-run e", "", ""},
-		{"rbc bulker --help", "", ""},
-		{"rbc bulker", "", ""},
+		{"vanadium bulker my-epic", "gather", "my-epic"},
+		{"vanadium bulker resolve features/my-epic", "resolve", "my-epic"},
+		{"vanadium bulker refresh features/my-epic/my-epic.epic.md", "gather", "my-epic"},
+		{"${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker resolve features/e/e.bulk.md", "resolve", "e"},
+		{"vanadium bulker resolve my-epic.bulk.md", "resolve", "shop"},
+		{"vanadium bulker --dry-run e", "", ""},
+		{"vanadium bulker --help", "", ""},
+		{"vanadium bulker", "", ""},
+		{"/opt/tools/Vanadium.exe bulker my-epic", "gather", "my-epic"},
+		{"/old/plugin/go/bin/" + formernames.Abbrev() + " bulker resolve features/e/e.bulk.md", "", ""},
+		{formernames.Abbrev() + " bulker my-epic", "", ""},
 	}
 	for _, c := range cases {
 		e.data = filepath.Join(t.TempDir(), "d")
@@ -363,11 +367,22 @@ func TestAuditBulker(t *testing.T) {
 	}
 }
 
+func TestAFormerFileAloneTurnsNoAuditOn(t *testing.T) {
+	e := newAuditEnv(t, "")
+	if err := os.WriteFile(filepath.Join(e.project, formernames.Abbrev()+".yaml"), []byte("audit: true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e.fire(bashEv("git commit -m x"))
+	if ls := e.lines(); len(ls) != 0 {
+		t.Fatalf("journaled: %v", ls)
+	}
+}
+
 func TestAuditBulkerBareFileNameTakesTheFolderOfTheCd(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
 	dir := filepath.Join(e.project, "features", "e")
 	_ = os.MkdirAll(dir, 0o755)
-	e.fire(bashEv("cd " + dir + " && rbc bulker resolve e.bulk.md"))
+	e.fire(bashEv("cd " + dir + " && vanadium bulker resolve e.bulk.md"))
 	if l := e.one(); l["target"] != "e" || l["agent"] != "resolve" {
 		t.Fatalf("%v", l)
 	}
@@ -379,7 +394,7 @@ func TestAuditPrivacy(t *testing.T) {
 	e.fire(map[string]any{"hook_event_name": "UserPromptSubmit", "prompt": "lgtm SECRETWORDS"})
 	e.fire(toolEv("SendMessage", map[string]any{"to": "a", "message": "SECRETWORDS"}))
 	e.fire(toolEv("Agent", map[string]any{"subagent_type": "a", "prompt": "a SECRETWORDS"}))
-	files, _ := filepath.Glob(filepath.Join(e.data, "rbc-audit", "*"))
+	files, _ := filepath.Glob(filepath.Join(e.data, "vanadium-audit", "*"))
 	for _, f := range files {
 		raw, _ := os.ReadFile(f)
 		if bytes.Contains(raw, []byte("SECRET")) {

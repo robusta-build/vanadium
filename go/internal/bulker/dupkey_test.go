@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
 )
 
 // FIX-AGENTITERTHREE-4: a story and its brainstorm carry the same pending key, as after a copying `update with brainstorm`.

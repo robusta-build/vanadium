@@ -9,29 +9,31 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func str(s string) *string { return &s }
 
 func sample(at time.Time) Line {
-	return Line{Kind: KindGit, At: at, Project: "/p", Session: "s1", Agent: str("commit"), Launcher: "rbc:boss", Run: str("a7c3")}
+	return Line{Kind: KindGit, At: at, Project: "/p", Session: "s1", Agent: str("commit"), Launcher: "vanadium:boss", Run: str("a7c3")}
 }
 
 func TestAppendWritesOneOrderedLineInTheMonthFile(t *testing.T) {
 	dir := t.TempDir()
 	at := time.Date(2026, 12, 12, 10, 41, 7, 512e6, time.FixedZone("", 3600))
 	j := Open(dir, "0.1.0-rc.3")
-	if _, err := os.Stat(filepath.Join(dir, "rbc-audit")); err == nil {
+	if _, err := os.Stat(filepath.Join(dir, "vanadium-audit")); err == nil {
 		t.Fatal("Open touched the disk")
 	}
 	if err := j.Append(sample(at)); err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "rbc-audit", "2026-12.jsonl"))
+	raw, err := os.ReadFile(filepath.Join(dir, "vanadium-audit", "2026-12.jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"v":"0.1.0-rc.3","at":"2026-12-12T10:41:07.512+01:00","project":"/p","session":"s1","kind":"git","agent":"commit","verb":null,"target":null,"feature":null,"launcher":"rbc:boss","run":"a7c3","agentId":null}` + "\n"
+	want := `{"v":"0.1.0-rc.3","at":"2026-12-12T10:41:07.512+01:00","project":"/p","session":"s1","kind":"git","agent":"commit","verb":null,"target":null,"feature":null,"launcher":"vanadium:boss","run":"a7c3","agentId":null}` + "\n"
 	if string(raw) != want {
 		t.Fatalf("got  %q\nwant %q", raw, want)
 	}
@@ -42,7 +44,7 @@ func TestFirstLineOfANewMonthCreatesItsFileBesideTheOld(t *testing.T) {
 	j := Open(dir, "v")
 	_ = j.Append(sample(time.Date(2026, 11, 30, 23, 0, 0, 0, time.UTC)))
 	_ = j.Append(sample(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)))
-	entries, _ := os.ReadDir(filepath.Join(dir, "rbc-audit"))
+	entries, _ := os.ReadDir(filepath.Join(dir, "vanadium-audit"))
 	if len(entries) != 2 || entries[0].Name() != "2026-11.jsonl" || entries[1].Name() != "2026-12.jsonl" {
 		t.Fatalf("%v", entries)
 	}
@@ -55,7 +57,7 @@ func TestALineOf4096BytesOrMoreIsRefusedAndNothingIsWritten(t *testing.T) {
 	if err := Open(dir, "v").Append(l); !errors.Is(err, ErrTooLong) {
 		t.Fatalf("got %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "rbc-audit")); err == nil {
+	if _, err := os.Stat(filepath.Join(dir, "vanadium-audit")); err == nil {
 		t.Fatal("folder created for a refused line")
 	}
 }
@@ -80,7 +82,7 @@ func TestParallelAppendsLeaveEveryLineWhole(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-	raw, _ := os.ReadFile(filepath.Join(dir, "rbc-audit", "2026-12.jsonl"))
+	raw, _ := os.ReadFile(filepath.Join(dir, "vanadium-audit", "2026-12.jsonl"))
 	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
 	if len(lines) != 40 {
 		t.Fatalf("%d lines", len(lines))
@@ -105,7 +107,7 @@ func appended(t *testing.T, l Line) string {
 	if err := Open(dir, "v").Append(l); err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "rbc-audit", l.At.Format("2006-01")+".jsonl"))
+	raw, err := os.ReadFile(filepath.Join(dir, "vanadium-audit", l.At.Format("2006-01")+".jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,8 +135,8 @@ func TestARunningLineWritesEmptyListsAndTheKeptTaskFields(t *testing.T) {
 	if !strings.Contains(got, `"active":[]`) || !strings.Contains(got, `"tasks":[]`) {
 		t.Fatalf("got %s", got)
 	}
-	got = appended(t, Line{Kind: KindRunning, At: at, Active: []ActiveAgent{{"a1", "rbc:tddman"}}, Tasks: []Task{{"t1", "local_agent", "running", "rbc:checkbot"}}})
-	if !strings.Contains(got, `"active":[{"agentId":"a1","agent":"rbc:tddman"}]`) || !strings.Contains(got, `"tasks":[{"id":"t1","type":"local_agent","status":"running","agentType":"rbc:checkbot"}]`) {
+	got = appended(t, Line{Kind: KindRunning, At: at, Active: []ActiveAgent{{"a1", "vanadium:tddman"}}, Tasks: []Task{{"t1", "local_agent", "running", "vanadium:checkbot"}}})
+	if !strings.Contains(got, `"active":[{"agentId":"a1","agent":"vanadium:tddman"}]`) || !strings.Contains(got, `"tasks":[{"id":"t1","type":"local_agent","status":"running","agentType":"vanadium:checkbot"}]`) {
 		t.Fatalf("got %s", got)
 	}
 }
@@ -146,5 +148,28 @@ func TestZeroValuesOfSecondsExitBlockedAndLoadAreWritten(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing %s in %s", want, got)
 		}
+	}
+}
+
+func TestALineWrittenUnderTheFormerPrefixIsNeverRewritten(t *testing.T) {
+	dir := t.TempDir()
+	at := time.Date(2026, 12, 27, 9, 0, 0, 0, time.UTC)
+	month := filepath.Join(dir, "vanadium-audit", "2026-12.jsonl")
+	former := `{"v":"0.1.0","at":"2026-12-26T09:00:00Z","project":"/p","session":"s0","kind":"call","agent":"` + formernames.Abbrev() + `:tddman","verb":null,"target":null,"feature":null,"launcher":"` + formernames.Abbrev() + `:boss","run":null,"agentId":null}` + "\n"
+	if err := os.MkdirAll(filepath.Dir(month), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(month, []byte(former), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Open(dir, "v").Append(sample(at)); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(month)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(raw), former) || !strings.Contains(string(raw[len(former):]), `"launcher":"vanadium:boss"`) {
+		t.Fatalf("%q", raw)
 	}
 }

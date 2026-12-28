@@ -1,12 +1,12 @@
 # Bulk — one-pass arbitration at epic level
 
-The bulk is a productivity tool, not a source of truth. Truth lives in the compound documents (story, brainstorm, design, epic); the bulk mirrors their pending Gaps and Open Questions so a human can arbitrate a whole epic in one pass, then it disappears. Its Markdown form is `<epic>.bulk.md`, in the epic folder (§Format).
+The bulk is a productivity tool, not a source of truth. Truth lives in the Vanadium documents (story, brainstorm, design, epic); the bulk mirrors their pending Gaps and Open Questions so a human can arbitrate a whole epic in one pass, then it disappears. Its Markdown form is `<epic>.bulk.md`, in the epic folder (§Format).
 
 ## Responsibilities
 
-- The `bulker` command reads the compound documents and writes the bulk, its sole writer, deletion included. Gathering (`bulker <target> --markdown`, or `bulker <target> --if-exists` for the resync of boss, which rebuilds the bulk on disk and creates none) never modifies a source document; `bulker resolve` copies each filled Answer into the empty `Answer:` line of its source entry, one edit per entry, then rebuilds the bulk on disk in the same run. The `rbc:bulkman` agent only resolves the target, runs it and reads the report back.
+- The `bulker` command reads the Vanadium documents and writes the bulk, its sole writer, deletion included. Gathering (`bulker <target> --markdown`, or `bulker <target> --if-exists` for the resync of boss, which rebuilds the bulk on disk and creates none) never modifies a source document; `bulker resolve` copies each filled Answer into the empty `Answer:` line of its source entry, one edit per entry, then rebuilds the bulk on disk in the same run. The `vanadium:bulkman` agent only resolves the target, runs it and reads the report back.
 - The owner agents resolve the answered entries of their own file and modify that file only: storyman for stories and brainstorms, designman for design docs, epicman for epic-level entries. The bulk is never an input; they never write it.
-- Nobody creates truth in the bulk: an entry is born in a compound document and is resolved there.
+- Nobody creates truth in the bulk: an entry is born in a Vanadium document and is resolved there.
 
 ## Authority rule
 
@@ -70,11 +70,11 @@ The complete grammar of the Markdown form: `${CLAUDE_PLUGIN_ROOT}/go/internal/bu
 ## Resolve rules
 
 - `bulker resolve` copies verbatim (`lgtm` stays `lgtm`), every document kind alike: question, Proposition and Rationale stay in the source, no decision line is written.
-- Apply an entry only if its Answer is filled in the bulk, its source Answer is empty, AND the bulk question still matches the source verbatim. A question that drifted in its source refuses the whole resolve, nothing written: gather again with `rbc:bulkman <epic>`, then re-read the question.
+- Apply an entry only if its Answer is filled in the bulk, its source Answer is empty, AND the bulk question still matches the source verbatim. A question that drifted in its source refuses the whole resolve, nothing written: gather again with `vanadium:bulkman <epic>`, then re-read the question.
 - Entries with an empty Answer are skipped: they stay pending in the bulk and in their source. A half-arbitrated bulk is a normal state.
-- Resolving follows the normal lifecycle, launched by the human or by `boss resolve`: the owner (`rbc:storyman resolve`, `rbc:designman resolve`, `rbc:epicman resolve`) carries each answered entry of its own document into the body and deletes the entry. The report of `bulker resolve` names the `resolve` to run per written document.
-- Brainstorm entries are resolved downstream: the brainstorm is a disposable one-shot, its truth returns to the story's Decisions (`## Décisions` / `## Decisions`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`) by default — or the epic's structuring decisions when the outcome constrains the epic beyond one story — never back into the .brainstorm.md. `bulker resolve` copies the Answer into the brainstorm like any source; storyman resolves it only when asked (`rbc:storyman update <feature> with brainstorm`, or `avec brainstorm`, same meaning).
+- Resolving follows the normal lifecycle, launched by the human or by `boss resolve`: the owner (`vanadium:storyman resolve`, `vanadium:designman resolve`, `vanadium:epicman resolve`) carries each answered entry of its own document into the body and deletes the entry. The report of `bulker resolve` names the `resolve` to run per written document.
+- Brainstorm entries are resolved downstream: the brainstorm is a disposable one-shot, its truth returns to the story's Decisions (`## Décisions` / `## Decisions`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/headers.md`) by default — or the epic's structuring decisions when the outcome constrains the epic beyond one story — never back into the .brainstorm.md. `bulker resolve` copies the Answer into the brainstorm like any source; storyman resolves it only when asked (`vanadium:storyman update <feature> with brainstorm`, or `avec brainstorm`, same meaning).
 
 ## Lifecycle
 
-Ephemeral. `rbc:bulkman <epic>` creates the bulk on demand. Every gathering and resolve rebuilds it: an entry leaves the bulk when its question is gone from its source or its source carries a filled Answer, and an empty bulk is deleted. Pending entries (Answer empty in the source) survive as many runs as needed. Right after a resolve, the bulk lists only entries with an empty Answer. A stale bulk is the worst state: when in doubt, run `rbc:bulkman <epic>` before answering.
+Ephemeral. `vanadium:bulkman <epic>` creates the bulk on demand. Every gathering and resolve rebuilds it: an entry leaves the bulk when its question is gone from its source or its source carries a filled Answer, and an empty bulk is deleted. Pending entries (Answer empty in the source) survive as many runs as needed. Right after a resolve, the bulk lists only entries with an empty Answer. A stale bulk is the worst state: when in doubt, run `vanadium:bulkman <epic>` before answering.

@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
 // StateFile is the name of the state file at the root of a worktree.
@@ -100,7 +100,7 @@ type State struct {
 	Run      *RunKey    `json:"run,omitempty"`
 }
 
-// RunKey identifies the `boss` run of a worktree: written by `rbc run start`, removed by `harness finish`.
+// RunKey identifies the `boss` run of a worktree: written by `vanadium run start`, removed by `harness finish`.
 type RunKey struct {
 	ID     string `json:"id"`
 	Target string `json:"target"`
@@ -176,7 +176,7 @@ func newConfiguredState(c config.Config, preset Preset, target string) State {
 	return s
 }
 
-// applyPreset sets presets, then settings, delivery.merge, delivery.tidy and budgets: default, rbc.yaml, preset.
+// applyPreset sets presets, then settings, delivery.merge, delivery.tidy and budgets: default, vanadium.yaml, preset.
 func applyPreset(s *State, c config.Config, preset Preset) {
 	s.Presets = []string{string(ATW)}
 	applyConfig(s, c)

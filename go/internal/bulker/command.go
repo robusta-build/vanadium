@@ -5,12 +5,12 @@ import (
 	"io"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
 const version = "0.7.0"
 
-const usage = `bulker — the Compound bulk round trip, as a deterministic command
+const usage = `bulker — the Vanadium bulk round trip, as a deterministic command
 
   bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
   bulker show <target>                                                       print the YAML bulk on stdout and the JSON report on stderr
@@ -47,7 +47,7 @@ Exit codes are the machine contract:
 type Command struct {
 	Cwd     string // "" reads the working directory
 	Today   string // "" takes the current UTC date
-	Version string // "" takes rbcversion.Current()
+	Version string // "" takes vanadiumversion.Current()
 }
 
 // Name returns "bulker".

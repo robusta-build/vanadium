@@ -8,16 +8,17 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 const craneEpic = "---\nepic: crane-watch\ninfix: CRANE_WATCH\n---\n# Epic : Watch the cranes\n\n## Feature Statement\n\nAs a dispatcher, I want…\n\n" +
 	"## Context\n\nFirst paragraph.\n\nSecond paragraph.\n\n## Open Questions & Gaps\n\n- OQ-CRANE_WATCH-1: Which crane first?\n- Answer:\n"
 
-const craneStory = "---\nrbc: 0.1.0-rc.3\ninfix: CRANE_FEED\n---\n# Story\n\n## Open Questions & Gaps\n\n" +
+const craneStory = "---\nvanadium: 0.1.0-rc.3\ninfix: CRANE_FEED\n---\n# Story\n\n## Open Questions & Gaps\n\n" +
 	"- OQ-CRANE_FEED-3: Which feed wins on a tie?\n- Proposition: The newest.\n- Rationale: Ties are rare.\n- Rloq: true\n- Route: storyman\n- Answer:\n"
 
-const craneYAML = `rbc: 0.1.0-rc.4
+const craneYAML = `vanadium: 0.1.0-rc.4
 epic: "crane-watch"
 infix: "CRANE_WATCH"
 title: "Watch the cranes"
@@ -37,7 +38,7 @@ questions:
     rationale: "Ties are rare."
     rloq: "true"
     route: "storyman"
-    rbc: 0.1.0-rc.3
+    vanadium: 0.1.0-rc.3
 `
 
 const craneMarkdown = "# Epic CRANE_WATCH\n\n**Last update:** 2026-08-08\n**Epic:** feat\n\n" +
@@ -45,7 +46,7 @@ const craneMarkdown = "# Epic CRANE_WATCH\n\n**Last update:** 2026-08-08\n**Epic
 	"### Epic OQ (feat.epic.md)\n\nOpen Questions:\n\n- OQ-CRANE_WATCH-1: Which crane first?\n- Answer:\n\n" +
 	"## Story CRANE_FEED\n\n### Story OQ (feat.story.md)\n\nOpen Questions:\n\n" +
 	"- OQ-CRANE_FEED-3: Which feed wins on a tie?\n- Proposition: The newest.\n- Rationale: Ties are rare.\n- Rloq: true\n- Route: storyman\n" +
-	"- Yaml: {rbc: 0.1.0-rc.3}\n- Answer:\n"
+	"- Yaml: {vanadium: 0.1.0-rc.3}\n- Answer:\n"
 
 func (f fixture) at(version string) bulker.Options {
 	o := f.opts()
@@ -80,7 +81,7 @@ func (f fixture) setYAMLAnswer(key, value string) {
 	text := f.read("feat.bulk.yaml")
 	at := strings.Index(text, `key: "`+key+`"`)
 	end := len(text)
-	for _, next := range []string{"\n    rbc:", "\n  - "} {
+	for _, next := range []string{"\n    vanadium:", "\n  - "} {
 		if i := strings.Index(text[at:], next); i >= 0 && at+i+1 < end {
 			end = at + i + 1
 		}
@@ -121,7 +122,7 @@ func TestAYamlGatheringWritesTheFlatTemplateFromTheEpicAndTheSources(t *testing.
 func TestTheYamlVersionDefaultsToTheExecutable(t *testing.T) {
 	f := cranes(t)
 	bulker.Gather(f.dir, yamlOnly, f.opts())
-	if !strings.HasPrefix(f.read("feat.bulk.yaml"), "rbc: 0.0.0-dev\n") {
+	if !strings.HasPrefix(f.read("feat.bulk.yaml"), "vanadium: 0.0.0-dev\n") {
 		t.Errorf("%s", f.read("feat.bulk.yaml"))
 	}
 }
@@ -280,7 +281,7 @@ func TestTheClientKeysSurviveAConversionRoundTripAndAnotherVersionWritesNothing(
 		t.Fatalf("%+v", toMarkdown)
 	}
 	md := f.read("feat.bulk.md")
-	for _, want := range []string{"**Epic:** feat\n**Yaml:** {project: HARBOR, module: CRANES, reviewer: \"nico\"}\n\n", "- Route: storyman\n- Yaml: {rbc: 0.1.0-rc.3, priority: 2}\n- Answer:\n", "- Proposition: The newest.\n"} {
+	for _, want := range []string{"**Epic:** feat\n**Yaml:** {project: HARBOR, module: CRANES, reviewer: \"nico\"}\n\n", "- Route: storyman\n- Yaml: {vanadium: 0.1.0-rc.3, priority: 2}\n- Answer:\n", "- Proposition: The newest.\n"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("markdown lacks %q\n%s", want, md)
 		}
@@ -295,7 +296,7 @@ func TestTheClientKeysSurviveAConversionRoundTripAndAnotherVersionWritesNothing(
 	if toYAML.ExitCode != 0 || toYAML.Bulk.Action != "unchanged" || toYAML.BulkYaml.Action != "written" {
 		t.Fatalf("%+v", toYAML)
 	}
-	eq(t, "yaml rebuilt from the markdown", f.read("feat.bulk.yaml"), strings.Replace(client, "rbc: 0.1.0-rc.4", "rbc: 0.2.0", 1))
+	eq(t, "yaml rebuilt from the markdown", f.read("feat.bulk.yaml"), strings.Replace(client, "vanadium: 0.1.0-rc.4", "vanadium: 0.2.0", 1))
 
 	before := snapshot(t, f.dir)
 	again := bulker.Convert(f.path("feat.bulk.yaml"), bulker.FormMarkdown, f.at("9.9.9"))
@@ -368,7 +369,7 @@ func TestAGatheringKeepsAnAnswerTypedInTheOtherForm(t *testing.T) {
 	if report.ExitCode != 0 || report.BulkYaml == nil || report.BulkYaml.Action != "unchanged" {
 		t.Fatalf("%+v", report)
 	}
-	if !strings.Contains(f.read("feat.bulk.md"), "- Yaml: {rbc: 0.1.0-rc.3}\n- Answer: The newest wins.\n") {
+	if !strings.Contains(f.read("feat.bulk.md"), "- Yaml: {vanadium: 0.1.0-rc.3}\n- Answer: The newest wins.\n") {
 		t.Errorf("%s", f.read("feat.bulk.md"))
 	}
 	if !strings.Contains(f.read("feat.bulk.yaml"), `answer: "The newest wins."`) {
@@ -481,7 +482,7 @@ func TestA01BulkIsRefusedNamingItsFormat(t *testing.T) {
 			want = 3
 		}
 		if r.ExitCode != want || len(r.Unparsable) != 1 || r.Unparsable[0].Path != f.path("feat.bulk.yaml") || r.Unparsable[0].Line != 1 ||
-			r.Unparsable[0].Reason != "bulk format 0.1 (bulkFormat: 1) is not read: rebuild the bulk with rbc bulker <target> --yaml" {
+			r.Unparsable[0].Reason != "bulk format 0.1 (bulkFormat: 1) is not read: rebuild the bulk with vanadium bulker <target> --yaml" {
 			t.Errorf("%s: %+v", name, r)
 		}
 	}
@@ -496,7 +497,7 @@ func TestAnUnreadableYamlFormWritesNothing(t *testing.T) {
 	}{
 		"not yaml":                  {"questions: [\n", 1},
 		"root not a mapping":        {"- a\n", 1},
-		"no questions":              {"rbc: 1\n", 1},
+		"no questions":              {"vanadium: 1\n", 1},
 		"questions not a sequence":  {"questions: x\n", 1},
 		"an entry not a mapping":    {"questions:\n  - x\n", 2},
 		"an entry without key":      {"questions:\n  - source: \"feat.story.md\"\n    question: \"q\"\n", 2},
@@ -504,7 +505,7 @@ func TestAnUnreadableYamlFormWritesNothing(t *testing.T) {
 		"a key outside the grammar": {"questions:\n  - source: \"feat.story.md\"\n    key: \"Gap 1\"\n    question: \"q\"\n", 3},
 		"one key in two entries":    {"questions:\n" + entry + entry, 6},
 		"a text field not a scalar": {"questions:\n  - source: \"feat.story.md\"\n    key: \"OQ-CRANE_FEED-3\"\n    question: [a]\n", 4},
-		"a repeated top-level key":  {"rbc: 1\nrbc: 2\nquestions: []\n", 2},
+		"a repeated top-level key":  {"vanadium: 1\nvanadium: 2\nquestions: []\n", 2},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -573,7 +574,7 @@ func TestAYamlFormAloneOnDiskIsResolvedWithIfExists(t *testing.T) {
 
 func TestALenientYamlReadsAndConvertsWithoutWarning(t *testing.T) {
 	f := cranes(t)
-	write(t, f.path("feat.bulk.yaml"), "questions:\n  - source: \"feat.story.md\"\n    key: \"OQ-CRANE_FEED-3\"\n    question: Which feed wins on a tie?\n    answer: 2026\n    rbc: [1, 2]\n    route: ~\n")
+	write(t, f.path("feat.bulk.yaml"), "questions:\n  - source: \"feat.story.md\"\n    key: \"OQ-CRANE_FEED-3\"\n    question: Which feed wins on a tie?\n    answer: 2026\n    vanadium: [1, 2]\n    route: ~\n")
 
 	report := bulker.Convert(f.path("feat.bulk.yaml"), bulker.FormMarkdown, f.opts())
 
@@ -581,7 +582,7 @@ func TestALenientYamlReadsAndConvertsWithoutWarning(t *testing.T) {
 		t.Fatalf("%+v", report)
 	}
 	md := f.read("feat.bulk.md")
-	if !strings.Contains(md, "- OQ-CRANE_FEED-3: Which feed wins on a tie?\n- Yaml: {rbc: [1, 2]}\n- Answer: 2026\n") || strings.Contains(md, "Route") {
+	if !strings.Contains(md, "- OQ-CRANE_FEED-3: Which feed wins on a tie?\n- Yaml: {vanadium: [1, 2]}\n- Answer: 2026\n") || strings.Contains(md, "Route") {
 		t.Errorf("%s", md)
 	}
 	if !strings.HasPrefix(md, "# Epic CRANE_WATCH\n") || !strings.Contains(md, "## Story CRANE_FEED\n") {
@@ -626,7 +627,7 @@ func TestASourceStillRefusesAYamlLine(t *testing.T) {
 func TestAMarkdownYamlLineThatIsNoFlowMappingMakesTheFormUnreadable(t *testing.T) {
 	f := cranes(t)
 	bulker.Gather(f.dir, markdown, f.opts())
-	write(t, f.path("feat.bulk.md"), strings.Replace(f.read("feat.bulk.md"), "- Yaml: {rbc: 0.1.0-rc.3}", "- Yaml: rbc", 1))
+	write(t, f.path("feat.bulk.md"), strings.Replace(f.read("feat.bulk.md"), "- Yaml: {vanadium: 0.1.0-rc.3}", "- Yaml: vanadium", 1))
 
 	report := bulker.Resolve(f.dir, f.opts())
 
@@ -749,7 +750,7 @@ func TestAliasBombsSpreadOverTheMarkdownLinesShareOneBudget(t *testing.T) {
 	f := cranes(t)
 	bulker.Gather(f.dir, markdown, f.opts())
 	text := strings.Replace(f.read("feat.bulk.md"), "**Epic:** feat\n", "**Epic:** feat\n**Yaml:** "+bomb+"\n", 1)
-	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Yaml: {rbc: 0.1.0-rc.3}", "- Yaml: "+bomb, 1))
+	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Yaml: {vanadium: 0.1.0-rc.3}", "- Yaml: "+bomb, 1))
 	before := snapshot(t, f.dir)
 
 	r := bulker.Resolve(f.dir, f.opts())
@@ -758,4 +759,39 @@ func TestAliasBombsSpreadOverTheMarkdownLinesShareOneBudget(t *testing.T) {
 		t.Errorf("%+v", r)
 	}
 	unchanged(t, before, f.dir)
+}
+
+// formerYAML is craneYAML with the version key under its former name, at the root and in the entry.
+var formerYAML = strings.ReplaceAll(craneYAML, "vanadium:", formernames.Abbrev()+":")
+
+func TestAFormerVersionKeyInABulkIsKeptAsAnUnknownKey(t *testing.T) {
+	f := cranes(t)
+	write(t, f.path("feat.bulk.yaml"), formerYAML)
+
+	bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
+
+	text := f.read("feat.bulk.yaml")
+	if !strings.HasPrefix(text, "vanadium: 0.1.0-rc.4\n") || !strings.Contains(text, "\n"+formernames.Abbrev()+": 0.1.0-rc.4\n") || !strings.Contains(text, "\n    "+formernames.Abbrev()+": 0.1.0-rc.3\n") {
+		t.Errorf("%s", text)
+	}
+}
+
+func TestResolveKeepsAFormerVersionKeyAsAnUnknownKey(t *testing.T) {
+	f := cranes(t)
+	write(t, f.path("feat.bulk.yaml"), formerYAML)
+
+	report := bulker.Resolve(f.dir, f.opts())
+
+	if text := f.read("feat.bulk.yaml"); report.ExitCode != 0 || !strings.Contains(text, "\n"+formernames.Abbrev()+": 0.1.0-rc.4\n") {
+		t.Fatalf("%+v\n%s", report, text)
+	}
+}
+
+func TestTheEntryCarriesNoSourceVersionFromAFormerVersionKey(t *testing.T) {
+	story := strings.Replace(craneStory, "vanadium: 0.1.0-rc.3\n", formernames.Abbrev()+": 0.1.0-rc.3\n", 1)
+	f := newFeature(t, map[string]string{"feat.epic.md": craneEpic, "feat.story.md": story})
+
+	bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
+
+	eq(t, "yaml form", f.read("feat.bulk.yaml"), strings.Replace(craneYAML, "    vanadium: 0.1.0-rc.3\n", "", 1))
 }

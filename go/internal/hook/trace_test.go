@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
-	"github.com/robusta-build/rb-compound/go/internal/config"
-	"github.com/robusta-build/rb-compound/go/internal/harness"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
+	"github.com/robusta-build/vanadium/go/internal/harness"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 type tracedRepo struct {
@@ -23,11 +23,11 @@ type tracedRepo struct {
 	tr   func(Deps) trace.Tracer
 }
 
-func newTraced(t *testing.T, rbcYaml string) *tracedRepo {
+func newTraced(t *testing.T, configYaml string) *tracedRepo {
 	t.Helper()
 	dir, _ := enforcedRepo(t)
-	if rbcYaml != "" {
-		if err := os.WriteFile(filepath.Join(dir, "rbc.yaml"), []byte(rbcYaml), 0o644); err != nil {
+	if configYaml != "" {
+		if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -64,7 +64,7 @@ func (r *tracedRepo) fire(e ev) (int, string, string) {
 
 func (r *tracedRepo) lines() []map[string]any {
 	r.t.Helper()
-	files, _ := filepath.Glob(filepath.Join(r.data, "rbc-audit", "*.jsonl"))
+	files, _ := filepath.Glob(filepath.Join(r.data, "vanadium-audit", "*.jsonl"))
 	var out []map[string]any
 	for _, f := range files {
 		raw, _ := os.ReadFile(f)
@@ -94,7 +94,7 @@ func (r *tracedRepo) ofKind(kind string) []map[string]any {
 
 func TestAnAgentLaunchedByTheMainSessionIsTracedFromStartToEnd(t *testing.T) {
 	r := newTraced(t, "audit: true\n")
-	r.fire(ev{"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_use_id": "toolu_01", "tool_input": ev{"subagent_type": "rbc:tddman", "prompt": "SECRET-PROMPT"}})
+	r.fire(ev{"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_use_id": "toolu_01", "tool_input": ev{"subagent_type": "vanadium:tddman", "prompt": "SECRET-PROMPT"}})
 	code, out, errOut := r.fire(start())
 	if code != 0 || errOut != "" || !strings.Contains(out, "Run report") {
 		t.Fatalf("the verdict is unchanged: %d %q %q", code, out, errOut)
@@ -165,7 +165,7 @@ func TestAQuestionRefusedInAnAtwRunIsADecision(t *testing.T) {
 func TestAReportRefusedAtTheHandbackAndAReportLateAtTheStopAreTold(t *testing.T) {
 	r := newTraced(t, "audit: true\n")
 	r.fire(start())
-	_, out, _ := r.fire(compound(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"})))
+	_, out, _ := r.fire(pluginAgent(tool("SubagentHandback", ev{"message": "done\nStatus: DONE"})))
 	denied(t, out)
 	_, out, _ = r.fire(subagentStop(filepath.Join(r.dir, "none")))
 	blocked(t, out)
@@ -270,7 +270,7 @@ func TestEveryLineCarriesTheRunIDOfTheWorktree(t *testing.T) {
 
 func TestOutsideARunTheRunIsNullAndTheBossAgentIDIsNoRunID(t *testing.T) {
 	r := newTraced(t, "audit: true\n")
-	r.fire(ev{"hook_event_name": "PostToolUse", "tool_name": "Bash", "agent_id": "bossrun1", "agent_type": "rbc:boss", "tool_input": ev{"command": "git commit -m x"}})
+	r.fire(ev{"hook_event_name": "PostToolUse", "tool_name": "Bash", "agent_id": "bossrun1", "agent_type": "vanadium:boss", "tool_input": ev{"command": "git commit -m x"}})
 	for _, l := range r.lines() {
 		if l["run"] != nil {
 			t.Fatalf("got %v", l)

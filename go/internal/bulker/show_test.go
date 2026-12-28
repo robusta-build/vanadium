@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/bulker"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/bulker"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
 // tree maps every path under dir, folders included, to its mode, its last write and its bytes; what does not open is kept by its cause.
@@ -124,7 +124,7 @@ func lock(t *testing.T, path string) {
 
 func crlf(text string) string { return strings.ReplaceAll(text, "\n", "\r\n") }
 
-const emptyBulk = "rbc: 0.0.0-dev\nquestions: []\n"
+const emptyBulk = "vanadium: 0.0.0-dev\nquestions: []\n"
 
 const malformedSection = "\n## Open Questions & Gaps\n\n- OQ-CRANE_WATCH-1: Which crane first?\n- Verdict: red\n- Answer:\n"
 
@@ -133,7 +133,7 @@ const keylessQuestion = "- Gap 2: keyless\n- Answer:\n"
 const notUTF8Question = "- OQ-CRANE_FEED-4: bad \xff byte\n- Answer:\n"
 
 // Scenario: each project holds no form on disk; `show` runs first, then a dry gathering gives the report to compare, then a gathering
-// writes the file whose bytes stdout must hold. The corpus of real Compound documents joins the small projects.
+// writes the file whose bytes stdout must hold. The corpus of real Vanadium documents joins the small projects.
 func TestShowPrintsTheBytesOfTheFileAYamlGatheringWrites(t *testing.T) {
 	multiline := strings.Replace(craneStory, "- Proposition: The newest.", "- Proposition: The newest,\n  then the closest,\n  then none.", 1)
 	projects := map[string]map[string]string{
@@ -203,7 +203,7 @@ func TestShowStampsTheVersionOfTheCommand(t *testing.T) {
 }
 
 func TestShowWithoutAQuestionToGiveIsAHeaderAndAnEmptySequence(t *testing.T) {
-	header := "rbc: 0.0.0-dev\nepic: \"crane-watch\"\ninfix: \"CRANE_WATCH\"\ntitle: \"Watch the cranes\"\nfeatureStatement: \"As a dispatcher, I want…\"\n" +
+	header := "vanadium: 0.0.0-dev\nepic: \"crane-watch\"\ninfix: \"CRANE_WATCH\"\ntitle: \"Watch the cranes\"\nfeatureStatement: \"As a dispatcher, I want…\"\n" +
 		"context: |-\n  First paragraph.\n\n  Second paragraph.\nquestions: []\n"
 	cases := map[string]struct {
 		files   map[string]string
@@ -212,8 +212,8 @@ func TestShowWithoutAQuestionToGiveIsAHeaderAndAnEmptySequence(t *testing.T) {
 	}{
 		"every question answered": {map[string]string{"feat.epic.md": strings.Replace(craneEpic, "- Answer:", "- Answer: the red one", 1)}, header, 0},
 		"keyless questions only":  {map[string]string{"feat.epic.md": strings.Replace(craneEpic, "- OQ-CRANE_WATCH-1:", "- Gap 1:", 1), "feat.story.md": "# S\n\n## Open Questions & Gaps\n\n" + keylessQuestion}, header, 2},
-		"no epic":                 {map[string]string{"feat.story.md": story("**Infix:** BULKER", "")}, "rbc: 0.0.0-dev\ninfix: \"BULKER\"\nquestions: []\n", 0},
-		"no Compound document":    {map[string]string{"notes.md": "# Notes\n"}, emptyBulk, 0},
+		"no epic":                 {map[string]string{"feat.story.md": story("**Infix:** BULKER", "")}, "vanadium: 0.0.0-dev\ninfix: \"BULKER\"\nquestions: []\n", 0},
+		"no Vanadium document":    {map[string]string{"notes.md": "# Notes\n"}, emptyBulk, 0},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -358,7 +358,7 @@ func TestShowOfAnEpicDocumentThatCannotBeRead(t *testing.T) {
 	}{
 		{"a malformed section keeps the header", malformed, header + "questions:\n" + question, "", false},
 		{"the infix comes from the bold marker", marker, header + "questions:\n" + question, "", false},
-		{"a document that does not open gives rbc alone", craneEpic, "rbc: 0.0.0-dev\nquestions:\n" + question, "cannot read the file: ", true},
+		{"a document that does not open gives the version key alone", craneEpic, "vanadium: 0.0.0-dev\nquestions:\n" + question, "cannot read the file: ", true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

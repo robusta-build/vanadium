@@ -29,12 +29,20 @@
 //
 // Design: features/agent-iteration-3/__done/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-01, R-EPICDONE-02, R-EPICDONE-03
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-61, R-EXECUTABLE_FORMATS-62
+//
+// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Requirements: R-FORMER_NAMES_PURGE-41
 package frontmatter
 
 import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/robusta-build/vanadium/go/internal/version"
 )
 
 // Entry is one key of the block. Value is the text of the scalar as written, unquoted.
@@ -96,7 +104,9 @@ func (e *LineError) Error() string {
 
 const bomMark = "\uFEFF"
 
-var keys = []string{"rbc", "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
+const versionKey = version.Key
+
+var keys = []string{versionKey, "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 
 var legacyNames = map[string][]string{"resolved": {"reintegration"}}
 

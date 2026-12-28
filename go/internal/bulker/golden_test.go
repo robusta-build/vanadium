@@ -9,7 +9,7 @@ import (
 )
 
 // Scenario: the outputs of the TypeScript bulker, run once with the date 2026-08-08 on the corpus of
-// real Compound documents and on a synthetic epic (every kind, ordering, keyless, legacy heading,
+// real Vanadium documents and on a synthetic epic (every kind, ordering, keyless, legacy heading,
 // unparsable document), are frozen in testdata/. The Go version replays them byte for byte.
 
 func gatherFeatures(t *testing.T) map[string]string {

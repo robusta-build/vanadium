@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/trace"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/trace"
 )
 
 // NewTracer is the tracer of the deps: it reads the audit key of the project and the run key of the worktree through them; nil without the audit dependencies.
@@ -23,7 +23,7 @@ func NewTracer(deps Deps) trace.Tracer {
 	})
 }
 
-// auditJournal is the journal of the data folder when the rbc.yaml of the project of cwd turns the audit on.
+// auditJournal is the journal of the data folder when the vanadium.yaml of the project of cwd turns the audit on.
 func auditJournal(deps Deps, cwd string) (audit.Journal, bool) {
 	var none audit.Journal
 	if deps.Env == nil || deps.Audit == nil || deps.AuditConfig == nil || cwd == "" {

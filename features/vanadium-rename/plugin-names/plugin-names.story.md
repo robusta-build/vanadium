@@ -1,7 +1,9 @@
 ---
 feature: plugin-names
 infix: PLUGIN_NAMES
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-27'
+commit: 'ee61b9b'
 resolved: '2026-12-27'
 ---
 
@@ -13,38 +15,43 @@ As a Claude Code user, I want the plugin, its agents, its skills and its texts t
 
 ## Context & goal
 
-First story of the epic: it changes what the user types and reads in a session. A plugin's name is its identifier in every install, so it has to be final before the plugin directory sees it.
+The plugin `rbc@robusta-build` becomes `vanadium@robusta-build`: manifests with their `renames` entry, prefix `vanadium:`, skill `routine`, texts without "Compound". The hook recognises only `vanadium:`, and the routine is shortened so that it and the largest levels table fit the 10,000 characters Claude Code accepts at session start. A test of the Go suite keeps the former names in their listed places.
 
-The manifests, the agents, the skill folder, the Go hook and the rebuilt `go/bin` change together. The hook recognises the plugin's agents by the prefix `rbc:`: with the plugin renamed and the hook left as it is, the ATW guards, the run reports and the agent levels stop without an error.
+## Delivered
 
-The text of the routine is shortened in this story. Claude Code accepts 10,000 characters from a hook at session start, for the routine and the agent levels table of the project together:
+### Requirements
 
-- The routine takes 9,902 characters today and about 10,200 once renamed. Alone over the limit, it is not injected at all.
-- The table is already dropped today, with a warning, as soon as a project sets one level in `rbc.yaml`: the main session then launches the agents without their levels.
-- The largest table the code can write, all 14 agents overridden, is 982 characters under the new prefix, 987 once executable-formats has renamed `rbc.yaml`. The routine, its first line and the plugin's paths included, therefore holds in about 9,000 characters: some 1,200 come out of it.
+- R-PLUGIN_NAMES-01: `bossType` is `vanadium:boss` and the plugin prefix is `vanadium:`; the caller class `CompoundAgent` is renamed `PluginAgent`, the constant `compoundPrefix` is renamed `pluginPrefix`.
+- R-PLUGIN_NAMES-02: An event whose `agent_type` starts `rbc:` is classified `Other`, `rbc:boss` included.
+- R-PLUGIN_NAMES-03: The levels table writes its rows `- vanadium:<agent>: <model>, <effort>`; its header and footer lines are unchanged.
+- R-PLUGIN_NAMES-04: The header constant is `vanadium:routine is loaded below; do not load it again with the Skill tool.` and the skill path is `skills/routine/SKILL.md`; the error of a routine over the cap names `routine`.
+- R-PLUGIN_NAMES-05: The welcome message names Vanadium, announces the rename from `rbc` in one clause, and links `https://www.robusta.build/vanadium`; its marker name `welcome-shown` is unchanged.
+- R-PLUGIN_NAMES-06: The free-version reminder starts `Vanadium is the free version`.
+- R-PLUGIN_NAMES-07: The hook tests replay classification, Boss by exact name, status guard, run report guards, turn-end guard and audit lines under `vanadium:`, and one test per guard shows an `rbc:` type let through.
+- R-PLUGIN_NAMES-08: A test of package `audit` appends a `vanadium:` line to a journal already holding an `rbc:` line, and finds that first line byte for byte.
+- R-PLUGIN_NAMES-09: A test of package `hook` gives a run state owned by session A, an event of session B with type `vanadium:boss`: no guard blocks.
+- R-PLUGIN_NAMES-10: `go/bin` is rebuilt by `go run ./cmd/build` and `go run ./cmd/build check` exits 0 on the committed tree.
+- R-PLUGIN_NAMES-21: `skills/compound-routine/` moves to `skills/routine/` with `git mv`; its frontmatter `name` is `routine`, its description names Vanadium.
+- R-PLUGIN_NAMES-22: The six rules of §Frontmatter of the routine (Block, Read, Create, Change, Status change, No block) move to a section `## Read and write` of `references/frontmatter.md`; the routine keeps one line naming that file and section.
+- R-PLUGIN_NAMES-23: The red-test-impossible stop of the fix cycle (three solutions, the outside-ATW clause) moves to `references/fix-loop.md` §Rules, whose opening line then names the main agent as a reader outside ATW; the routine keeps one sentence naming that file.
+- R-PLUGIN_NAMES-24: Every citation of `SKILL.md §Frontmatter` of the routine (agents boss, storyman, designman, epicman, bsman, tddman, fixman, donebot, wkbot, skill `brainstorm`) points to `references/frontmatter.md` §Read and write.
+- R-PLUGIN_NAMES-25: A test of package `hook` builds the session context of the real `skills/routine/SKILL.md` for this checkout's root and for a root of 120 characters, joins the largest levels table (every agent of `config.Agents()` overridden, each row at its longest model and effort wording), and fails above 10,000 characters.
+- R-PLUGIN_NAMES-26: A test of package `hook` reads `commands/start.md` and fails unless it holds the header line verbatim.
+- R-PLUGIN_NAMES-27: `commands/start.md` documents `/vanadium:start` and loads `vanadium:routine` only when the context lacks the header line.
+- R-PLUGIN_NAMES-41: `plugin.json` and `marketplace.json` name the plugin `vanadium`, display "Vanadium", describe it as Vanadium; `marketplace.json` carries `renames` `rbc` → `vanadium`.
+- R-PLUGIN_NAMES-42: Every `rbc:<name>` outside `features/` becomes `vanadium:<name>`, the `tools` lines of the agents included; "RB Compound", "Compound", `RB_compound` and "RBC" naming the product become "Vanadium".
+- R-PLUGIN_NAMES-43: Go identifiers and comments carrying "Compound" are renamed: a Compound document is a Vanadium document (`hasCompoundSuffix` → `hasDocumentSuffix`), a Compound sub-agent a plugin agent; test names follow.
+- R-PLUGIN_NAMES-44: `rb-compound.archi.md` is renamed `vanadium.archi.md` with `git mv`, its links in `go/go.archi.md` and `hooks/hooks.archi.md` follow.
+- R-PLUGIN_NAMES-45: A relative path into `features/` keeps its former name and still resolves to its file; no document of `features/` is edited by this story but its own.
+- R-PLUGIN_NAMES-61: A new package `formernames` of module `go`, a doc file and one test, lists the tracked files of the repository with `git ls-files -z` from the repository root, skips the paths under `features/`, and searches each path and each file's content, binaries of `go/bin` included.
+- R-PLUGIN_NAMES-62: Its patterns, RE2, case-sensitive: `RB Compound`, `Compound`, `compound-routine`, `rbc:[a-z]`. A hit inside a relative path that starts `features/` passes.
+- R-PLUGIN_NAMES-63: Shape, extended by executable-formats and license-prefix: one entry per former name, `{name, pattern, places}`, `places` a list of exact repository-relative paths with a one-line reason each, no glob, no directory.
+- R-PLUGIN_NAMES-64: The first places: the test's own source; `go/internal/audit/audit_test.go` (journal lines written under `rbc:`); the hook tests that show an `rbc:` type let through; each fixture of `go/internal/bulker/testdata` and `evals/` copied from a document written before the rename, listed one by one; `docs/optimization/method.md` and the glossary entry of the rename, if they cite a former name followed by a name.
+- R-PLUGIN_NAMES-65: The failure message lists one line per hit outside its places: `<path>: <name>: <first matching line, or "file name">`.
+- R-PLUGIN_NAMES-81: `docs/optimization/measure.py` strips the prefixes `vanadium:`, `rbc:` and `rb-compound:`, in that order, before grouping: an agent has one line whatever its prefix; its function `compound` is renamed `plugin_agent`.
+- R-PLUGIN_NAMES-82: §Scope of `docs/optimization/method.md` names the three prefixes.
 
-The hook recognises only `vanadium:` on its input: Claude Code passes the installed plugin's name, and journal lines already written are read as they are.
-
-An existing user sees the welcome message once more after the rename, since its marker follows the plugin's name: it names Vanadium and announces the rename.
-
-The code is written in a linked worktree (OQ-VANADIUM_RENAME-12 of the epic).
-
-## Names that change
-
-- plugin `rbc@robusta-build` → `vanadium@robusta-build`, displayed "Vanadium"; the marketplace manifest declares `rbc` renamed to `vanadium` in its `renames` map
-- agents and skills `rbc:<name>` → `vanadium:<name>`, command `/rbc:start` → `/vanadium:start`
-- skill `compound-routine` → `routine`, its folder and every path to its references included
-- "RB Compound" and "Compound" → "Vanadium" in the agents, skills, templates, documentation, code and messages; so do `RB_compound` and "RBC" where they name the product
-- `rb-compound.archi.md` → `vanadium.archi.md`
-- product page, in the README and the welcome message → `https://www.robusta.build/vanadium`
-
-Left to the next stories, and unchanged here:
-
-- executable-formats: `rbc` alone, `rbc.yaml`, the version key and the error lines, both written `rbc:` then a space, and `rb-compound` as repository address and Go module path
-- license-prefix: the `RBC-` numbers and the messages about their prefix
-- rename-release: the README section for existing users, the trial on a real install, which checks that a license number configured under `rbc@robusta-build` still applies; if Claude Code drops it, Nicolas configures it again, with no README migration step for it
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-PLUGIN_NAMES-1 : Given a session with the plugin, When the user names an agent, with the prefix `vanadium:` or without it, Then the same agent as before launches, with the same model levels, guards and audit lines, which name it `vanadium:<agent>`.
 - AC-PLUGIN_NAMES-2 : Given a boss run in atw, When a sub-agent ends without its status or its run report, or boss ends its turn before the run is over, Then the hook sends it back to work, as it did under the former name.
@@ -73,7 +80,7 @@ model {
 }
 ```
 
-- CLI API of app `vanadium` (the plugin, `rbc` today) — modified: what the user types in a session
+- CLI API of app `vanadium` (the plugin) — modified: what the user types in a session
 
 ```
 /plugin install vanadium@robusta-build
@@ -96,12 +103,20 @@ stdout   session context, first line: vanadium:routine is loaded below; do not l
 journal  `agent` and `launcher` hold vanadium:<agent>
 ```
 
+## Decisions
+
+- 2026-12-27 — The hook recognises only `vanadium:` on its input; journal lines already written under `rbc:` are read as they are. Why: Claude Code passes the installed plugin's name.
+- 2026-12-27 — An existing user sees the welcome message once more, under Vanadium, announcing the rename. Why: its marker follows the plugin's data folder.
+- 2026-12-27 — The routine is shortened by moving the §Frontmatter rules to `references/frontmatter.md` and the red-test stop to `references/fix-loop.md`. Why: the routine and the largest levels table must hold in 10,000 characters.
+- 2026-12-27 — Left to the next stories: `rbc` as executable and `rbc.yaml` (executable-formats), the `RBC-` license numbers (license-prefix), the README section for existing users and the license check on a real install (rename-release).
+- 2026-12-27 — AC-PLUGIN_NAMES-1 (launch by bare name), -4 and -6 are checked by hand; AC-PLUGIN_NAMES-1 is left to Nicolas after the release.
+
 ## Documentation updates
 
-- change the title, the opening, §Install, the section on the documents, the link of §Price and the configure commands of §License in `README.md` — why: product name, identifier and product page
-- change the title and the entries on the plugin, the marketplace and the routine in the glossary, `ubiquitous-language.md` of the routine skill — why: one meaning per word, under the new name
-- change `rb-compound.archi.md`, renamed `vanadium.archi.md`, and the links to it in `go/go.archi.md` and `hooks/hooks.archi.md` — why: it names the app and its commands
-- change the header line, the path of the routine, the agent prefix and the room kept for the levels table in `go/internal/hook/hook.archi.md` — why: it describes the hook's API
-- change the scope of the measure in `docs/optimization/method.md` — why: `vanadium:` counts next to the former prefixes
-- change the names in `docs/agents.md`, `docs/boss.md` and `docs/CLAUDE.template.md` — why: they cite `rbc:` agents and commands
-- change the path of the routine's references in `go/README.md`, the agents and "Compound" in `go/internal/bulker/README.md`, "Compound documents" in `go/internal/harness/README.md` — why: they name the product, its agents or the routine skill (R-PLUGIN_NAMES-42)
+- changed the title, the opening, §Install, the features tree, the §Price link and §License in `README.md`
+- changed the plugin and marketplace entries and created the `routine` entry in the glossary, `skills/routine/references/ubiquitous-language.md`
+- renamed `rb-compound.archi.md` to `vanadium.archi.md`, with its links in `go/go.archi.md` and `hooks/hooks.archi.md`
+- changed the header line, the routine path, the agent prefix and the room kept for the levels table in `go/internal/hook/hook.archi.md`
+- changed the scope of the measure in `docs/optimization/method.md`
+- changed the names in `docs/agents.md`, `docs/boss.md` and `docs/CLAUDE.template.md`
+- changed the routine path in `go/README.md`, the agents and the product name in `go/internal/bulker/README.md` and `go/internal/harness/README.md`

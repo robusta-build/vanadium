@@ -25,7 +25,8 @@ Order and release:
 - plugin-names is one block: the manifests, the agents, the skill folder, the Go hook and the rebuilt `go/bin`. The hook recognises the agents by the prefix `rbc:`; renamed without it, the plugin loses its guards, run reports and agent levels without an error.
 - plugin-names also shortens the routine: 9,902 characters at session start today, about 10,200 once renamed, for a limit of 10,000 past which nothing is injected. The shortened text leaves room for the agent levels table of a project, already dropped today for lack of room. This is done here, not in the epic `agent-iteration-4`.
 - executable-formats is one block too: `go/bin`, `hooks/hooks.json` and the agents and skills that call `go/bin/rbc` by its path. The Go module path changes there, without waiting for the repository to be renamed: nothing imports the module from GitHub.
-- The new plugin name never reaches `main` without the `renames` entry of the marketplace manifest, otherwise existing installs no longer find their plugin. The entry is therefore written in plugin-names, and tried on a real install in rename-release.
+- The marketplace manifest declares no `renames` entry: former-names-purge removed it, Nicolas reinstalls `vanadium@robusta-build` by hand.
+- former-names-purge comes last: it removes every bridge to the former names the four others kept, outside `features/`.
 - license-prefix comes after the two others: it completes the search for former names they create and extend. It changes the Go hook, so it rebuilds `go/bin` too.
 
 ## Boundaries
@@ -40,11 +41,11 @@ specification {
 model {
   vanadium = app 'Vanadium' {
     #modified
-    description 'plugin-names, license-prefix, rename-release'
+    description 'plugin-names, license-prefix, rename-release, former-names-purge'
   }
   go = module {
     #modified
-    description 'plugin-names, executable-formats, license-prefix'
+    description 'plugin-names, executable-formats, license-prefix, former-names-purge'
   }
   user = external 'Claude Code user'
   clientTool = external 'external client'
@@ -59,7 +60,7 @@ model {
 ```
 /plugin marketplace add robusta-build/vanadium
 /plugin install vanadium@robusta-build
-/plugin configure vanadium@robusta-build     license_number: VAN-… or RBC-…
+/plugin configure vanadium@robusta-build     license_number: VAN-… only
 /vanadium:start
 vanadium:<agent or skill> <request>
 ```
@@ -70,22 +71,23 @@ Client code: the hooks, agents and skills of app `vanadium`, the user, the exter
 
 ```
 vanadium version                  stdout: vanadium <os>/<arch> <version> <sources prefix>
-vanadium config init              writes vanadium.yaml, first key `vanadium: <version>` | 1 rbc.yaml left: one line naming it, nothing written
-vanadium config check             names an rbc.yaml left in the project
+vanadium config init              writes vanadium.yaml, first key `vanadium: <version>`; a leftover former project file is neither refused nor named
+vanadium config check             a leftover former project file is not named
 vanadium bulker <target> --yaml   writes the YAML bulk, format 0.3: version key `vanadium`
-vanadium bulker resolve <target>  reads formats 0.2 and 0.3
+vanadium bulker resolve <target>  reads the version key `vanadium` only
 ```
 
 The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs read: the version key in first position is part of the contract.
 
 ## Done
 
-## To do
+- [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — submitted
+- [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — submitted
+- [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — submitted
+- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README pinning example, repository rename, release — submitted
+- [former-names-purge](former-names-purge/former-names-purge.story.md) — No `rbc`, `rb-compound` or `compound` left outside `features/`: only `VAN-` licenses, no former key read, no `renames` entry — submitted
 
-- [plugin-names](plugin-names/plugin-names.story.md) — Plugin `vanadium`: prefix of agents and skills, `routine` skill, `/vanadium:start`, messages, documentation, no more "Compound" — brainstorm
-- [executable-formats](executable-formats/executable-formats.story.md) — Executable `vanadium`, project file, audit folder, version key, YAML bulk 0.3, Go module path; former version key still read — brainstorm
-- [license-prefix](license-prefix/license-prefix.story.md) — New license numbers start with `VAN-`; numbers already issued as `RBC-` stay valid for good — brainstorm
-- [rename-release](rename-release/rename-release.story.md) — Existing users move to `vanadium` by a marketplace update; README pinning example, repository rename, release — brainstorm
+## To do
 
 ## Structuring decisions
 
@@ -109,6 +111,7 @@ The frontmatter, `vanadium.yaml` and the YAML bulk are formats other programs re
 - 2026-12-27 — The hook recognises only the prefix `vanadium:` on its input, `rbc:` no longer; journal lines already written are read as they are. Decided by boss atw, not by Nicolas. Ref: OQ-PLUGIN_NAMES-2
 - 2026-12-27 — rename-release ships no README migration section; it changes only the pinning example. Why: Nicolas is the only user and the `renames` map does the move. Decided by boss atw, not by Nicolas. Ref: Gap-RENAME_RELEASE-3
 - 2026-12-27 — `vanadium config init` refuses when an `rbc.yaml` is left in the project: exit 1, one line naming the file, nothing written. Decided by boss atw, not by Nicolas. Ref: OQ-EXECUTABLE_FORMATS-1
+- 2026-12-27 — Every former name (`rbc`, `rb-compound`, `compound`, in any case) disappears outside `features/`, with no compatibility kept: `RBC-` licenses refused, the former version key no longer read, `rbc.yaml` unknown to the program, no `renames` entry in the marketplace, the former-names search allows no place outside `features/`, `rooftop.yaml` names the project `vanadium`. `features/` keeps its former names and folders. Replaces the decisions of 2026-12-21 OQ-VANADIUM_RENAME-4, -5, -8, -9, -11 and of 2026-12-27 OQ-EXECUTABLE_FORMATS-1; carried by the story former-names-purge, the SUBMITTED stories are not reopened. Why: Nicolas is the only user and reinstalls by hand, the bridges protect nobody. Decided by Nicolas.
 
 ## Out of scope
 

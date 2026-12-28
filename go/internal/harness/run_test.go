@@ -335,7 +335,7 @@ func TestBeginRecordsTheRunAndMeasuredCarriesIt(t *testing.T) {
 func TestMissingWritesAnEmptyRunWithoutRunKey(t *testing.T) {
 	rs, _ := openReports(t)
 	_, _ = rs.Begin("a1", at0, "")
-	if err := rs.Missing("a1", "rbc:tddman", at0.Add(time.Minute), "no report"); err != nil {
+	if err := rs.Missing("a1", "vanadium:tddman", at0.Add(time.Minute), "no report"); err != nil {
 		t.Fatal(err)
 	}
 	m := readReport(t, rs, "a1")["measured"].(map[string]any)

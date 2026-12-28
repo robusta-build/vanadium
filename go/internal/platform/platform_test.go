@@ -8,11 +8,11 @@ func TestTargetsListsTheFivePlatformsInBuildOrder(t *testing.T) {
 		names = append(names, p.FileName())
 	}
 	want := []string{
-		"rbc-darwin-amd64",
-		"rbc-darwin-arm64",
-		"rbc-linux-amd64",
-		"rbc-windows-amd64.exe",
-		"rbc-windows-arm64.exe",
+		"vanadium-darwin-amd64",
+		"vanadium-darwin-arm64",
+		"vanadium-linux-amd64",
+		"vanadium-windows-amd64.exe",
+		"vanadium-windows-arm64.exe",
 	}
 	if len(names) != len(want) {
 		t.Fatalf("got %v, want %v", names, want)
@@ -26,12 +26,12 @@ func TestTargetsListsTheFivePlatformsInBuildOrder(t *testing.T) {
 
 func TestSelectNormalisesDeclaredSpellings(t *testing.T) {
 	cases := []struct{ os, arch, want string }{
-		{"Darwin", "x86_64", "rbc-darwin-amd64"},
-		{"darwin", "arm64", "rbc-darwin-arm64"},
-		{"Linux", "x86_64", "rbc-linux-amd64"},
-		{"linux", "x86_64", "rbc-linux-amd64"},
-		{"windows", "AMD64", "rbc-windows-amd64.exe"},
-		{"windows", "ARM64", "rbc-windows-arm64.exe"},
+		{"Darwin", "x86_64", "vanadium-darwin-amd64"},
+		{"darwin", "arm64", "vanadium-darwin-arm64"},
+		{"Linux", "x86_64", "vanadium-linux-amd64"},
+		{"linux", "x86_64", "vanadium-linux-amd64"},
+		{"windows", "AMD64", "vanadium-windows-amd64.exe"},
+		{"windows", "ARM64", "vanadium-windows-arm64.exe"},
 	}
 	for _, c := range cases {
 		p, err := Select(c.os, c.arch)
@@ -46,11 +46,11 @@ func TestSelectNormalisesDeclaredSpellings(t *testing.T) {
 
 func TestSelectEveryTargetIsReachable(t *testing.T) {
 	reach := map[string][2]string{
-		"rbc-darwin-amd64":      {"Darwin", "x86_64"},
-		"rbc-darwin-arm64":      {"Darwin", "arm64"},
-		"rbc-linux-amd64":       {"Linux", "x86_64"},
-		"rbc-windows-amd64.exe": {"windows", "AMD64"},
-		"rbc-windows-arm64.exe": {"windows", "ARM64"},
+		"vanadium-darwin-amd64":      {"Darwin", "x86_64"},
+		"vanadium-darwin-arm64":      {"Darwin", "arm64"},
+		"vanadium-linux-amd64":       {"Linux", "x86_64"},
+		"vanadium-windows-amd64.exe": {"windows", "AMD64"},
+		"vanadium-windows-arm64.exe": {"windows", "ARM64"},
 	}
 	for _, target := range Targets() {
 		d, ok := reach[target.FileName()]

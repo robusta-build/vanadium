@@ -1,5 +1,5 @@
-name: rb-compound
-infix: RB_COMPOUND
+name: vanadium
+infix: VANADIUM
 modules:
   - name: plugin
     infix: PLUGIN

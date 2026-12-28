@@ -1,14 +1,14 @@
 # hooks
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-27
 
-`hooks.json` runs `go/bin/rbc hook` on the events listed in the Hooks section of `docs/boss.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files, so Nicolas copies the template into his settings by hand.
+`hooks.json` runs `go/bin/vanadium hook` on the events listed in the Hooks section of `docs/boss.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files: see Permissions.
 
 ## Audit
 
-`rbc hook --audit` is registered `async` on `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure` (`Bash|PowerShell`), `Notification` (`permission_prompt`) and on a second `Stop` entry; the harness `Stop` entry stays synchronous. Without `audit: true` in the `rbc.yaml` of the project, it returns at once with exit 0.
+`vanadium hook --audit` is registered `async` on `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure` (`Bash|PowerShell`), `Notification` (`permission_prompt`) and on a second `Stop` entry; the harness `Stop` entry stays synchronous. Without `audit: true` in the `vanadium.yaml` of the project, it returns at once with exit 0.
 
-The synchronous `rbc hook` entries also trace the run, after their stdout is written:
+The synchronous `vanadium hook` entries also trace the run, after their stdout is written:
 
 - `Stop`: a `running` line, and a `decision` line when a guard blocks the end of turn.
 - `SubagentStart`: an `agent` start line.
@@ -21,7 +21,7 @@ The synchronous `rbc hook` entries also trace the run, after their stdout is wri
 ## Permissions
 
 - Merge the `permissions.allow` and `permissions.deny` lists of `permissions.template.json` into `~/.claude/settings.json`.
-- Run `rbc harness check permissions` from the project. Exit 0: conforming. Exit 1: one line per missing rule or extra allow, each naming its rule and, for an extra allow, its settings file.
+- Run `vanadium harness check permissions` from the project. Exit 0: conforming. Exit 1: one line per missing rule or extra allow, each naming its rule and, for an extra allow, its settings file.
 
 The allow list covers read-only git commands and `git add` and `git commit`, for `Bash` and `PowerShell`. The deny list refuses a push to develop, main or master by name, a deletion of those branches, `--all` and `--mirror`, for `Bash` and `PowerShell`. No rule allows `git push`.
 

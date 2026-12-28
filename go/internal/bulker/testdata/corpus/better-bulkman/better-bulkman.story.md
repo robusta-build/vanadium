@@ -7,7 +7,7 @@
 
 ## Story
 
-As the maintainer of the Compound repo, I want the two bulk phases to run as a deterministic command instead of an opus subagent, so that arbitrating an epic costs a second of CPU instead of a context budget — and so the questions come back verbatim by construction rather than by discipline.
+As the maintainer of the Vanadium repo, I want the two bulk phases to run as a deterministic command instead of an opus subagent, so that arbitrating an epic costs a second of CPU instead of a context budget — and so the questions come back verbatim by construction rather than by discipline.
 
 ## Contexte & objectif
 
@@ -25,7 +25,7 @@ The hard constraint is that the source documents are the only source of truth; t
 - Phase two is fully deterministic and opens on a preflight: the whole run aborts, writing nothing, when a document fails to parse. The offending document is named so it can be cleaned by hand.
 - Once the preflight passes, phase two writes each filled Answer back into its source document and nowhere else: the entry leaves its OQ section, a dated decision line is appended. No other part of the document is rewritten, and no source is ever left half-written.
 - An entry found without a key is logged, and never keyed by the command itself: the cleanup is done by hand or delegated to an LLM, and no key is ever written into a source document. `refresh` still carries such an entry to the bulk on the legacy identity — source path plus verbatim question text — because it opens no source for writing, and because refusing it would leave every existing document unbulkable until the key rollout of Dep 1 has landed. Only `resolve` refuses it at preflight, since it rewrites sources, where a wrong match is the one failure that destroys real work.
-- `code/bulker` holds a TypeScript + Vite + Vitest project built on `@masala/parser`, its tests replaying the round trip on real Compound documents.
+- `code/bulker` holds a TypeScript + Vite + Vitest project built on `@masala/parser`, its tests replaying the round trip on real Vanadium documents.
 - The LLM side keeps only what needs judgement — resolving the path before the call, reading back the report — and `bulkman` stays an agent for that: a skill loads into any caller's context and fires from anywhere, while an agent has to be called on purpose.
 - Does not change the arbitration workflow itself: same bulk file, same format, same human discipline of answering in the bulk while it exists.
 

@@ -64,7 +64,7 @@ func TestCheckCleanStoryWithoutEpicToleratesItsOwnFix(t *testing.T) {
 	wantTarget(t, dir, []string{"features/solo/solo.story.md"}, "features/ep/s2/s2.fix.md")
 }
 
-func TestCheckCleanEpicTargetToleratesEveryCompoundDocumentUnderItsFolder(t *testing.T) {
+func TestCheckCleanEpicTargetToleratesEveryVanadiumDocumentUnderItsFolder(t *testing.T) {
 	dir := epicScene(t)
 	dirty(t, dir, "features/ep/ep.epic.md", "features/ep/ep.fix.md", "features/ep/ep.bulk.md", "features/ep/s1/s1.story.md",
 		"features/ep/s1/s1.brainstorm.md", "features/ep/s1/s1.design.md", "features/ep/s2/s2.fix.md")

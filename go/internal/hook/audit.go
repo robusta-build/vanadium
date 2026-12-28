@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/robusta-build/rb-compound/go/internal/audit"
-	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/audit"
+	"github.com/robusta-build/vanadium/go/internal/cli"
 )
 
-// RunAudit journals one hook event when the rbc.yaml of its cwd turns the audit on, and traces the shell calls; it prints nothing and returns 0 whatever happens.
+// RunAudit journals one hook event when the vanadium.yaml of its cwd turns the audit on, and traces the shell calls; it prints nothing and returns 0 whatever happens.
 func RunAudit(stdio cli.Stdio, deps Deps) (code int) {
 	defer func() { _ = recover() }()
 	ev := parseEvent(readStdin(stdio.In))

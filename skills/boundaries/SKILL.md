@@ -1,6 +1,6 @@
 ---
 name: boundaries
-description: Notation and guardrails for describing APIs in a technical document (architecture note, spec, design doc, user story). Names the boundaries between apps, modules and packages with precise terms, opens with a LikeC4 overview figure, then gives one definition per boundary created, modified or deleted, each API shown as types, interfaces and client code. Imposes no mapping between a document and a code granularity. Used by the Compound framework.
+description: Notation and guardrails for describing APIs in a technical document (architecture note, spec, design doc, user story). Names the boundaries between apps, modules and packages with precise terms, opens with a LikeC4 overview figure, then gives one definition per boundary created, modified or deleted, each API shown as types, interfaces and client code. Imposes no mapping between a document and a code granularity. Used by the Vanadium framework.
 ---
 
 # boundaries — describe the boundaries a document crosses
@@ -200,6 +200,6 @@ A CLI, HTTP or MCP API has no type/interface split. It is written as its signatu
 - No body, no internal code, no private helper, at any zoom.
 - A boundary LikeC4 cannot express is a Gap in the `open-question` format and the figure omits it, not guessed.
 
-## In Compound
+## In Vanadium
 
 Loaded by epicman, storyman and designman, which write it in a `## Boundaries` section; tddman and codebot implement from it. The terms are registered in `ubiquitous-language.md`, which wins if the two diverge. An undrawable boundary becomes a Gap in the `open-question` format.

@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: Rules against AI slop in technical writing, documentation first — English and French. Detects the language, stacks the project's and the machine's own slop list (an "AI Slop" section in CLAUDE.md) over generic patterns, and enforces documentation that states what is in place, without history or justification. Two modes — write (applied while writing) and review (read-only report of offending sentences with a rewrite). Used by the Compound framework.
+description: Rules against AI slop in technical writing, documentation first — English and French. Detects the language, stacks the project's and the machine's own slop list (an "AI Slop" section in CLAUDE.md) over generic patterns, and enforces documentation that states what is in place, without history or justification. Two modes — write (applied while writing) and review (read-only report of offending sentences with a rewrite). Used by the Vanadium framework.
 ---
 
 # deslop — write what is in place, nothing else
@@ -70,6 +70,6 @@ In a prompt (an agent or skill definition), keep a one-line why for a rule that 
 - write — apply the rules while writing. Before handing the text over, reread it once against the three layers.
 - review — read-only. For each offending sentence: its location, the rule or pattern it breaks, and a rewrite, or "delete". End with a count per rule. Write nothing.
 
-## In Compound
+## In Vanadium
 
 To be loaded by docman before writing or reviewing documentation.

@@ -1,6 +1,11 @@
 package hook
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"github.com/robusta-build/vanadium/go/internal/formernames"
+)
 
 func TestReadLicenseVectors(t *testing.T) {
 	cases := []struct {
@@ -8,18 +13,16 @@ func TestReadLicenseVectors(t *testing.T) {
 		kind   string
 		reason string
 	}{
-		{"RBC-12345-ABCDE-6789Z-T", "valid", ""},
-		{"rbc 12345 abcde 6789z t", "valid", ""},
-		{"RBC–12345—ABCDE‐6789Z‑T", "valid", ""},
-		{"RBC 12345 ABCDE 6789Z T", "valid", ""},
-		{"\uFEFFRBC-12345-ABCDE-6789Z-T", "valid", ""},
-		{"RBC-00000-00000-00000-0", "valid", ""},
-		{"RBC-1234-5ABCDE-6789Z-T", "valid", ""},
-		{"RBC-12345-ABCDE-6789Z-U", "refused", "check"},
-		{"RBX-12345-ABCDE-6789Z-T", "refused", "prefix"},
-		{"RBC-1234-ABCDE-6789Z-T", "refused", "length"},
-		{"RBC-12345-ABCDE-6789-T", "refused", "length"},
-		{"RBC-12345-ABCDE-6789*-T", "refused", "character"},
+		{"VAN-12345-ABCDE-6789Z-T", "valid", ""},
+		{"van 12345 abcde 6789z t", "valid", ""},
+		{"VAN–12345—ABCDE‐6789Z‑T", "valid", ""},
+		{"VAN\u00a012345\u00a0ABCDE\u00a06789Z\u00a0T", "valid", ""},
+		{"\uFEFFVAN-12345-ABCDE-6789Z-T", "valid", ""},
+		{"VAN-12345-ABCDE-6789Z-U", "refused", "check"},
+		{"VAN-1234-ABCDE-6789Z-T", "refused", "length"},
+		{"VAN-12345-ABCDE-6789*-T", "refused", "character"},
+		{"VAX-12345-ABCDE-6789Z-T", "refused", "prefix"},
+		{"V-12345-ABCDE-6789Z-T", "refused", "prefix"},
 		{"", "absent", ""},
 		{"  \t ", "absent", ""},
 		{" - - ", "absent", ""},
@@ -37,13 +40,13 @@ func TestReminderTexts(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 	words := map[string]string{
-		"prefix":    "it does not start with RBC",
+		"prefix":    "it does not start with VAN",
 		"length":    "wrong number of characters",
 		"character": "a character outside 0-9 and A-Z",
 		"check":     "wrong check character",
 	}
 	for reason, w := range words {
-		want := "rbc: the configured license number is refused (" + w + "). This is the free version, for noncommercial use. Commercial license: https://robusta.build"
+		want := "vanadium: the configured license number is refused (" + w + "). This is the free version, for noncommercial use. Commercial license: https://robusta.build"
 		if got := reminderText(licenseState{kind: "refused", reason: reason}); got != want {
 			t.Errorf("%s: got %q", reason, got)
 		}
@@ -75,11 +78,25 @@ func TestInteractive(t *testing.T) {
 }
 
 func TestARefusedTextNeverEchoesTheNumber(t *testing.T) {
-	raw := "rbc-12345-abcde-6789z-u"
-	text := reminderText(readLicense(raw))
-	for _, secret := range []string{raw, "RBC12345ABCDE6789ZU", "12345ABCDE6789Z", "12345", "ABCDE"} {
-		if contains(text, secret) {
-			t.Errorf("text holds %q", secret)
+	for _, raw := range []string{formerPrefix() + "-12345-abcde-6789z-u", "van-12345-abcde-6789z-u"} {
+		text := reminderText(readLicense(raw))
+		for _, secret := range []string{raw, normalise(raw), "12345ABCDE6789Z", "12345", "ABCDE"} {
+			if contains(text, secret) {
+				t.Errorf("%s: text holds %q", raw, secret)
+			}
+		}
+	}
+}
+
+// formerPrefix is the license prefix of the former plugin.
+func formerPrefix() string { return strings.ToUpper(formernames.Abbrev()) }
+
+func TestAFormerPrefixIsRefusedLikeAnyWrongPrefix(t *testing.T) {
+	for _, body := range []string{"-12345-ABCDE-6789Z-T", "-00000-00000-00000-0", "-12345-ABCDE-6789Z-U", "-1234-ABCDE-6789Z-T", " 12345 abcde 6789z t"} {
+		for _, prefix := range []string{formerPrefix(), formernames.Abbrev(), "\uFEFF" + formerPrefix()} {
+			if got := readLicense(prefix + body); got != (licenseState{"refused", "prefix"}) {
+				t.Errorf("%q: got %+v", prefix+body, got)
+			}
 		}
 	}
 }

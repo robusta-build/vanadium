@@ -5,6 +5,9 @@
 //
 // Design: features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-02, R-VERSIONKEY-03, R-VERSIONKEY-04
+//
+// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Requirements: R-EXECUTABLE_FORMATS-01, R-EXECUTABLE_FORMATS-02, R-EXECUTABLE_FORMATS-04
 package main
 
 import (
@@ -18,12 +21,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/robusta-build/rb-compound/go/internal/platform"
+	"github.com/robusta-build/vanadium/go/internal/platform"
 )
 
 const (
-	launcherExe    = "rbc.exe"
-	launcherScript = "rbc"
+	launcherExe    = "vanadium.exe"
+	launcherScript = "vanadium"
 	recordName     = "fingerprint.txt"
 )
 
@@ -32,7 +35,7 @@ type compileFunc func(pkg, goos, goarch, out, ldflags string) error
 // tagFunc gives the last reachable version tag of the repository holding goDir; false without one.
 type tagFunc func(goDir string) (string, bool)
 
-const versionVar = "github.com/robusta-build/rb-compound/go/internal/rbcversion.version"
+const versionVar = "github.com/robusta-build/vanadium/go/internal/version.version"
 
 func gitTag(goDir string) (string, bool) {
 	out, err := exec.Command("git", "-C", goDir, "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*").Output()
@@ -131,16 +134,16 @@ func build(goDir string, compile compileFunc, tag tagFunc, stdout io.Writer) err
 		return err
 	}
 	ldflags := "-s -w -buildid= -X main.sources=" + fp
-	rbcFlags := ldflags
+	vanadiumFlags := ldflags
 	if t, ok := tag(goDir); ok {
-		rbcFlags += " -X " + versionVar + "=" + strings.TrimPrefix(t, "v")
+		vanadiumFlags += " -X " + versionVar + "=" + strings.TrimPrefix(t, "v")
 	}
 	type step struct {
 		name, pkg, goos, goarch, ldflags string
 	}
 	var steps []step
 	for _, p := range platform.Targets() {
-		steps = append(steps, step{p.FileName(), "./cmd/rbc", p.OS, p.Arch, rbcFlags})
+		steps = append(steps, step{p.FileName(), "./cmd/vanadium", p.OS, p.Arch, vanadiumFlags})
 	}
 	steps = append(steps, step{launcherExe, "./cmd/launch", "windows", "amd64", ldflags})
 	for _, s := range steps {
@@ -153,7 +156,7 @@ func build(goDir string, compile compileFunc, tag tagFunc, stdout io.Writer) err
 		}
 		fmt.Fprintln(stdout, "wrote go/bin/"+s.name)
 	}
-	script, err := os.ReadFile(filepath.Join(goDir, "cmd", "launch", "rbc.sh"))
+	script, err := os.ReadFile(filepath.Join(goDir, "cmd", "launch", "vanadium.sh"))
 	if err != nil {
 		return fmt.Errorf("%s: %w", launcherScript, err)
 	}

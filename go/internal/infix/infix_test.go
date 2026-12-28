@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
 func TestValidAcceptsTheRuleOnly(t *testing.T) {

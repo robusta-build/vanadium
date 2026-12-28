@@ -1,4 +1,4 @@
-module github.com/robusta-build/rb-compound/go
+module github.com/robusta-build/vanadium/go
 
 go 1.23
 
