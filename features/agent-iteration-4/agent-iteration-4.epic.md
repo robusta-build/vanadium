@@ -2,6 +2,7 @@
 epic: agent-iteration-4
 infix: AGENT_ITER_FOUR
 version: MVP
+dependsOn: vanadium-rename
 module: plugin
 ---
 
@@ -19,9 +20,9 @@ Three problems open it, all met on 2026-12-21:
 
 - The cost analytics count the Reviews and the refused ones, not what they object to, nor at which round.
 - The main session launched four storymen in parallel on the four stories an epicman had just planned. The epicman had used about 153,000 tokens; the smallest storyman used about 107,000 for an 80-line story, mostly to read the same sources again.
-- The agent levels of `rbc.yaml` never reach the main session: the routine takes 9,902 of the 10,000 characters a hook may inject, and the levels table is dropped with a warning.
+- The agent levels of the project file (`vanadium.yaml`) never reach the main session: the routine takes 9,902 of the 10,000 characters a hook may inject, and the levels table is dropped with a warning.
 
-Order with [vanadium-rename](../vanadium-rename/vanadium-rename.epic.md), which rewrites the same files: the rename goes first (decision of 2026-12-27). The stories here not started wait for its release, or are rewritten with the new names; levels-table comes after its story plugin-names, which shortens the routine.
+Order with [vanadium-rename](../vanadium-rename/vanadium-rename.epic.md), which rewrote the same files: the rename went first (decision of 2026-12-27) and is merged in this branch (bd236e8). The stories here not started are rewritten with the new names; its story plugin-names shortened the routine, which levels-table needed.
 
 ## Boundaries
 
@@ -34,7 +35,7 @@ specification {
   tag modified
 }
 model {
-  rbc = app {
+  vanadium = app {
     #modified
     description 'review-rounds, linear-epicman, improve-resolve'
   }
@@ -42,17 +43,17 @@ model {
     #modified
     description 'levels-table'
   }
-  rbc -> go 'CLI'
+  vanadium -> go 'CLI'
 }
 ```
 
-- CLI API of package `docs/optimization` in app `rbc` — modified (review-rounds)
+- CLI API of package `docs/optimization` in app `vanadium` — modified (review-rounds)
 
 ```
 python3 measure.py <start> <end> --out <dir>   also writes, per window and review round: Reviews, objections by judgement, raised, kept, corrected, argued away, grave
 ```
 
-- library API of package `agents` in app `rbc` — modified (linear-epicman, improve-resolve)
+- library API of package `agents` in app `vanadium` — modified (linear-epicman, improve-resolve)
 
 Client code: the main session and boss.
 
@@ -69,7 +70,7 @@ boss resolve <epic>       same scope as a source
 bulk resolve              same scope as a source
 ```
 
-- library API of package `skills/compound-routine` in app `rbc` — modified (linear-epicman)
+- library API of package `skills/routine` in app `vanadium` — modified (linear-epicman)
 
 Client code: the main session, epicman and storyman.
 
@@ -80,10 +81,10 @@ references/story-rules.md   new: how a story is written and resolved, and the hi
 
 - CLI API of module `go` — modified (levels-table)
 
-Client code: the hooks of app `rbc`.
+Client code: the hooks of app `vanadium`.
 
 ```
-rbc hook   SessionStart: the context holds the routine and the whole levels table, up to 14 overridden agents
+vanadium hook   SessionStart: the context holds the routine and the whole levels table, up to 14 overridden agents
 ```
 
 ## Done
@@ -94,10 +95,10 @@ rbc hook   SessionStart: the context holds the routine and the whole levels tabl
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — not-ready
-- levels-table — The main session receives the agent levels set in `rbc.yaml`, even with every agent overridden — not-ready
+- levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
   - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `rbc.yaml` on 2026-12-17.
-  - To write with `dependsOn: plugin-names`, which shortens the routine to about 9,000 characters, room for the largest table included.
-  - Left to do here: check in a real session that the levels arrive and are followed, at SessionStart and at SubagentStart (covered by a unit test only). If plugin-names proves it, this line is cancelled.
+  - plugin-names (vanadium-rename) is submitted and merged (bd236e8): the routine is shortened, room for the largest table included.
+  - Left to do: check in a real session that the levels set in `vanadium.yaml` reach the main session and are followed, at SessionStart and at SubagentStart (covered by a unit test only). If it holds, this line is cancelled.
 
 ## Structuring decisions
 
