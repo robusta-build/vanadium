@@ -3,6 +3,7 @@ epic: harness-tuning
 infix: HARNESS_TUNING
 version: MVP
 dependsOn: vanadium-rename
+module: plugin
 ---
 
 # Epic : Compare two harness variants on the same task, keep what the evidence supports
@@ -62,7 +63,8 @@ vanadium harness ab run --task <story path> --ref <commit> --a <plugin dir> --b 
     exit 0: one clone and one plugin source per run, the sessions launched at the same time, one transcript each
     exit 1: refused (unknown ref, story absent at ref, plugin dir without manifest), nothing created
 vanadium harness ab report --dir <ab dir>
-    exit 0: report written: quality floor, quality, cost and wall time per variant, verdict KEEP_BASE | ADOPT
+    exit 0: report written: quality floor, quality, cost and wall time per variant, verdict KEEP_BASE | ADOPT;
+            one comparison entry added to docs/optimization/
 vanadium harness ab report --epic <epic slug>
     exit 0: fixes opened before done, per variant, over the stories of the epic
 ```
@@ -80,15 +82,13 @@ Note:  le problème est que la taille de Vanadium est contraint par les plugins 
 
 ## To do
 
-- measure-definition — What is compared and how: every AC and R- met, then fixes before done and per epic, written before code — not-ready
-- variant-sandbox — One clone and one plugin source per variant; the other run's clone and judge files out of reach — not-ready
-- parallel-runs — Both boss runs launched at the same time on the same task, each with its budget and transcript — not-ready
-- task-corpus — The next epic and its stories coded until 2027-01-03 16:00 PT, each story run twice, once per variant — not-ready
-  - Hand-off: variant-sandbox and parallel-runs come first; the window closes 2027-01-03 16:00 PT.
-- blind-judge — A fresh-context judge compares the two diffs labelled A/B against AC, R- and design edge cases — not-ready
-  - Hand-off: when a fix opens on a delivered story, check whether the other variant's diff had anticipated its cause.
-- ab-report — Per variant: floor, quality, fixes over the epic, cost and time, each difference tied to a transcript moment, verdict — not-ready
-- lessons-library — Adopted variants and evidence-backed lessons, kept in the repository, read by whoever writes the next variant — not-ready
+- [measure-definition](measure-definition/measure-definition.story.md) — What is compared and how: every AC and R- met, then fixes before done and per epic, written before code — ready
+- [variant-sandbox](variant-sandbox/variant-sandbox.story.md) — One clone and one plugin source per variant; the other run's clone and judge files out of reach — ready
+- [parallel-runs](parallel-runs/parallel-runs.story.md) — Both boss runs launched at the same time on the same task, each with its budget and transcript — ready
+- [task-corpus](task-corpus/task-corpus.story.md) — The next epic and its stories coded until 2027-01-03 16:00 PT, each story run twice, once per variant — ready
+- [blind-judge](blind-judge/blind-judge.story.md) — A fresh-context judge compares the two diffs labelled A/B against AC, R- and design edge cases — ready
+- [ab-report](ab-report/ab-report.story.md) — Per variant: floor, quality, fixes over the epic, cost and time, each difference tied to a transcript moment, verdict — ready
+- [lessons-library](lessons-library/lessons-library.story.md) — Adopted variants and evidence-backed lessons, kept in the repository, read by whoever writes the next variant — ready
 
 ## Structuring decisions
 
@@ -105,14 +105,10 @@ Note:  le problème est que la taille de Vanadium est contraint par les plugins 
 - 2026-12-27 — No corpus of delivered stories: the next epic and the stories coded until 2027-01-03 16:00 PT are each coded twice, once per variant, while the tokens are free. variant-sandbox and parallel-runs come before that window closes. Decided by Nicolas. Ref: OQ-HARNESS_TUNING-6
 - 2026-12-27 — Adopted variants and lessons live in `docs/optimization/`, next to the cost history: one entry per comparison (variant commit, verdict, transcript moments) and one list of lessons, read by whoever writes the next variant, never by the judge. Decided by Nicolas. Ref: OQ-HARNESS_TUNING-7
 - 2026-12-27 — `harness ab run` launches both boss sessions itself, at the same time, each capped by `--max-budget-usd`; for this command only, it lifts the rule of the archived epic that the harness never runs `claude`. Decided by Nicolas. Ref: OQ-HARNESS_TUNING-8
+- 2026-12-28 — The delivery that lands on the branch and collects fixes alternates per epic, not per story: every story of one epic lands A's delivery, every story of the next epic lands B's, and the judgement is made per epic. The other delivery of each story stays on a side branch for the blind judge and the anticipated-fix check. Decided by Nicolas. Ref: OQ-HARNESS_TUNING-9
+- 2026-12-28 — `harness ab report --dir` writes the comparison entry of the library in `docs/optimization/`: the figures are mechanical. Nicolas writes the lessons by hand; no agent writes the library in this epic. Decided by Nicolas. Ref: OQ-LESSONS_LIBRARY-1
 
 ## Open Questions & Gaps
-
-- OQ-HARNESS_TUNING-9: Each live story is coded twice; which of the two deliveries lands on the branch and goes on to collect fixes?
-- Proposition: alternate story by story, A then B, so that each variant accumulates fixes on the stories it delivered; the other diff stays on a side branch for the blind judge and the anticipated-fix check.
-- Rationale: landing the judge's favourite would leave the loser with no fix to count, so the fixes-per-epic signal of OQ-HARNESS_TUNING-2 could no longer compare the two variants.
-- Rloq: true
-- Answer:
 
 ## Out of scope
 
