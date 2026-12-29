@@ -8,6 +8,7 @@ The plugin executable `vanadium`, written in Go. Module `github.com/robusta-buil
 - `cmd/launch/`: the Windows entry, `vanadium.exe`. It starts the executable of the declared architecture next to itself.
 - `cmd/launch/vanadium.sh`: the macOS and Linux entry, a `/bin/sh` script. It starts the executable of `uname` architecture.
 - `cmd/build/`: build tooling, `build` and `check`. Maintainer only, nothing calls it at run time.
+- `cmd/layout-migrate/`: moves one project into the `vanadium/` layout and rewrites the paths the moves broke, with `go run ./cmd/layout-migrate <project dir> <project name>`. Maintainer only, never built, commits nothing.
 - `internal/bulker/`: the subcommand `bulker`, the bulk round trip, see its README.
 - `internal/cli/`: subcommand dispatch.
 - `internal/config/`: the project layout, `vanadium/features/` and `vanadium/vanadium.yaml` under the git root; the read and the validation of `vanadium/vanadium.yaml`, and `vanadium config init`, which creates it.

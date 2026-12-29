@@ -1,8 +1,9 @@
 ---
 feature: layout-migrate
 infix: LAYOUT_MIGRATE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: 'b67add4'
 sources: '[story](layout-migrate.story.md), [brainstorm](layout-migrate.brainstorm.md), [epic](../vanadium-folder.epic.md)'
 ---
 

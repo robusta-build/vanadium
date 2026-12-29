@@ -87,10 +87,10 @@ model {
 - [layout-docs](layout-docs/layout-docs.story.md) — Agents, skills, routine, glossary, README, docs and CLAUDE template name the paths under `vanadium/` — submitted
 - [layout-executable](layout-executable/layout-executable.story.md) — The executable reads and writes features, bulks and configuration under `vanadium/`; tests and testdata follow — submitted
 - [domain-ul](domain-ul/domain-ul.story.md) — One UL file per domain under `vanadium/ubiquitous-language/`, listed by `ddd/domains.md`, read by start, written by docman — submitted
+- [layout-migrate](layout-migrate/layout-migrate.story.md) — Throwaway deterministic tool outside the plugin: git mv, paths and `rooftop.yaml` keys rewritten, tested on one project — submitted
 
 ## To do
 
-- [layout-migrate](layout-migrate/layout-migrate.story.md) — Throwaway deterministic tool outside the plugin: git mv, paths and `rooftop.yaml` keys rewritten, tested on one project — design-file
 - projects-migration — The nine projects of `sky.yaml` and their open branches migrated the same day, then the tool deleted — not-ready
 - [vanadium-ul](vanadium-ul/vanadium-ul.story.md) — This repository's `vanadium/ubiquitous-language/vanadium.ul.md`, introducing Simplified DDD, listed by `vanadium/ddd/domains.md` — design-file
 
