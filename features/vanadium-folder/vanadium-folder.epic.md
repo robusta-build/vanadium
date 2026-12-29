@@ -109,14 +109,7 @@ model {
 - 2026-12-29 — No SessionStart notice for a project still in the former layout. Decided by Nicolas. Ref: OQ-VANADIUM_FOLDER-6
 - 2026-12-29 — Each branch kept open is migrated in its worktree right after its main branch; an abandoned branch is left as is. Decided by Nicolas. Ref: OQ-VANADIUM_FOLDER-7
 - 2026-12-29 — This repository gets `vanadium/ubiquitous-language/vanadium.ul.md`, which presents Simplified DDD and carries Nicolas's DDD definitions; not the README. The plugin glossary stays in `skills/routine/references/`. Decided by Nicolas. Ref: OQ-VANADIUM_FOLDER-8
-
-## Open Questions & Gaps
-
-- OQ-VANADIUM_FOLDER-9: Where does the throwaway migration tool live while it runs: a Go program under `go/cmd/` that the build skips, or a script under `features/__chore/`?
-- Proposition: `go/cmd/layout-migrate`, run with `go run`, deleted with its tests once projects-migration is done. The build compiles only `./cmd/vanadium` and `./cmd/launch`, so it never reaches `go/bin` nor the distribution.
-- Rationale: Go is the language in place, with tests; the build already leaves out any other command.
-- Rloq: false
-- Answer: lgtm (epicman)
+- 2026-12-29 — layout-migrate lives in `go/cmd/layout-migrate`, run with `go run`, deleted with its tests once projects-migration is done. The build compiles only `./cmd/vanadium` and `./cmd/launch`, so it never reaches `go/bin` nor the distribution. Decided by epicman. Ref: OQ-VANADIUM_FOLDER-9
 
 ## Out of scope
 
