@@ -37,11 +37,11 @@ specification {
 model {
   vanadium = app {
     #modified
-    description 'review-rounds, linear-epicman, improve-resolve'
+    description 'review-rounds, linear-epicman, improve-resolve, boss-fix'
   }
   go = module {
     #modified
-    description 'levels-table'
+    description 'levels-table, boss-fix'
   }
   vanadium -> go 'CLI'
 }
@@ -59,7 +59,7 @@ python3 measure.py <start> <end> [--step <days> | --cut <date> ...] [--out <dir>
   --reviews-only     new: writes reviews.csv only
 ```
 
-- library API of package `agents` in app `vanadium` — modified (linear-epicman, improve-resolve)
+- library API of package `agents` in app `vanadium` — modified (linear-epicman, improve-resolve, boss-fix)
 
 Client code: the main session and boss.
 
@@ -74,6 +74,8 @@ boss resolve <source>     every epic the answers of the source name or change, o
     report                one line per epic written, then only what needs Nicolas
 boss resolve <epic>       same scope as a source
 bulk resolve              same scope as a source
+boss [atw] <fix key>[, <fix key>…]   runs the fix cycle of each entry up to `Fixed:` and its commit, in the order named
+boss [atw] <fix document path>       its open entries, P0 first
 ```
 
 - library API of package `skills/routine` in app `vanadium` — modified (linear-epicman)
@@ -85,23 +87,24 @@ SKILL.md                    the stories of an epic go to one epicman, never to s
 references/story-rules.md   new: how a story is written and resolved, and the hierarchy of the agents, read by epicman and storyman
 ```
 
-- CLI API of module `go` — modified (levels-table)
+- CLI API of module `go` — modified (levels-table, boss-fix)
 
 Client code: the hooks of app `vanadium`.
 
 ```
 vanadium hook   SessionStart: the context holds the routine and the whole levels table, up to 14 overridden agents
+vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix entry, the run goes on
 ```
 
 ## Done
 
 - [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — submitted
+- [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — submitted
 
 ## To do
 
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
-- [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — brainstorm
 - [skill-evals](skill-evals/skill-evals.story.md) — Each skill is linted at every commit, and commit, relevant-oq, routine and deslop are tested with and without the skill — not-ready
 - levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
   - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `rbc.yaml` on 2026-12-17.

@@ -31,7 +31,7 @@ Every document is optional. Brainstorm and bulk are throwable.
 
 Epic: optional, an index. Its Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, `[<slug>](<path>) — <goal, 20 words at most> — <status>`, a story to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted`, `done` or `cancelled` (never `landed`): Done holds the last three, To do the others in run order. Delivery history and hand-offs live in the stories' `## Décisions` / `## Decisions`. A story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `vanadium:bulkman <epic>` gathers the open entries into the Markdown form of the bulk, `<epic>.bulk.md`, `vanadium:bulkman resolve <epic>` copies the filled Answers back, then `vanadium:storyman resolve <epic>`. `vanadium:boss resolve <epic>` does both, answers the empty entries, and `vanadium:boss` resolves the bulk at the start of every run (`vanadium bulker resolve <epic> --if-exists`), then carries the answers into their documents and commits them.
 
-Fix cycle, for a delivered bug: `vanadium:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; the caller reads the entry and the project's test configuration, then launches `vanadium:tddman` with a red test reproducing the bug, or `vanadium:codebot` only when no test runner covers the files (documentation and agent prose never are; in doubt, tddman). `Fixed:` is stamped once `vanadium:checkbot` is green: by tddman (it launches checkbot on a fix), by the caller after codebot's checkbot, which also flips the document's `status` key to CLOSED when no entry is left open. A red test tddman cannot write stops the caller without retry: `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/fix-loop.md` §Rules, red test impossible. The main agent runs `vanadium:docman` on the doc lines reported stale and proposes one commit.
+Fix cycle, for a delivered bug: `vanadium:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; then the main agent launches `vanadium:boss` on `<fix key>[, <fix key>…]` or on the fix document path, which runs each open entry to `Fixed:`, its stale doc lines and its commit (`agents/boss.md` §Fix run, `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/fix-loop.md` §Rules).
 
 ## Agents
 
@@ -53,7 +53,7 @@ Named with or without the `vanadium:` prefix, each launches its agent with the r
 
 ## boss
 
-`boss <target>` and `boss atw <target>` launch `vanadium:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>` alone, never with `on <branch>`; never a command line.
+`boss <target>` and `boss atw <target>` (a story, an epic, fix keys or a fix document) launch `vanadium:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>` alone, never with `on <branch>`; never a command line.
 
 `boss resolve <integration-source>` takes an epic, a story, several epics or a source. For a source (a tool server the user connected, a URL, a document path) the main agent reads it with its own tools, then launches `vanadium:boss` with the prompt `boss [atw] resolve <name>`, a `Source: <name>` line, `Landing: <story | epic | path>` when the content is not answers, `Epic: <epic>` when it names the current epic from the conversation, then the content verbatim in a code block. A source it cannot read stops it: boss is not launched.
 

@@ -1,8 +1,9 @@
 ---
 feature: boss-fix
 infix: BOSS_FIX
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: '814f304'
 sources: 'boss-fix.story.md, boss-fix.brainstorm.md, ../agent-iteration-4.epic.md'
 ---
 

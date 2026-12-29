@@ -1,7 +1,9 @@
 ---
 feature: boss-fix
 infix: BOSS_FIX
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-29'
+commit: '814f304'
 resolved: '2026-12-29'
 ---
 
@@ -13,21 +15,43 @@ As Nicolas, I want `boss [atw] <fix key>` to run the fix cycle of that entry to 
 
 ## Context & goal
 
-On 2026-12-23 Nicolas typed `boss atw FIX-HARNESSMECH-6 puis boss atw sur FIX-HARNESSMECH-7`, two entries of `vanadium/features/harness-mechanics/harness-mechanics.fix.md`. boss refused: its targets are a story, an epic or `new story`, and a fix key is a name found nowhere. Its fix loop runs only inside an ATW story run, for the bugs of that run. `vanadium harness write --target` refuses the key too: it knows a story or an epic only.
+boss refused a fix key as target (FIX-HARNESSMECH-6 and -7, 2026-12-23), so the main session ran the fix cycle by hand. boss now takes fix keys and fix documents, runs each open entry through red test or codebot, `Fixed:`, docs and commit, reopens a story whose rule the fix changes, and the harness state counts fix entries as run units.
 
-So the main session runs the fix cycle of the routine by hand: read the entry and the test configuration, launch tddman behind a red test, or codebot when no test runner covers the files, stamp `Fixed:` after a green checkbot, flip the fix document to CLOSED when no entry is left open, run docman on the doc lines reported stale, propose a commit.
+## Delivered
 
-The two entries show the whole chain. Their retained fixes change R-RUNTRACE-62 and R-RUNTRACE-65 of run-trace (agent-iteration-3), a SUBMITTED story: `storyman update run-trace` reopened it, `designman update run-trace` set its design back to DRAFT, and an approval comes before the code. FIX-HARNESSMECH-6 touches only `agents/boss.md` (codebot), FIX-HARNESSMECH-7 `go/internal/harness` (tddman).
+### Requirements
 
-The scope of a fix run is the files its retained fix names, whatever epic owns them: Nicolas named the entry.
+- R-BOSS_FIX-01: boss reads as a fix target, right after the mode word, one or more fix keys (`FIX-<INFIX>-<n>`, separated by `, `) or one path ending in `.fix.md`; a request mixing a fix target with a story or an epic, or carrying `until` or `new story`, is refused with nothing written.
+- R-BOSS_FIX-02: Target resolves each key to the one fix document holding its head line (lookup of §Boundaries); a key in none, in two, or a path that is no fix document is refused and named, nothing written.
+- R-BOSS_FIX-03: an entry already stamped, or a CLOSED fix document, is reported as nothing to do; when no entry of the request is open the run ends at Target: no `run start`, no state, no commit.
+- R-BOSS_FIX-04: entries run one after the other: keys in the order named; a fix document's open entries P0 first, document order within a priority, entries without priority last.
+- R-BOSS_FIX-05: an epic or a story target keeps its run and never runs its fix document.
+- R-BOSS_FIX-06: the same target string goes to `harness check clean --target`, `run start` and, in atw, `harness write`: keys joined by `,` without space, or the document path as written; `check clean --target` receives the owner file of each fix document (its `owner` key, in the fix document's folder).
+- R-BOSS_FIX-21: an entry is settled when its Fix proposal carries a retained bullet (`Retained` / `Retenu`) or an arbitration bullet, or when it has an Intended fix and no Fix proposal; the retained bullets, else the Intended fix, are its retained direction.
+- R-BOSS_FIX-22: an unsettled entry, in atw: boss retains a path, writes its `D<n>` line, goes on; in rloq: it stops before the code and the report names what waits for Nicolas; the next entry runs.
+- R-BOSS_FIX-23: routing, red test and correction follow `fix-loop.md` §Rules: tddman behind a red test when a test runner covers the files, codebot otherwise; in atw the ladder with `harness attempt --bug <key>`; in rloq one correction and two relaunches.
+- R-BOSS_FIX-24: the scope of an entry is the files its retained fix names, whatever epic owns them: motive 5 never applies in a fix run.
+- R-BOSS_FIX-25: a red test tddman cannot write, or an entry still red at the end of its attempts, leaves the entry open; atw writes `harness stop --fix <key> --motive 7 --detail "<key>: <cause>"`; the report gives the three solutions of `fix-loop.md` for a red test impossible, none picked; the next entry runs.
+- R-BOSS_FIX-26: on green, `Fixed:` is stamped (tddman, or boss after codebot's green checkbot), the fix document turns CLOSED when no entry is left open, docman rewrites the `path:line` the agent reported stale, then one commit `fix(<owner slug>): <key> <title>` holds code, tests, fix document and doc lines, staged by explicit path, on the current branch, never pushed.
+- R-BOSS_FIX-27: the `D<n>` lines of a fix run go to `decisions-and-questions.md` of the epic owning the fix document (its folder, else the nearest folder above holding a `*.epic.md`), origin `atw <key>` with the fix key or the entry key of an RLOQ, file the base name of the document the decision concerns.
+- R-BOSS_FIX-41: before any code, a retained fix changes a rule when its retained direction cites an `R-<INFIX>-<n>` or `AC-<INFIX>-<n>` key, or when a file it changes carries a `Requirements:` header naming a requirement of a design APPROVED or IMPLEMENTED; the story is the one whose `infix` is that INFIX, `__done/` included, its design the `Design:` path of the header.
+- R-BOSS_FIX-42: story SUBMITTED, LANDED or DONE: `vanadium:storyman update <story path>` with the `Fix:` line reopens it ACTIVE with the dated Decisions line; a story under `__done/` stays there, read by its path.
+- R-BOSS_FIX-43: then `vanadium:designman update <story> : story reopened: <key> changes <rule key>` brings the design to DRAFT, and Phase 5 steps 2 to 5 run: in atw boss approves it; in rloq a pending RLOQ stops the entry before the code.
+- R-BOSS_FIX-44: the correction launch carries the line `Design: <design path>`; after the entry's commit, `vanadium:storyman submit <story path>` with the user validation line and boss's closing commit; never `storyman done`.
+- R-BOSS_FIX-45: story still ACTIVE: the same storyman call writes the Decisions line without a status change, the design is amended and approved before the code, and the fix run does not submit the story.
+- R-BOSS_FIX-46: storyman reads a `Fix: <key> changes <rule key>: <new rule>` line of an update prompt in any status, per §Boundaries.
+- R-BOSS_FIX-61: `harness write --preset atw` accepts a fix target and lists its entries as `fixes` run units; pmf on a fix target is refused as for a story.
+- R-BOSS_FIX-62: the state carries `fixes`, one `FixRun` per entry, status `running`, `fixed` or `stopped`, `schemaVersion` 5; a version 4 file reads with `fixes` empty.
+- R-BOSS_FIX-63: `Sync` reads `fixed` from a filled `Fixed:`, over a stop too, and adds to a document target the open entries written during the run, in the order of R-BOSS_FIX-04.
+- R-BOSS_FIX-64: `RunOver` is true on finished, a valid run stop, or at least one story or entry and none running; `Running` lists running stories, then running fix keys.
+- R-BOSS_FIX-65: `StopFix` and `harness stop --fix <key>` stop one entry on motive 4 or 7; the run goes on; the errors of §Boundaries leave the file unchanged.
+- R-BOSS_FIX-66: the ATW turn-end and question reasons name the running fix keys with the stories and give the `harness stop --fix <key>` command beside `--story`.
+- R-BOSS_FIX-67: a resume keeps the statuses, `--reset` restarts the open entries; boss runs `harness finish` when every entry is fixed; with an entry stopped the run key stays and reads over, so `run start` of another target closes it without `--reset`.
+- R-BOSS_FIX-81: `agents/boss.md` carries the fix targets in §Input and Phase 2 Target, a `## Fix run` section (order of a run, entry cycle, rule change, register), `harness stop --fix` and the finish condition in §Pipeline Overview, the entry stop in §Stop list §Rules, and the per-entry lines in Phase 8.
+- R-BOSS_FIX-82: `fix-loop.md` §Rules states the fix-run case of Entry, Red test impossible and Green per §Boundaries.
+- R-BOSS_FIX-83: `agents/storyman.md` §update states the `Fix:` line of R-BOSS_FIX-46.
 
-A fix run starts on one or more fix keys, or on the path of a fix document. The name of an epic or a story keeps its meaning, the run of its stories, and never runs its fix document.
-
-A fix that changes a rule of a story reopens that story and its design, even a DONE story: rare, but allowed. fixman keeps its work in the fix document; the rule change is written in the Decisions of the story. A retained fix changes a rule when the retained bullet or the Intended fix cites a requirement or AC key, or when a file it changes carries in its header a requirement ID of an APPROVED or IMPLEMENTED design. A reopened DONE story stays in `__done/`, read by its path: it goes ACTIVE then SUBMITTED there, and Nicolas's next `storyman done` closes it again in place.
-
-The entries of a fix run are run units of the harness state, beside the stories: each is running, fixed or stopped, one entry stops alone, and the run is over when no entry is left running. The decisions boss takes in a fix run go to the `decisions-and-questions.md` register of the epic owning the fix document.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-BOSS_FIX-1 : Given an open entry whose retained fix changes no rule of a story, When Nicolas runs `boss atw <fix key>`, Then the entry is stamped `Fixed:`, its fix document turns CLOSED when no entry is left open, the doc lines the fix made stale are rewritten, and every step is committed on the current branch, with no command from Nicolas between the request and the report and nothing pushed.
 - AC-BOSS_FIX-2 : Given an entry whose files a test runner covers (FIX-HARNESSMECH-7, Go code), When boss fixes it, Then a test reproducing the bug fails before the correction and passes after it; given an entry that touches only agent prose or documentation (FIX-HARNESSMECH-6), the correction is made without a red test and stamped once the checks are green.
@@ -38,8 +62,6 @@ The entries of a fix run are run units of the harness state, beside the stories:
 - AC-BOSS_FIX-7 : Given the business edge cases, When they are replayed, Then a fix key found in no fix document, or in two, is refused and named, nothing written ; an entry already stamped, or a CLOSED fix document, is reported as nothing to do, without a commit ; a red test tddman cannot write leaves the entry open and the report gives the three solutions of the fix cycle, none picked ; an entry still red after the attempts of the fix loop (without atw: one correction and two relaunches) stays open, the next entry runs, and the report names its stop.
 
 ## Boundaries
-
-Command names are sketches, set by designman.
 
 ```likec4
 specification {
@@ -76,20 +98,26 @@ Client code: boss.
 
 ```
 vanadium run start <fix key | fix document>                            the run key of a fix run, exit 5 as for a story
-vanadium harness write --preset atw --target <fix key | fix document>  accepted, its open entries become run units of the state; refused today: no story or epic
-vanadium harness stop --fix <fix key> --motive <n> --detail "<text>"   new: stops one entry, the run goes on
+vanadium harness write --preset atw --target <fix key | fix document>  accepted, its open entries become run units of the state
+vanadium harness stop --fix <fix key> --motive <n> --detail "<text>"   stops one entry, the run goes on
 ```
+
+## Decisions
+
+- 2026-12-29 — the open entries of a fix run are run units of the harness state; `RunOver` counts them and `harness stop --fix <key>` stops one entry. Why: without them a run with no story never reads as over and the ATW Stop hook relaunches it. Ref: Gap-BOSS_FIX-1
+- 2026-12-29 — a reopened DONE story stays in `__done/`, read by its path, and goes ACTIVE then SUBMITTED in place. Why: no agent moves a story out of `__done/`, and moving it rewrites the epic links. Ref: Gap-BOSS_FIX-2
+- 2026-12-29 — submitted with checkbot green on `internal/harness`, `internal/hook` and `cmd/vanadium` while `internal/formernames` stays red. Why: that failure predates the story, captured as FIX-VANADIUM_FOLDER-1.
 
 ## Documentation updates
 
-- change the commands block and add the fix targets in `docs/boss.md` — why: boss takes a fix key and a fix document
-- change the fix cycle paragraph in `docs/agents.md` — why: boss runs it to the end
-- change the boss paragraph in `README.md` — why: a fix entry is a boss target
-- change the paragraph "Fix cycle, for a delivered bug:" and §boss in `skills/routine/SKILL.md`, replacing text, never adding — why: the main session launches boss on a fix instead of running the cycle; the routine is at the injection limit
-- change the state schema and add `harness stop --fix` in `go/internal/harness/README.md` — why: a run state carries fix entries, and one entry can stop while the run goes on
+- changed the commands block and added the `## Fix run` section in `docs/boss.md`
+- changed the fix cycle paragraph in `docs/agents.md`
+- changed the boss paragraph in `README.md`
+- changed the paragraph "Fix cycle, for a delivered bug:" and §boss in `skills/routine/SKILL.md`
+- changed the state schema and added `harness stop --fix` in `go/internal/harness/README.md`
 - change State and RunOver in `go/internal/harness/harness.archi.md` — why: the state and the end of a run account for fix entries
 - add `harness stop` and `harness write --target` in `go/cmd/vanadium/vanadium.archi.md` — why: the CLI gains the stop of one fix entry and the fix target of a write
 
 ## Dependencies
 
-- FIX-HARNESSMECH-6 and FIX-HARNESSMECH-7, fixed on 2026-12-24 through run-trace: they set how a boss run takes and frees its run key, which a fix run follows.
+- FIX-HARNESSMECH-6 and FIX-HARNESSMECH-7, fixed on 2026-12-24 through run-trace — lifted.

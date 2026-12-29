@@ -1,6 +1,6 @@
 # boss
 
-boss runs the pipeline in your place on a story or an epic: story, brainstorm, design, code, docs and submit. Back to the [README](../README.md); each agent it launches is detailed in [agents.md](agents.md).
+boss runs the pipeline in your place on a story or an epic: story, brainstorm, design, code, docs and submit. On a fix key or a fix document, it runs the fix cycle, see [Fix run](#fix-run). Back to the [README](../README.md); each agent it launches is detailed in [agents.md](agents.md).
 
 ![boss: one pipeline, three ways to run it](../assets/boss.png)
 
@@ -20,11 +20,13 @@ boss launches only storyman, bsman, designman, tddman, codebot, checkbot, epicma
 
 ```
 boss [atw | all the way | rloq] <target> [until <step>]
+boss [atw | all the way | rloq] <fix target>
 boss [atw | all the way | rloq] resolve <target>
 boss prepare [<target>] [with <path>, <path>]
 
-<target> ::= <feature>[, <feature>…] | <story path> | <epic> | new story <name>
-<step>   ::= story | brainstorm | design | code | submit
+<target>     ::= <feature>[, <feature>…] | <story path> | <epic> | new story <name>
+<step>       ::= story | brainstorm | design | code | submit
+<fix target> ::= <fix key>[, <fix key>…] | <fix document path>
 ```
 
 - `boss landing-page`: runs the story to submit.
@@ -32,6 +34,7 @@ boss prepare [<target>] [with <path>, <path>]
 - `boss seo, landing-page, deploy until brainstorm`: three brainstorms.
 - `boss benchmark`: an epic; takes its stories in the order of its To do, each once its `dependsOn` are submitted, until none can start.
 - `boss new story site-modifications`: creates the story first.
+- `boss atw FIX-BENCH-3`: fixes that entry; `boss atw vanadium/features/benchmark/benchmark.fix.md`: the open entries of the document.
 
 `until` defaults to `submit`, and a run never goes past SUBMITTED. The files are the only state: the same request run twice resumes where the first run stopped.
 
@@ -55,7 +58,7 @@ The other stops of a story: the `until` of the request, tests still red after tw
 6. Unmet dependency on another epic: the expected epic is not delivered yet.
 7. Escalation budget exhausted: the retries are used up and the story is still red.
 
-Motive 7, and a motive 4 that concerns one story, stop that story; the others go on. The other motives stop the run. The report names the stop: `Stopped: motive <n> — <story> — <what happened>`.
+Motive 7, and a motive 4 that concerns one story or one fix entry, stop that story or entry; the others go on. The other motives stop the run. The report names the stop: `Stopped: motive <n> — <story> — <what happened>`.
 
 ### pmf
 
@@ -123,6 +126,20 @@ In atw and pmf, each decision is one line of `decisions-and-questions.md`, in th
 
 A line is never edited nor deleted. To override a decision, add a `user` line.
 
+## Fix run
+
+`boss [atw] <fix target>` runs the fix cycle on each open entry, up to `Fixed:` and its commit. Named keys run in the order named; the open entries of a fix document run P0 first, in document order within a priority, entries without priority last. A fix target mixed with a story, an epic, `until` or `new story` is refused. An epic or a story target never runs its fix document.
+
+- A key is looked up in every `*.fix.md` under `vanadium/features/`, `__done/` included. A key found in no fix document, or in two, is refused and nothing is written. An entry already stamped, or a CLOSED fix document, reads `nothing to do`, without a commit.
+- An entry is settled when its Fix proposal carries a retained bullet, or when it has an Intended fix and no Fix proposal. An unsettled entry is decided by boss in atw and logged; in rloq it waits for you, and the next entry runs.
+- tddman corrects behind a red test when a test runner covers the files, codebot otherwise. The scope is the files the retained fix names, whatever epic owns them.
+- A retained fix that changes a rule of a story (it cites an `R-` or `AC-` key, or a file it changes names in its `Requirements:` header a requirement of an approved or implemented design) reopens that story before any code, a DONE one included, with a dated Decisions line; its design is reopened, amended and approved, and the story is submitted again after the entry's commit. A story under `__done/` stays there. A story still ACTIVE gets the Decisions line and the amended design, and is not submitted by the fix run.
+- Green: `Fixed:` stamped, the fix document CLOSED when no entry is left open, docman on the doc lines reported stale, then one commit per entry, `fix(<owner>): <key> <title>`.
+- A red test tddman cannot write, or an entry still red after its attempts, stays open and stops alone; the next entry runs, and the report gives the three solutions of the fix cycle.
+- The decisions go to `decisions-and-questions.md` of the epic owning the fix document.
+
+The report gives one line per entry: `<key> — fixed — <sha>`, `<key> — stopped motive <n> — <detail>`, `<key> — waiting for Nicolas — <what>` or `<key> — nothing to do`, then a line per reopened story. The same request run again resumes; once every entry is fixed or stopped, a run on another target starts in the worktree without `--reset`.
+
 ## resolve
 
 `boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: `storyman resolve`, `designman resolve` per design that carries an answer, `epicman resolve`, then the bulk resynced. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/routine/SKILL.md` §boss.
@@ -189,7 +206,7 @@ A sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktre
 
 - `SessionStart` at startup, `/clear` and compaction: prints the body of `routine` into the context. Claude knows the routine from the first request. A session started with `claude --agent vanadium:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`.
 - `SubagentStart`: a sub-agent other than boss gets the path of its run report in its context, and the harness records the start of the run.
-- `Stop` (main session) and `SubagentStop` (boss and the sub-agents): in an enforced atw run, send the session back to work until a stop of the seven motives is written, or until no story is left running (submitted, stopped or skipped). A sub-agent that ends without a status block is sent back once. A sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
+- `Stop` (main session) and `SubagentStop` (boss and the sub-agents): in an enforced atw run, send the session back to work until a stop of the seven motives is written, or until no story or fix entry is left running. A sub-agent that ends without a status block is sent back once. A sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
 - `PreToolUse` on `AskUserQuestion`: refused in an enforced atw run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report missing or malformed, is refused.
 - `PreToolUse` on `Bash` and `PowerShell`: in an enforced run without the `pmf` preset, refuses a push to develop, main or master, and any push whose target cannot be read as a literal branch name. The reason names the branch. Sub-agents are bound too.
 - `PermissionDenied`: appends each refusal of the auto mode classifier to the refusal journal `.harness-denied.jsonl`; the decision is unchanged.
