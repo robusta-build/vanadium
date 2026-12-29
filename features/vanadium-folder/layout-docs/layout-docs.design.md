@@ -1,8 +1,9 @@
 ---
 feature: layout-docs
 infix: LAYOUT_DOCS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: 'a60c187'
 sources: '[story](layout-docs.story.md), [brainstorm](layout-docs.brainstorm.md), [epic](../vanadium-folder.epic.md)'
 ---
 
