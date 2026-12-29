@@ -2,6 +2,7 @@
 epic: agent-iteration-3
 infix: AGENTITERTHREE
 version: MVP
+module: plugin
 ---
 # Epic : Agents, itération 3
 

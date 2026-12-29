@@ -3,6 +3,7 @@ epic: harness-mechanics
 infix: HARNESSMECH
 version: MVP
 dependsOn: harness
+module: plugin
 ---
 # Epic : La mécanique du harnais ATW : fichier d'état, hooks, contrôles, budgets, rapport
 

@@ -3,6 +3,7 @@ epic: harness
 infix: HARNESS
 version: MVP
 dependsOn: frontmatter
+module: plugin
 ---
 # Epic : Un harnais complet pour que le Boss finisse une épique seul
 

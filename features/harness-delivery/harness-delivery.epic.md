@@ -3,6 +3,7 @@ epic: harness-delivery
 infix: HARNESSDELIVERY
 version: MVP
 dependsOn: harness-mechanics, harness
+module: plugin
 ---
 # Epic : Relire, ranger et livrer une épique ATW dans develop sans Nicolas
 

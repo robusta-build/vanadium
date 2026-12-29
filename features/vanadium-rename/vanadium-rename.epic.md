@@ -2,6 +2,7 @@
 epic: vanadium-rename
 infix: VANADIUM_RENAME
 version: MVP
+module: plugin
 ---
 
 # Epic : RB Compound becomes Vanadium
