@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Scenario of reference: features/x holds x.epic.md and x.fix.md; stories billing and invoices sit below it.
+// Scenario of reference: vanadium/features/x holds x.epic.md and x.fix.md; stories billing and invoices sit below it.
 // billing is SUBMITTED with a Decisions line naming FIX-X-1, whose entry is open.
 
 func fixEntry(n int, fixed string) string {
@@ -27,9 +27,9 @@ func withFixLine(key string) string {
 func fixScene(t *testing.T) string {
 	t.Helper()
 	dir := repoDir(t)
-	mkdirPut(t, dir, "features/x/x.epic.md", epicText(""))
-	mkdirPut(t, dir, "features/x/x.fix.md", "---\ninfix: X\n---\n# Fix\n\n"+fixEntry(1, "")+fixEntry(2, " 2026-12-01 — done"))
-	mkdirPut(t, dir, "features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
+	mkdirPut(t, dir, "vanadium/features/x/x.epic.md", epicText(""))
+	mkdirPut(t, dir, "vanadium/features/x/x.fix.md", "---\ninfix: X\n---\n# Fix\n\n"+fixEntry(1, "")+fixEntry(2, " 2026-12-01 — done"))
+	mkdirPut(t, dir, "vanadium/features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
 	return dir
 }
 
@@ -62,7 +62,7 @@ func TestReadFixDocumentEntryWithoutTerminatorReadsOpen(t *testing.T) {
 
 func TestCheckFixesNamesTheOpenKeyOfASubmittedStory(t *testing.T) {
 	dir := fixScene(t)
-	found, err := CheckFixes(filepath.Join(dir, "features/x/x.epic.md"))
+	found, err := CheckFixes(filepath.Join(dir, "vanadium/features/x/x.epic.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestCheckFixesNamesTheOpenKeyOfASubmittedStory(t *testing.T) {
 
 func TestCheckFixesAcceptsEpicDirectoryAndStory(t *testing.T) {
 	dir := fixScene(t)
-	for _, p := range []string{"features/x", "features/x/billing/billing.story.md"} {
+	for _, p := range []string{"vanadium/features/x", "vanadium/features/x/billing/billing.story.md"} {
 		found, err := CheckFixes(filepath.Join(dir, p))
 		if err != nil {
 			t.Fatal(err)
@@ -82,8 +82,8 @@ func TestCheckFixesAcceptsEpicDirectoryAndStory(t *testing.T) {
 
 func TestCheckFixesClosedEntryPasses(t *testing.T) {
 	dir := fixScene(t)
-	mkdirPut(t, dir, "features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-2")))
-	found, err := CheckFixes(filepath.Join(dir, "features/x"))
+	mkdirPut(t, dir, "vanadium/features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-2")))
+	found, err := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	if err != nil || len(found) != 0 {
 		t.Fatalf("%v %v", found, err)
 	}
@@ -91,45 +91,45 @@ func TestCheckFixesClosedEntryPasses(t *testing.T) {
 
 func TestCheckFixesKeyWithoutEntryReadsOpen(t *testing.T) {
 	dir := fixScene(t)
-	mkdirPut(t, dir, "features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-9")))
-	found, _ := CheckFixes(filepath.Join(dir, "features/x"))
+	mkdirPut(t, dir, "vanadium/features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-9")))
+	found, _ := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	wantLines(t, lines(found), "billing: FIX-X-9 (no entry)")
 }
 
 func TestCheckFixesNoFixDocumentReadsNoEntry(t *testing.T) {
 	dir := fixScene(t)
-	if err := os.Remove(filepath.Join(dir, "features/x/x.fix.md")); err != nil {
+	if err := os.Remove(filepath.Join(dir, "vanadium/features/x/x.fix.md")); err != nil {
 		t.Fatal(err)
 	}
-	found, _ := CheckFixes(filepath.Join(dir, "features/x"))
+	found, _ := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	wantLines(t, lines(found), "billing: FIX-X-1 (no entry)")
 }
 
 func TestCheckFixesReadsOnlySubmittedAndLandedStories(t *testing.T) {
 	dir := fixScene(t)
 	for status, slug := range map[string]string{"DONE": "d", "ACTIVE": "a", "LANDED": "l"} {
-		mkdirPut(t, dir, "features/x/"+slug+"/"+slug+".story.md", storyWithDecisions(status, withFixLine("FIX-X-1")))
+		mkdirPut(t, dir, "vanadium/features/x/"+slug+"/"+slug+".story.md", storyWithDecisions(status, withFixLine("FIX-X-1")))
 	}
 	for _, skipped := range []string{"__done", "__cancelled", "__future", "__chore"} {
-		mkdirPut(t, dir, "features/x/"+skipped+"/s/s.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
+		mkdirPut(t, dir, "vanadium/features/x/"+skipped+"/s/s.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
 	}
-	found, _ := CheckFixes(filepath.Join(dir, "features/x"))
+	found, _ := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	wantLines(t, lines(found), "billing: FIX-X-1", "l: FIX-X-1")
 }
 
 func TestCheckFixesReadsTheLegacyMarkerAndFrenchHeader(t *testing.T) {
 	dir := fixScene(t)
 	legacy := "# S\n\n**Status:** SUBMITTED (2026-12-01)\n\n## Décisions\n\n" + withFixLine("FIX-X-1") + "\n## Suite\n"
-	mkdirPut(t, dir, "features/x/billing/billing.story.md", legacy)
-	found, _ := CheckFixes(filepath.Join(dir, "features/x"))
+	mkdirPut(t, dir, "vanadium/features/x/billing/billing.story.md", legacy)
+	found, _ := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	wantLines(t, lines(found), "billing: FIX-X-1")
 }
 
 func TestCheckFixesIgnoresALineOutsideTheDecisionsSection(t *testing.T) {
 	dir := fixScene(t)
 	text := "---\nstatus: SUBMITTED\n---\n# S\n\n## Decisions\n\n- none\n\n## Notes\n\n" + withFixLine("FIX-X-1")
-	mkdirPut(t, dir, "features/x/billing/billing.story.md", text)
-	found, _ := CheckFixes(filepath.Join(dir, "features/x"))
+	mkdirPut(t, dir, "vanadium/features/x/billing/billing.story.md", text)
+	found, _ := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	if len(found) != 0 {
 		t.Fatalf("%v", found)
 	}
@@ -137,17 +137,17 @@ func TestCheckFixesIgnoresALineOutsideTheDecisionsSection(t *testing.T) {
 
 func TestCheckFixesOrdersByStoryThenKey(t *testing.T) {
 	dir := fixScene(t)
-	mkdirPut(t, dir, "features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-9")+withFixLine("FIX-X-1")))
-	mkdirPut(t, dir, "features/x/api/api.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
-	found, _ := CheckFixes(filepath.Join(dir, "features/x"))
+	mkdirPut(t, dir, "vanadium/features/x/billing/billing.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-9")+withFixLine("FIX-X-1")))
+	mkdirPut(t, dir, "vanadium/features/x/api/api.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
+	found, _ := CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	wantLines(t, lines(found), "api: FIX-X-1", "billing: FIX-X-1", "billing: FIX-X-9 (no entry)")
 }
 
 func TestCheckFixesStoryOfAFeatureReadsTheFeatureFixDocument(t *testing.T) {
 	dir := repoDir(t)
-	mkdirPut(t, dir, "features/solo/solo.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-SOLO-1")))
-	mkdirPut(t, dir, "features/solo/solo.fix.md", "---\ninfix: SOLO\n---\n"+strings.ReplaceAll(fixEntry(1, ""), "X-1", "SOLO-1"))
-	found, err := CheckFixes(filepath.Join(dir, "features/solo/solo.story.md"))
+	mkdirPut(t, dir, "vanadium/features/solo/solo.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-SOLO-1")))
+	mkdirPut(t, dir, "vanadium/features/solo/solo.fix.md", "---\ninfix: SOLO\n---\n"+strings.ReplaceAll(fixEntry(1, ""), "X-1", "SOLO-1"))
+	found, err := CheckFixes(filepath.Join(dir, "vanadium/features/solo/solo.story.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func TestCheckFixesStoryOfAFeatureReadsTheFeatureFixDocument(t *testing.T) {
 
 func TestCheckFixesInvalidUse(t *testing.T) {
 	dir := fixScene(t)
-	for _, p := range []string{"", filepath.Join(dir, "absent.epic.md"), filepath.Join(dir, "features/x/x.fix.md"), dir} {
+	for _, p := range []string{"", filepath.Join(dir, "absent.epic.md"), filepath.Join(dir, "vanadium/features/x/x.fix.md"), dir} {
 		if _, err := CheckFixes(p); !errors.Is(err, ErrInvalidFixPath) {
 			t.Fatalf("%q: %v", p, err)
 		}
@@ -165,7 +165,7 @@ func TestCheckFixesInvalidUse(t *testing.T) {
 
 func TestCheckFixesWritesNothing(t *testing.T) {
 	dir := fixScene(t)
-	_, _ = CheckFixes(filepath.Join(dir, "features/x"))
+	_, _ = CheckFixes(filepath.Join(dir, "vanadium/features/x"))
 	if _, err := os.Stat(filepath.Join(dir, ".harness-state.json")); !os.IsNotExist(err) {
 		t.Fatalf("state file: %v", err)
 	}
@@ -173,7 +173,7 @@ func TestCheckFixesWritesNothing(t *testing.T) {
 
 func TestGateWritesOneFixLineWithEveryOpenKey(t *testing.T) {
 	g := newGateScene(t, noMode())
-	put(t, filepath.Join(g.dir, "features/x"), "x.fix.md", "# Fix\n\n"+fixEntry(1, "")+fixEntry(2, " 2026-12-01")+fixEntry(3, ""))
+	put(t, filepath.Join(g.dir, "vanadium/features/x"), "x.fix.md", "# Fix\n\n"+fixEntry(1, "")+fixEntry(2, " 2026-12-01")+fixEntry(3, ""))
 	result, lines := g.strings(t)
 	if result != GateFail || strings.Join(lines, "|") != "fix: open FIX-X-1; FIX-X-3" {
 		t.Fatalf("%s %q", result, lines)
@@ -182,7 +182,7 @@ func TestGateWritesOneFixLineWithEveryOpenKey(t *testing.T) {
 
 func TestGateFixDocumentAllClosedOrAbsentPasses(t *testing.T) {
 	g := newGateScene(t, noMode())
-	put(t, filepath.Join(g.dir, "features/x"), "x.fix.md", "# Fix\n\n"+fixEntry(2, " 2026-12-01"))
+	put(t, filepath.Join(g.dir, "vanadium/features/x"), "x.fix.md", "# Fix\n\n"+fixEntry(2, " 2026-12-01"))
 	if result, lines := g.strings(t); result != GatePass || len(lines) != 0 {
 		t.Fatalf("%s %q", result, lines)
 	}
@@ -190,7 +190,7 @@ func TestGateFixDocumentAllClosedOrAbsentPasses(t *testing.T) {
 
 func TestGateFixComesAfterRegistryAndMakesPendingCIFail(t *testing.T) {
 	g := newGateScene(t, noMode())
-	put(t, filepath.Join(g.dir, "features/x"), "x.fix.md", fixEntry(1, ""))
+	put(t, filepath.Join(g.dir, "vanadium/features/x"), "x.fix.md", fixEntry(1, ""))
 	g.register(t, atwLine(4, "K1", "f.md", "touches-outside"))
 	g.ci.readings = []CIReading{{Head: headOf(t, g.dir), Jobs: []CIJob{{"ci", CIPending}}}}
 	result, lines := g.strings(t)
@@ -201,7 +201,7 @@ func TestGateFixComesAfterRegistryAndMakesPendingCIFail(t *testing.T) {
 
 func TestGateWaitsOnPendingCIDespiteAFixLine(t *testing.T) {
 	g := newGateScene(t, noMode())
-	put(t, filepath.Join(g.dir, "features/x"), "x.fix.md", fixEntry(1, ""))
+	put(t, filepath.Join(g.dir, "vanadium/features/x"), "x.fix.md", fixEntry(1, ""))
 	head := headOf(t, g.dir)
 	g.ci.readings = []CIReading{{Head: head, Jobs: []CIJob{{"ci", CIPending}}}, green(head)}
 	var slept int

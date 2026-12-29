@@ -25,7 +25,7 @@ type fixture struct {
 
 func newFeature(t *testing.T, files map[string]string) fixture {
 	root := newProject(t)
-	dir := filepath.Join(root, "features", "feat")
+	dir := filepath.Join(root, "vanadium", "features", "feat")
 	for name, content := range files {
 		write(t, filepath.Join(dir, name), content)
 	}
@@ -233,14 +233,14 @@ func TestTargetsAreAFolderAnEpicFileOrABulkFileWithEitherSeparator(t *testing.T)
 	})
 	for _, target := range []string{
 		f.dir, f.dir + "/", f.path("feat.epic.md"), f.path("feat.bulk.md"),
-		filepath.Join("features", "feat"), "features\\feat", "features\\feat\\feat.epic.md",
+		filepath.Join("vanadium", "features", "feat"), "vanadium\\features\\feat", "vanadium\\features\\feat\\feat.epic.md",
 	} {
 		report := bulker.Gather(target, markdown, f.opts())
 		if report.ExitCode != 0 || report.Bulk.Path != f.path("feat.bulk.md") {
 			t.Errorf("%q: %+v", target, report)
 		}
 	}
-	if got := bulker.Gather("features/feat/feat.story.md", markdown, f.opts()); got.ExitCode != 1 {
+	if got := bulker.Gather("vanadium/features/feat/feat.story.md", markdown, f.opts()); got.ExitCode != 1 {
 		t.Errorf("a story is no target: %+v", got)
 	}
 	if got := bulker.Gather("  ", markdown, f.opts()); got.ExitCode != 1 {
@@ -252,10 +252,10 @@ func TestATargetOutsideTheProjectIsRefusedWithExit2EvenThroughASymlink(t *testin
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
 	outside := filepath.Join(t.TempDir(), "elsewhere")
 	write(t, filepath.Join(outside, "x.story.md"), story("**Infix:** BULKER", section))
-	if err := os.Symlink(outside, filepath.Join(f.root, "features", "link")); err != nil {
+	if err := os.Symlink(outside, filepath.Join(f.root, "vanadium", "features", "link")); err != nil {
 		t.Skip("no symlink:", err)
 	}
-	for _, target := range []string{filepath.Join(f.root, "features", "link"), "features/link", outside, "../../.."} {
+	for _, target := range []string{filepath.Join(f.root, "vanadium", "features", "link"), "vanadium/features/link", outside, "../../.."} {
 		report := bulker.Gather(target, markdown, f.opts())
 		if report.ExitCode != 2 || report.Target != target || report.Bulk.Action != "none" {
 			t.Errorf("%q: %+v", target, report)

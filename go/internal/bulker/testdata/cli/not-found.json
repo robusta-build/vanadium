@@ -1,7 +1,7 @@
 {
   "version": 2,
   "phase": "refresh",
-  "target": "features/nope",
+  "target": "vanadium/features/nope",
   "exitCode": 1,
   "bulk": {
     "path": "",
@@ -13,7 +13,7 @@
   "refused": [],
   "unparsable": [],
   "warnings": [
-    "target not found: features/nope"
+    "target not found: vanadium/features/nope"
   ],
   "followUps": []
 }

@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -15,11 +16,19 @@ func write(t *testing.T, content string) string {
 	t.Helper()
 	dir := t.TempDir()
 	if content != "\x00absent" {
-		if err := os.WriteFile(filepath.Join(dir, File), []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
+		putFile(t, Path(dir), content)
 	}
 	return dir
+}
+
+func putFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestLoadEmptyForms(t *testing.T) {
@@ -186,7 +195,7 @@ func TestTemplateUncommentedIsValid(t *testing.T) {
 func TestInitExclusive(t *testing.T) {
 	dir := t.TempDir()
 	path, err := Init(dir, "agents:\n")
-	if err != nil || path != filepath.Join(dir, File) {
+	if err != nil || path != Path(dir) {
 		t.Fatalf("%s %v", path, err)
 	}
 	if _, err := Init(dir, "other"); !errors.Is(err, ErrExists) {
@@ -310,7 +319,7 @@ func TestInitWritesTheFileNextToAFormerFile(t *testing.T) {
 	dir := t.TempDir()
 	putFormerFile(t, dir, "audit: true\n")
 	path, err := Init(dir, "audit: false\n")
-	if err != nil || path != filepath.Join(dir, File) {
+	if err != nil || path != Path(dir) {
 		t.Fatalf("%q %v", path, err)
 	}
 	if got, err := os.ReadFile(path); err != nil || string(got) != "audit: false\n" {
@@ -330,5 +339,98 @@ func TestTheFormerVersionKeyIsAnUnknownKey(t *testing.T) {
 func TestLinePrefixIsTheFile(t *testing.T) {
 	if got := Line(errors.New("bad: 1: unknown key")); got != "vanadium.yaml: bad: 1: unknown key" {
 		t.Errorf("%q", got)
+	}
+}
+
+func TestPathIsUnderTheVanadiumFolder(t *testing.T) {
+	root := filepath.Join("some", "root")
+	if got := Path(root); got != filepath.Join(root, "vanadium", "vanadium.yaml") {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestFeaturesDirIsUnderTheVanadiumFolder(t *testing.T) {
+	root := filepath.Join("some", "root")
+	if got := FeaturesDir(root); got != filepath.Join(root, "vanadium", "features") {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestLoadIgnoresARootFileOfTheFormerLayout(t *testing.T) {
+	dir := t.TempDir()
+	putFile(t, filepath.Join(dir, File), "audit: true\nagents:\n  bsman: {model: fable}\n")
+	if c, err := Load(dir); err != nil || c.Audit != nil || len(c.Agents) != 0 {
+		t.Fatalf("%+v %v", c, err)
+	}
+}
+
+func TestLoadReportsAnInvalidFileBesideAValidRootFileOfTheFormerLayout(t *testing.T) {
+	dir := write(t, "bad: 1\n")
+	putFile(t, filepath.Join(dir, File), "audit: true\n")
+	var keyErr *KeyError
+	if _, err := Load(dir); !errors.As(err, &keyErr) || keyErr.Key != "bad" {
+		t.Fatalf("%v", err)
+	}
+}
+
+func TestInitCreatesTheVanadiumFolder(t *testing.T) {
+	dir := t.TempDir()
+	path, err := Init(dir, "audit: false\n")
+	if err != nil || path != filepath.Join(dir, "vanadium", File) {
+		t.Fatalf("%q %v", path, err)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != "audit: false\n" {
+		t.Errorf("%q %v", got, err)
+	}
+}
+
+func TestInitLeavesAnExistingVanadiumFolderUntouched(t *testing.T) {
+	dir := t.TempDir()
+	story := filepath.Join(FeaturesDir(dir), "a", "a.story.md")
+	putFile(t, story, "story\n")
+	if _, err := Init(dir, "audit: false\n"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := os.ReadFile(story); err != nil || string(got) != "story\n" {
+		t.Errorf("%q %v", got, err)
+	}
+}
+
+func TestInitFailsWhenTheVanadiumFolderIsAFile(t *testing.T) {
+	dir := t.TempDir()
+	putFile(t, filepath.Join(dir, "vanadium"), "not a folder\n")
+	if _, err := Init(dir, "audit: false\n"); err == nil || errors.Is(err, ErrExists) {
+		t.Fatalf("%v", err)
+	}
+}
+
+func TestALinkedWorktreeInTheFormerLayoutReadsItsOwnRootFormerLayout(t *testing.T) {
+	main, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	gitIn := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, out)
+		}
+	}
+	gitIn(main, "init", "-q")
+	putFile(t, filepath.Join(main, File), "audit: true\n")
+	gitIn(main, "add", ".")
+	gitIn(main, "commit", "-q", "-m", "former layout")
+	other, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	linked := filepath.Join(other, "linked")
+	gitIn(main, "worktree", "add", "-q", linked)
+	putFile(t, Path(main), "audit: true\n")
+	if Root(linked) != linked {
+		t.Fatalf("root %q", Root(linked))
+	}
+	if c, err := Load(Root(linked)); err != nil || c.Audit != nil {
+		t.Fatalf("%+v %v", c, err)
 	}
 }

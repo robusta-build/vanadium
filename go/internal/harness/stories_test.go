@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Scenario of reference: epic "e" holds the stories a, b, c under features/e/<slug>/.
+// Scenario of reference: epic "e" holds the stories a, b, c under vanadium/features/e/<slug>/.
 // Stories are written with a status and a dependsOn; the run is launched on the epic or on one story.
 
 func storyDoc(status, dependsOn string) string {
@@ -20,17 +20,25 @@ func storyDoc(status, dependsOn string) string {
 	return text + "---\n\n# Story\n"
 }
 
-// putStory writes features/<dir>/<slug>/<slug>.story.md.
+// featuresOf is the features folder of the project at root.
+func featuresOf(root string) string { return filepath.Join(root, "vanadium", "features") }
+
+// putStory writes vanadium/features/<dir>/<slug>/<slug>.story.md.
 func putStory(t *testing.T, root, dir, slug, status, dependsOn string) {
 	t.Helper()
-	folder := filepath.Join(root, "features", filepath.FromSlash(dir), slug)
+	putStoryIn(t, featuresOf(root), dir, slug, status, dependsOn)
+}
+
+func putStoryIn(t *testing.T, features, dir, slug, status, dependsOn string) {
+	t.Helper()
+	folder := filepath.Join(features, filepath.FromSlash(dir), slug)
 	mkdirs(t, folder)
 	putFile(t, folder, slug+".story.md", storyDoc(status, dependsOn))
 }
 
 func putEpic(t *testing.T, root, slug string) {
 	t.Helper()
-	folder := filepath.Join(root, "features", slug)
+	folder := filepath.Join(featuresOf(root), slug)
 	mkdirs(t, folder)
 	putFile(t, folder, slug+".epic.md", "---\nlastUpdate: 2026-12-01\nepic: "+slug+"\ninfix: E\nversion: MVP\n---\n\n# Epic\n")
 }
@@ -219,7 +227,7 @@ func TestSyncAddsStoriesWrittenDuringTheRunAndReadsSubmittedFromTheFiles(t *test
 	putStory(t, dir, "e", "a", "SUBMITTED", "")
 	putStory(t, dir, "e", "b", "LANDED", "")
 	putStory(t, dir, "e", "c", "DONE", "")
-	if err := os.RemoveAll(filepath.Join(dir, "features", "e", "d")); err != nil {
+	if err := os.RemoveAll(filepath.Join(featuresOf(dir), "e", "d")); err != nil {
 		t.Fatal(err)
 	}
 	putStory(t, dir, "e/__done", "d", "DONE", "")
@@ -246,7 +254,7 @@ func TestSyncReadsTheLegacyStatusMarker(t *testing.T) {
 	s, dir := epicRepo(t)
 	putStory(t, dir, "e", "a", "ACTIVE", "")
 	launch(t, s, ATW, "e", false)
-	putFile(t, filepath.Join(dir, "features", "e", "a"), "a.story.md", "# Story\n\n**Status :** SUBMITTED (2026-11-01)\n")
+	putFile(t, filepath.Join(featuresOf(dir), "e", "a"), "a.story.md", "# Story\n\n**Status :** SUBMITTED (2026-11-01)\n")
 	st, _ := s.Sync()
 	if st.Stories[0].Status != StorySubmitted {
 		t.Fatalf("got %+v", st.Stories)
@@ -428,5 +436,39 @@ func TestRunOver(t *testing.T) {
 		if got := RunOver(c.state); got != c.want {
 			t.Errorf("%s: %v", name, got)
 		}
+	}
+}
+
+func TestFormerLayoutRootFeaturesHoldNoStory(t *testing.T) {
+	s, dir := openRepo(t)
+	putStoryIn(t, filepath.Join(dir, "features"), "e", "a", "ACTIVE", "")
+	_, err := s.Launch(LaunchRequest{Preset: ATW, Target: "a"})
+	var fe *FieldError
+	if !errors.As(err, &fe) || !strings.Contains(fe.Reason, "no story or epic a") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestASlugOnlyInARootFeaturesFolderBesideTheVanadiumOneIsNotFoundFormerLayout(t *testing.T) {
+	s, dir := epicRepo(t)
+	putStory(t, dir, "e", "a", "ACTIVE", "")
+	putStoryIn(t, filepath.Join(dir, "features"), "e", "rootonly", "ACTIVE", "")
+	_, err := s.Launch(LaunchRequest{Preset: ATW, Target: "rootonly"})
+	var fe *FieldError
+	if !errors.As(err, &fe) || !strings.Contains(fe.Reason, "no story or epic rootonly") {
+		t.Fatalf("got %v", err)
+	}
+	if l := launch(t, s, ATW, "a", false); l.Outcome != Fresh {
+		t.Fatalf("got %+v", l)
+	}
+}
+
+func TestAVanadiumFolderWithoutFeaturesHoldsNoStory(t *testing.T) {
+	s, dir := openRepo(t)
+	mkdirs(t, filepath.Join(dir, "vanadium"))
+	_, err := s.Launch(LaunchRequest{Preset: ATW, Target: "a"})
+	var fe *FieldError
+	if !errors.As(err, &fe) || !strings.Contains(fe.Reason, "no story or epic a") {
+		t.Fatalf("got %v", err)
 	}
 }

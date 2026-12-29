@@ -10,6 +10,7 @@ import (
 
 	"github.com/robusta-build/vanadium/go/internal/audit"
 	"github.com/robusta-build/vanadium/go/internal/cli"
+	"github.com/robusta-build/vanadium/go/internal/config"
 )
 
 // RunAudit journals one hook event when the vanadium.yaml of its cwd turns the audit on, and traces the shell calls; it prints nothing and returns 0 whatever happens.
@@ -277,12 +278,12 @@ func indexWord(line, name string) int {
 	return -1
 }
 
-// featureFolders lists features/<slug> and features/*/<slug> that are folders of the project.
+// featureFolders lists vanadium/features/<slug> and vanadium/features/*/<slug> that are folders of the project.
 func featureFolders(project, slug string) []string {
 	if project == "" {
 		return nil
 	}
-	features := filepath.Join(project, "features")
+	features := config.FeaturesDir(project)
 	nested, _ := filepath.Glob(filepath.Join(features, "*", slug))
 	var out []string
 	for _, dir := range append([]string{filepath.Join(features, slug)}, nested...) {

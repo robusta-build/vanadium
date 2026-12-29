@@ -29,26 +29,26 @@ func wantClasses(t *testing.T, state CleanState, want ...string) {
 
 func TestClassifyCleanLabelsEachDirtyPathByOwner(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/s1.story.md", "features/ep/s2/s2.story.md", "features/ep/ep.bulk.md",
-		"features/other/o/o.story.md", "features/solo/solo.fix.md", "src/main.go", "features/ep/s1/notes.md")
-	wantClasses(t, classified(t, dir),
-		"epic:ep features/ep/ep.bulk.md", "other features/ep/s1/notes.md", "epic:ep features/ep/s1/s1.story.md",
-		"epic:ep features/ep/s2/s2.story.md", "epic:other features/other/o/o.story.md",
-		"story:solo features/solo/solo.fix.md", "other src/main.go")
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md", "vanadium/features/ep/s2/s2.story.md", "vanadium/features/ep/ep.bulk.md",
+		"vanadium/features/other/o/o.story.md", "vanadium/features/solo/solo.fix.md", "src/main.go", "vanadium/features/ep/s1/notes.md")
+	wantClasses(t, classified(t, dir), "other src/main.go",
+		"epic:ep vanadium/features/ep/ep.bulk.md", "other vanadium/features/ep/s1/notes.md", "epic:ep vanadium/features/ep/s1/s1.story.md",
+		"epic:ep vanadium/features/ep/s2/s2.story.md", "epic:other vanadium/features/other/o/o.story.md",
+		"story:solo vanadium/features/solo/solo.fix.md")
 }
 
 func TestClassifyCleanTargetIsTargetAndASiblingStoryBelongsToItsEpic(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/s1.story.md", "features/ep/s1/s1.design.md", "features/ep/ep.fix.md", "features/ep/s2/s2.story.md", "src/main.go")
-	wantClasses(t, classified(t, dir, "features/ep/s1/s1.story.md"),
-		"target features/ep/ep.fix.md", "target features/ep/s1/s1.design.md", "target features/ep/s1/s1.story.md",
-		"epic:ep features/ep/s2/s2.story.md", "other src/main.go")
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md", "vanadium/features/ep/s1/s1.design.md", "vanadium/features/ep/ep.fix.md", "vanadium/features/ep/s2/s2.story.md", "src/main.go")
+	wantClasses(t, classified(t, dir, "vanadium/features/ep/s1/s1.story.md"), "other src/main.go",
+		"target vanadium/features/ep/ep.fix.md", "target vanadium/features/ep/s1/s1.design.md", "target vanadium/features/ep/s1/s1.story.md",
+		"epic:ep vanadium/features/ep/s2/s2.story.md")
 }
 
 func TestClassifyCleanNonTargetPathsAreThoseOfCheckClean(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/s1.story.md", "features/ep/ep.epic.md", "features/other/other.epic.md", "src/main.go")
-	targets := []string{"features/ep/s1/s1.story.md"}
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md", "vanadium/features/ep/ep.epic.md", "vanadium/features/other/other.epic.md", "src/main.go")
+	targets := []string{"vanadium/features/ep/s1/s1.story.md"}
 	want, err := CheckClean(dir, targets...)
 	if err != nil {
 		t.Fatal(err)
@@ -64,23 +64,23 @@ func TestClassifyCleanNonTargetPathsAreThoseOfCheckClean(t *testing.T) {
 
 func TestClassifyCleanADeletedBulkIsClassifiedByItsFolder(t *testing.T) {
 	dir := epicScene(t)
-	if err := os.Remove(filepath.Join(dir, "features/ep/ep.bulk.md")); err != nil {
+	if err := os.Remove(filepath.Join(dir, "vanadium/features/ep/ep.bulk.md")); err != nil {
 		t.Fatal(err)
 	}
-	wantClasses(t, classified(t, dir), "epic:ep features/ep/ep.bulk.md")
-	wantClasses(t, classified(t, dir, "features/ep"), "target features/ep/ep.bulk.md")
+	wantClasses(t, classified(t, dir), "epic:ep vanadium/features/ep/ep.bulk.md")
+	wantClasses(t, classified(t, dir, "vanadium/features/ep"), "target vanadium/features/ep/ep.bulk.md")
 }
 
 func TestTheYamlFormOfTheBulkIsAVanadiumDocumentOfItsEpic(t *testing.T) {
 	dir := epicScene(t)
-	mkdirPut(t, dir, "features/ep/ep.bulk.yaml", "questions: []\n")
+	mkdirPut(t, dir, "vanadium/features/ep/ep.bulk.yaml", "questions: []\n")
 	commitAll(t, dir)
-	dirty(t, dir, "features/ep/ep.bulk.yaml")
+	dirty(t, dir, "vanadium/features/ep/ep.bulk.yaml")
 
-	wantTarget(t, dir, []string{"features/ep"})
-	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md"}, "features/ep/ep.bulk.yaml")
-	wantClasses(t, classified(t, dir, "features/ep"), "target features/ep/ep.bulk.yaml")
-	wantClasses(t, classified(t, dir), "epic:ep features/ep/ep.bulk.yaml")
+	wantTarget(t, dir, []string{"vanadium/features/ep"})
+	wantTarget(t, dir, []string{"vanadium/features/ep/s1/s1.story.md"}, "vanadium/features/ep/ep.bulk.yaml")
+	wantClasses(t, classified(t, dir, "vanadium/features/ep"), "target vanadium/features/ep/ep.bulk.yaml")
+	wantClasses(t, classified(t, dir), "epic:ep vanadium/features/ep/ep.bulk.yaml")
 }
 
 func TestClassifyCleanIgnoresUntrackedAndAnUnmergedDocumentIsOther(t *testing.T) {
@@ -89,12 +89,12 @@ func TestClassifyCleanIgnoresUntrackedAndAnUnmergedDocumentIsOther(t *testing.T)
 	if got := classified(t, dir); len(got.Paths) != 0 || len(got.Unsafe) != 0 {
 		t.Fatalf("%+v", got)
 	}
-	dirty(t, dir, "features/ep/s1/s1.story.md")
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md")
 	gitIn(t, dir, "stash", "-q")
-	put(t, dir, "features/ep/s1/s1.story.md", "other\n")
+	put(t, dir, "vanadium/features/ep/s1/s1.story.md", "other\n")
 	commitAll(t, dir)
 	_ = gitTry(t, dir, "stash", "pop")
-	wantClasses(t, classified(t, dir, "features/ep/s1/s1.story.md"), "other features/ep/s1/s1.story.md")
+	wantClasses(t, classified(t, dir, "vanadium/features/ep/s1/s1.story.md"), "other vanadium/features/ep/s1/s1.story.md")
 }
 
 func gitTry(t *testing.T, dir string, args ...string) error {

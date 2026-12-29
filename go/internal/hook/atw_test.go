@@ -32,10 +32,10 @@ func atwRepo(t *testing.T) (string, harness.StateStore) {
 	return dir, store
 }
 
-// writeStory writes features/e/<slug>/<slug>.story.md; the epic file is written once.
+// writeStory writes vanadium/features/e/<slug>/<slug>.story.md; the epic file is written once.
 func writeStory(t *testing.T, dir, slug, status, dependsOn string) {
 	t.Helper()
-	folder := filepath.Join(dir, "features", "e", slug)
+	folder := filepath.Join(dir, "vanadium", "features", "e", slug)
 	if err := os.MkdirAll(folder, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func writeStory(t *testing.T, dir, slug, status, dependsOn string) {
 	if err := os.WriteFile(filepath.Join(folder, slug+".story.md"), []byte(text+"---\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "features", "e", "e.epic.md"), []byte("---\nlastUpdate: 2026-12-01\nepic: e\ninfix: E\nversion: MVP\n---\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "vanadium", "features", "e", "e.epic.md"), []byte("---\nlastUpdate: 2026-12-01\nepic: e\ninfix: E\nversion: MVP\n---\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

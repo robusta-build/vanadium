@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Scenario of reference: epic/x holds features/x/x.epic.md and, next to it, the register; the forge
+// Scenario of reference: epic/x holds vanadium/features/x/x.epic.md and, next to it, the register; the forge
 // ran a green CI on HEAD. Each test breaks one condition.
 
 type fakeCI struct {
@@ -91,7 +91,7 @@ func (g gateScene) strings(t *testing.T) (GateResult, []string) {
 
 func (g gateScene) register(t *testing.T, text string) {
 	t.Helper()
-	put(t, filepath.Join(g.dir, "features/x"), "decisions-and-questions.md", registerHead+text)
+	put(t, filepath.Join(g.dir, "vanadium/features/x"), "decisions-and-questions.md", registerHead+text)
 }
 
 func noMode() string { return "### CLI API of package `x` — unchanged\n\n" }
@@ -305,7 +305,7 @@ func TestGateErrors(t *testing.T) {
 	if _, err := CheckGate(in); !errors.Is(err, ErrNotRepository) {
 		t.Fatalf("%v", err)
 	}
-	if _, err := CheckGate(GateInput{Dir: g.dir, Epic: "features/x/nope.epic.md", CI: g.ci}); !errors.Is(err, ErrNotEpic) {
+	if _, err := CheckGate(GateInput{Dir: g.dir, Epic: "vanadium/features/x/nope.epic.md", CI: g.ci}); !errors.Is(err, ErrNotEpic) {
 		t.Fatalf("%v", err)
 	}
 	if _, err := CheckGate(GateInput{Dir: g.dir, CI: g.ci}); !errors.Is(err, ErrNoEpic) {

@@ -176,3 +176,10 @@ func TestWelcomeSkippedWhenTheMarkerCannotBeWritten(t *testing.T) {
 		t.Fatalf("%d %v", code, out)
 	}
 }
+
+func TestWelcomeNamesTheFileUnderTheVanadiumFolder(t *testing.T) {
+	want := "Welcome to Vanadium: https://www.robusta.build/vanadium. An optional vanadium/vanadium.yaml sets agent levels and harness defaults; vanadium config init writes its template."
+	if welcomeMessage != want {
+		t.Errorf("%q", welcomeMessage)
+	}
+}

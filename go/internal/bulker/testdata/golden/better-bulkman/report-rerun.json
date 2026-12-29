@@ -1,10 +1,10 @@
 {
   "version": 2,
   "phase": "refresh",
-  "target": "<ROOT>/features/better-bulkman",
+  "target": "<ROOT>/vanadium/features/better-bulkman",
   "exitCode": 0,
   "bulk": {
-    "path": "<ROOT>/features/better-bulkman/better-bulkman.bulk.md",
+    "path": "<ROOT>/vanadium/features/better-bulkman/better-bulkman.bulk.md",
     "action": "none"
   },
   "applied": [],

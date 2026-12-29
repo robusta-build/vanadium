@@ -12,10 +12,10 @@ import (
 	"time"
 )
 
-// Scenario of reference: the source repository holds CLAUDE.md and features/demo/demo.epic.md at
+// Scenario of reference: the source repository holds CLAUDE.md and vanadium/features/demo/demo.epic.md at
 // ref A, one more commit after it. The replay clone starts at A. The session of the replayed Boss
 // is simulated by writing the state file, the journal, commits and a stream-json transcript in
-// the clone. The real epic folder is features/demo of the source repository.
+// the clone. The real epic folder is vanadium/features/demo of the source repository.
 
 type replayWorld struct {
 	src, plugin, temp string
@@ -29,9 +29,9 @@ func newReplayWorld(t *testing.T) replayWorld {
 	t.Helper()
 	src := newRepo(t)
 	git(t, src, "symbolic-ref", "HEAD", "refs/heads/develop")
-	mkdirs(t, filepath.Join(src, "features", "demo"))
+	mkdirs(t, filepath.Join(src, "vanadium", "features", "demo"))
 	putFile(t, src, "CLAUDE.md", "# project\n")
-	putFile(t, src, "features/demo/demo.epic.md", "# epic\n")
+	putFile(t, src, "vanadium/features/demo/demo.epic.md", "# epic\n")
 	git(t, src, "add", "-A")
 	git(t, src, "commit", "-q", "-m", "chore: base")
 	refA := git(t, src, "rev-parse", "HEAD")
@@ -48,7 +48,7 @@ func newReplayWorld(t *testing.T) replayWorld {
 }
 
 func (w replayWorld) input(ref string) ReplayInput {
-	return ReplayInput{Epic: filepath.Join(w.src, "features", "demo", "demo.epic.md"), Ref: ref, PluginRoot: w.plugin, TempDir: w.temp}
+	return ReplayInput{Epic: filepath.Join(w.src, "vanadium", "features", "demo", "demo.epic.md"), Ref: ref, PluginRoot: w.plugin, TempDir: w.temp}
 }
 
 func mkdirs(t *testing.T, dir string) {
@@ -183,12 +183,12 @@ func TestPrepareReplayFilesOfTheDir(t *testing.T) {
 	if err := json.Unmarshal(data, &meta); err != nil {
 		t.Fatal(err)
 	}
-	for key, want := range map[string]any{"version": float64(1), "epicPath": "features/demo/demo.epic.md", "ref": w.refA, "refCommit": w.refA, "budget": float64(25)} {
+	for key, want := range map[string]any{"version": float64(1), "epicPath": "vanadium/features/demo/demo.epic.md", "ref": w.refA, "refCommit": w.refA, "budget": float64(25)} {
 		if meta[key] != want {
 			t.Errorf("replay.json %s = %v, want %v", key, meta[key], want)
 		}
 	}
-	if meta["epic"] != filepath.Join(w.src, "features", "demo", "demo.epic.md") {
+	if meta["epic"] != filepath.Join(w.src, "vanadium", "features", "demo", "demo.epic.md") {
 		t.Errorf("replay.json epic = %v", meta["epic"])
 	}
 	if !strings.HasPrefix(meta["bossCommit"].(string), git(t, w.plugin, "rev-parse", "HEAD")) {
@@ -217,7 +217,7 @@ func TestPrepareReplayCommand(t *testing.T) {
 	w := newReplayWorld(t)
 	for _, part := range []string{
 		"cd " + w.rep.Clone + " && env PATH=" + w.plugin + "/go/bin:\"$PATH\" CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p '/goal ",
-		"boss atw features/demo on epic/demo",
+		"boss atw vanadium/features/demo on epic/demo",
 		"--plugin-dir " + w.plugin + " --session-id ",
 		"--settings " + filepath.Join(w.rep.Dir, "fence.settings.json"),
 		"--output-format stream-json --verbose --include-hook-events --max-budget-usd 25 > " + w.rep.Transcript,
@@ -265,12 +265,12 @@ func TestPrepareReplayRefusalsCreateNothing(t *testing.T) {
 	if _, err := PrepareReplay(in); err == nil {
 		t.Error("a file not named *.epic.md must be refused")
 	}
-	putFile(t, w.src, "features/demo/new.epic.md", "x\n")
-	in.Epic = filepath.Join(w.src, "features", "demo", "new.epic.md")
+	putFile(t, w.src, "vanadium/features/demo/new.epic.md", "x\n")
+	in.Epic = filepath.Join(w.src, "vanadium", "features", "demo", "new.epic.md")
 	in.TempDir = other
 	_, err := PrepareReplay(in)
 	var refusal *ReplayRefusal
-	if !errors.As(err, &refusal) || refusal.Reason != EpicAbsentAtRef || refusal.Value != "features/demo/new.epic.md" {
+	if !errors.As(err, &refusal) || refusal.Reason != EpicAbsentAtRef || refusal.Value != "vanadium/features/demo/new.epic.md" {
 		t.Fatalf("epic absent at ref: %v", err)
 	}
 	if entries, _ := os.ReadDir(other); len(entries) != 0 {
@@ -293,14 +293,14 @@ func excludeOf(t *testing.T, dir string) string {
 func TestPrepareReplayDoesNotTouchTheSource(t *testing.T) {
 	src := newRepo(t)
 	git(t, src, "symbolic-ref", "HEAD", "refs/heads/main")
-	mkdirs(t, filepath.Join(src, "features", "e"))
-	putFile(t, src, "features/e/x.epic.md", "x\n")
+	mkdirs(t, filepath.Join(src, "vanadium", "features", "e"))
+	putFile(t, src, "vanadium/features/e/x.epic.md", "x\n")
 	git(t, src, "add", "-A")
 	git(t, src, "commit", "-q", "-m", "base")
 	before, exclude := git(t, src, "for-each-ref"), excludeOf(t, src)
 	plugin := newRepo(t)
 	commitFile(t, plugin, "p", "p", "p")
-	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "features", "e", "x.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir(), Budget: 3.5})
+	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "vanadium", "features", "e", "x.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir(), Budget: 3.5})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -339,7 +339,7 @@ func TestReportOfASessionWithoutQuestion(t *testing.T) {
 	if !r.Complete || r.Measures != (ReplayMeasures{}) || len(r.Asked) != 0 {
 		t.Fatalf("%+v", r)
 	}
-	if r.Epic != "demo" || r.EpicPath != "features/demo/demo.epic.md" || r.Ref != w.refA || r.RefCommit != w.refA || r.Date != "2026-11-29" || r.Version != 1 {
+	if r.Epic != "demo" || r.EpicPath != "vanadium/features/demo/demo.epic.md" || r.Ref != w.refA || r.RefCommit != w.refA || r.Date != "2026-11-29" || r.Version != 1 {
 		t.Fatalf("identity %+v", r)
 	}
 	if len(r.Limits) != 3 {
@@ -475,10 +475,10 @@ func TestWordingIsCutAtOneHundredCharacters(t *testing.T) {
 func TestFileQuestionsAreCountedOnceEvenWhenFolded(t *testing.T) {
 	w := newReplayWorld(t)
 	w.finish(t)
-	doc := "features/demo/demo.design.md"
+	doc := "vanadium/features/demo/demo.design.md"
 	w.commitInClone(t, doc, "## Open Questions\n\n"+rloqEntry("OQ-DEMO-1", "Which store?", "true")+rloqEntry("OQ-DEMO-2", "decided alone", "false"))
 	w.commitInClone(t, doc, "## Open Questions\n\n- OQ-DEMO-1: Which store?\n- Answer: lgtm (boss)\n")
-	putFile(t, w.rep.Clone, "features/demo/other.story.md", rloqEntry("Gap-DEMO-3", "Missing term", "true"))
+	putFile(t, w.rep.Clone, "vanadium/features/demo/other.story.md", rloqEntry("Gap-DEMO-3", "Missing term", "true"))
 	w.transcript(t, resultEvent(t))
 	r := w.report(t)
 	var files []string
@@ -487,7 +487,7 @@ func TestFileQuestionsAreCountedOnceEvenWhenFolded(t *testing.T) {
 			files = append(files, a.At+"|"+a.Wording)
 		}
 	}
-	want := []string{doc + "#OQ-DEMO-1|Which store?", "features/demo/other.story.md#Gap-DEMO-3|Missing term"}
+	want := []string{doc + "#OQ-DEMO-1|Which store?", "vanadium/features/demo/other.story.md#Gap-DEMO-3|Missing term"}
 	if !reflect.DeepEqual(files, want) {
 		t.Fatalf("file questions %v", files)
 	}
@@ -496,14 +496,14 @@ func TestFileQuestionsAreCountedOnceEvenWhenFolded(t *testing.T) {
 func TestEntriesAlreadyAtTheRefAreNotQuestions(t *testing.T) {
 	src := newRepo(t)
 	git(t, src, "symbolic-ref", "HEAD", "refs/heads/develop")
-	mkdirs(t, filepath.Join(src, "features", "f"))
-	putFile(t, src, "features/f/d.design.md", rloqEntry("OQ-OLD-1", "old", "true"))
-	putFile(t, src, "features/f/d.epic.md", "x\n")
+	mkdirs(t, filepath.Join(src, "vanadium", "features", "f"))
+	putFile(t, src, "vanadium/features/f/d.design.md", rloqEntry("OQ-OLD-1", "old", "true"))
+	putFile(t, src, "vanadium/features/f/d.epic.md", "x\n")
 	git(t, src, "add", "-A")
 	git(t, src, "commit", "-q", "-m", "base")
 	plugin := newRepo(t)
 	commitFile(t, plugin, "p", "p", "p")
-	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "features", "f", "d.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir()})
+	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "vanadium", "features", "f", "d.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -519,7 +519,7 @@ func TestEntriesAlreadyAtTheRefAreNotQuestions(t *testing.T) {
 func TestAKeyCitedByATranscriptQuestionCountsOnce(t *testing.T) {
 	w := newReplayWorld(t)
 	w.finish(t)
-	w.commitInClone(t, "features/demo/demo.design.md", rloqEntry("OQ-DEMO-1", "Which store?", "true")+rloqEntry("OQ-DEMO-10", "Other?", "true"))
+	w.commitInClone(t, "vanadium/features/demo/demo.design.md", rloqEntry("OQ-DEMO-1", "Which store?", "true")+rloqEntry("OQ-DEMO-10", "Other?", "true"))
 	w.transcript(t, askTool(t, nil, "OQ-DEMO-1: which store do you want?"), resultEvent(t))
 	r := w.report(t)
 	var channels []ReplayChannel
@@ -536,7 +536,7 @@ func TestAKeyCitedByATranscriptQuestionCountsOnce(t *testing.T) {
 
 func TestAKeyCitedByTheStopDetailCountsOnceUnderTheStop(t *testing.T) {
 	w := newReplayWorld(t)
-	w.commitInClone(t, "features/demo/demo.design.md", rloqEntry("OQ-DEMO-1", "Which store?", "true"))
+	w.commitInClone(t, "vanadium/features/demo/demo.design.md", rloqEntry("OQ-DEMO-1", "Which store?", "true"))
 	w.stop(t, 4, "blocked on OQ-DEMO-1")
 	w.transcript(t, resultEvent(t))
 	r := w.report(t)
@@ -551,7 +551,7 @@ func TestAKeyCitedByTheStopDetailCountsOnceUnderTheStop(t *testing.T) {
 func TestAskedAreSortedByChannelThenAt(t *testing.T) {
 	w := newReplayWorld(t)
 	w.stop(t, 7, "budget")
-	w.commitInClone(t, "features/demo/demo.design.md", rloqEntry("OQ-DEMO-1", "q", "true"))
+	w.commitInClone(t, "vanadium/features/demo/demo.design.md", rloqEntry("OQ-DEMO-1", "q", "true"))
 	events := []string{}
 	for i := 0; i < 11; i++ {
 		events = append(events, askTool(t, nil, "q"+string(rune('a'+i))+"?"))
@@ -572,15 +572,15 @@ func TestOverturnedRulings(t *testing.T) {
 	line := func(n int, origin, key, file string) string {
 		return "- D" + string(rune('0'+n)) + " — " + origin + " " + key + " — " + file + " — decided: x. Why: y. Cost-if-wrong: reversible-in-story. Confidence: high.\n"
 	}
-	w.commitInClone(t, "features/demo/decisions-and-questions.md",
+	w.commitInClone(t, "vanadium/features/demo/decisions-and-questions.md",
 		line(1, "atw", "OQ-DEMO-1", "a.md")+line(2, "atw", "OQ-DEMO-2", "a.md")+line(3, "atw", "OQ-DEMO-3", "a.md"))
-	putFile(t, w.src, "features/demo/decisions-and-questions.md",
+	putFile(t, w.src, "vanadium/features/demo/decisions-and-questions.md",
 		line(1, "atw", "OQ-DEMO-1", "a.md")+line(2, "user", "OQ-DEMO-1", "a.md")+line(3, "user", "OQ-DEMO-2", "b.md"))
 	w.transcript(t, resultEvent(t))
 	if got := w.report(t).Measures.OverturnedRulings; got != 1 {
 		t.Fatalf("overturned %d, want 1", got)
 	}
-	if err := os.Remove(filepath.Join(w.src, "features", "demo", "decisions-and-questions.md")); err != nil {
+	if err := os.Remove(filepath.Join(w.src, "vanadium", "features", "demo", "decisions-and-questions.md")); err != nil {
 		t.Fatal(err)
 	}
 	if got := w.report(t).Measures.OverturnedRulings; got != 0 {
@@ -601,7 +601,7 @@ func TestReportFileNamingAndByteStability(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := filepath.Join(w.src, "features", "demo")
+	dir := filepath.Join(w.src, "vanadium", "features", "demo")
 	if first != filepath.Join(dir, "demo.replay-2026-11-29.json") || second != filepath.Join(dir, "demo.replay-2026-11-29.2.json") {
 		t.Fatalf("%s %s", first, second)
 	}

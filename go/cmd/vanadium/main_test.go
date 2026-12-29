@@ -107,7 +107,10 @@ func TestBulkerIsRegisteredAfterFrontmatterAndRunsItsHelp(t *testing.T) {
 
 func TestHookAuditFlagJournalsAndPrintsNothing(t *testing.T) {
 	project, data := t.TempDir(), t.TempDir()
-	if err := os.WriteFile(filepath.Join(project, "vanadium.yaml"), []byte("audit: true\n"), 0o644); err != nil {
+	if err := os.MkdirAll(filepath.Join(project, "vanadium"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(project, "vanadium", "vanadium.yaml"), []byte("audit: true\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("CLAUDE_PLUGIN_DATA", data)

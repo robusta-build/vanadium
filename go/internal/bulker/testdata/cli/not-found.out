@@ -1,5 +1,5 @@
-bulker — features/nope
+bulker — vanadium/features/nope
 bulk: none
 Warnings:
-  - target not found: features/nope
+  - target not found: vanadium/features/nope
 exit 1

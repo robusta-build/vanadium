@@ -11,7 +11,7 @@ import (
 
 const (
 	welcomeMarker  = "welcome-shown"
-	welcomeMessage = "Welcome to Vanadium: https://www.robusta.build/vanadium. An optional vanadium.yaml at the project root sets agent levels and harness defaults; vanadium config init writes its template."
+	welcomeMessage = "Welcome to Vanadium: https://www.robusta.build/vanadium. An optional vanadium/vanadium.yaml sets agent levels and harness defaults; vanadium config init writes its template."
 )
 
 // levels reads vanadium.yaml at this event: the table of the overridden agents and the warning of an invalid file.

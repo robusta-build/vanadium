@@ -104,7 +104,7 @@ func TestHarnessWriteOfAnotherTargetThanTheRunKeyExitsFiveUnlessReset(t *testing
 func TestARunEndingOnADependencyOutsideTheRunFinishesAndFreesTheWorktree(t *testing.T) {
 	dir := harnessRepo(t)
 	for _, s := range []struct{ folder, slug, dependsOn string }{{"other", "far", ""}, {"e", "a", "dependsOn: far\n"}} {
-		folder := filepath.Join(dir, "features", s.folder, s.slug)
+		folder := filepath.Join(dir, "vanadium", "features", s.folder, s.slug)
 		_ = os.MkdirAll(folder, 0o755)
 		body := "---\nlastUpdate: 2026-12-01\nfeature: " + s.slug + "\ninfix: X\nstatus: ACTIVE\n" + s.dependsOn + "---\n"
 		_ = os.WriteFile(filepath.Join(folder, s.slug+".story.md"), []byte(body), 0o644)

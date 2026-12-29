@@ -1,10 +1,10 @@
 {
   "version": 2,
   "phase": "resolve",
-  "target": "<ROOT>/features/multi",
+  "target": "<ROOT>/vanadium/features/multi",
   "exitCode": 0,
   "bulk": {
-    "path": "<ROOT>/features/multi/multi.bulk.md",
+    "path": "<ROOT>/vanadium/features/multi/multi.bulk.md",
     "action": "unchanged"
   },
   "applied": [],
@@ -81,7 +81,7 @@
   "refused": [],
   "unparsable": [],
   "warnings": [
-    "<ROOT>/features/multi/legacy.brainstorm.md: legacy heading `## Gaps` is not a section — no entry read from this file",
+    "<ROOT>/vanadium/features/multi/legacy.brainstorm.md: legacy heading `## Gaps` is not a section — no entry read from this file",
     "keyless entry carried on its legacy identity: `Open Question 1 : keyless question` in sub/deep.design.md — key it before `bulker resolve`",
     "keyless entry carried on its legacy identity: `Gap 2: keyless gap` in sub/deep.design.md — key it before `bulker resolve`"
   ],

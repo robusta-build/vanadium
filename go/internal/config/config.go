@@ -1,4 +1,4 @@
-// Package config — reads and validates `vanadium.yaml` at the project root, all or nothing: agent levels and harness defaults.
+// Package config — owns the project layout under `vanadium/` and reads and validates `vanadium/vanadium.yaml`, all or nothing: agent levels and harness defaults.
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-01, R-PROJECTCONFIG-02, R-PROJECTCONFIG-03, R-PROJECTCONFIG-04, R-PROJECTCONFIG-05, R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
@@ -23,6 +23,9 @@
 //
 // Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-41, R-FORMER_NAMES_PURGE-43
+//
+// Design: features/vanadium-folder/layout-executable/layout-executable.design.md
+// Requirements: R-LAYOUT_EXECUTABLE-01, R-LAYOUT_EXECUTABLE-02, R-LAYOUT_EXECUTABLE-03, R-LAYOUT_EXECUTABLE-04, R-LAYOUT_EXECUTABLE-05, R-LAYOUT_EXECUTABLE-06
 package config
 
 import (
@@ -115,6 +118,15 @@ var (
 	Merges      = []string{"none", "auto-to-develop"}
 )
 
+// folder holds the configuration file and the features folder of a project.
+const folder = "vanadium"
+
+// Path is <root>/vanadium/vanadium.yaml, the configuration file of the project at root.
+func Path(root string) string { return filepath.Join(root, folder, File) }
+
+// FeaturesDir is <root>/vanadium/features, the features folder of the project at root.
+func FeaturesDir(root string) string { return filepath.Join(root, folder, "features") }
+
 // Root is the git top level of dir, dir itself outside a repository.
 func Root(dir string) string {
 	cmd := exec.Command("git", "rev-parse", "--show-toplevel")
@@ -126,9 +138,9 @@ func Root(dir string) string {
 	return dir
 }
 
-// Load reads <root>/vanadium.yaml: an absent, empty or comments-only file is an empty Config; else a *KeyError or ErrUnreadable, never a partial Config.
+// Load reads <root>/vanadium/vanadium.yaml, never <root>/vanadium.yaml: an absent, empty or comments-only file is an empty Config; else a *KeyError or ErrUnreadable, never a partial Config.
 func Load(root string) (Config, error) {
-	data, err := os.ReadFile(filepath.Join(root, File))
+	data, err := os.ReadFile(Path(root))
 	if errors.Is(err, os.ErrNotExist) {
 		return Config{}, nil
 	}

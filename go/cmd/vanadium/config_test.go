@@ -20,7 +20,15 @@ func runConfig(t *testing.T, cwd string, args ...string) (int, string, string) {
 
 func putConfig(t *testing.T, dir, content string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(content), 0o644); err != nil {
+	putAt(t, filepath.Join(dir, "vanadium", "vanadium.yaml"), content)
+}
+
+func putAt(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -76,7 +84,7 @@ func TestConfigShow(t *testing.T) {
 func TestConfigInitWritesTemplateThenRefuses(t *testing.T) {
 	dir := t.TempDir()
 	code, out, _ := runConfig(t, dir, "init")
-	path := filepath.Join(dir, "vanadium.yaml")
+	path := filepath.Join(dir, "vanadium", "vanadium.yaml")
 	if code != 0 || strings.TrimSpace(out) != path {
 		t.Fatalf("%d %q", code, out)
 	}
@@ -179,7 +187,38 @@ func TestConfigInitWritesTheFileNextToAFormerFile(t *testing.T) {
 	if code, _, errs := runConfig(t, dir, "init"); code != 0 || errs != "" {
 		t.Fatalf("%d %q", code, errs)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "vanadium.yaml")); err != nil {
-		t.Fatalf("vanadium.yaml not written: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "vanadium", "vanadium.yaml")); err != nil {
+		t.Fatalf("vanadium/vanadium.yaml not written: %v", err)
+	}
+}
+
+func TestConfigShowIgnoresARootFileOfTheFormerLayout(t *testing.T) {
+	dir := t.TempDir()
+	putAt(t, filepath.Join(dir, "vanadium.yaml"), "agents:\n  bsman: {model: fable}\nbudgets: {fixRounds: 8}\n")
+	code, out, _ := runConfig(t, dir, "show")
+	if code != 0 || strings.Contains(out, "vanadium.yaml") || !strings.Contains(out, "budgets.fixRounds default") {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestConfigCheckReportsTheVanadiumFileBesideAValidRootFileOfTheFormerLayout(t *testing.T) {
+	dir := t.TempDir()
+	putAt(t, filepath.Join(dir, "vanadium.yaml"), "audit: true\n")
+	putConfig(t, dir, "bad: 1\n")
+	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != "vanadium.yaml: bad: 1: unknown key\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestConfigInitKeepsTheContentOfAnExistingVanadiumFolder(t *testing.T) {
+	dir := t.TempDir()
+	story := filepath.Join(dir, "vanadium", "features", "e", "s", "s.story.md")
+	putAt(t, story, "story\n")
+	code, out, errs := runConfig(t, dir, "init")
+	if code != 0 || errs != "" || strings.TrimSpace(out) != filepath.Join(dir, "vanadium", "vanadium.yaml") {
+		t.Fatalf("%d %q %q", code, out, errs)
+	}
+	if got, err := os.ReadFile(story); err != nil || string(got) != "story\n" {
+		t.Fatalf("%q %v", got, err)
 	}
 }

@@ -1,5 +1,5 @@
-bulker --dry-run — <ROOT>/features/multi
-bulk: written (<ROOT>/features/multi/multi.bulk.md)
+bulker --dry-run — <ROOT>/vanadium/features/multi
+bulk: written (<ROOT>/vanadium/features/multi/multi.bulk.md)
 Pending:
   - Gap-MULTIEPIC-1 — multi.epic.md
   - OQ-MULTIEPIC-2 — multi.epic.md
@@ -14,9 +14,9 @@ Pending:
   - (keyless) Gap 2: keyless gap — sub/deep.design.md
   - OQ-KEYFROMKEYS-1 — z-last.story.md
 Unparsable:
-  - <ROOT>/features/multi/broken.story.md:12 — unrecognised field line `- Surprise:` inside an entry block
+  - <ROOT>/vanadium/features/multi/broken.story.md:12 — unrecognised field line `- Surprise:` inside an entry block
 Warnings:
-  - <ROOT>/features/multi/legacy.brainstorm.md: legacy heading `## Gaps` is not a section — no entry read from this file
+  - <ROOT>/vanadium/features/multi/legacy.brainstorm.md: legacy heading `## Gaps` is not a section — no entry read from this file
   - keyless entry carried on its legacy identity: `Open Question 1 : keyless question` in sub/deep.design.md — key it before `bulker resolve`
   - keyless entry carried on its legacy identity: `Gap 2: keyless gap` in sub/deep.design.md — key it before `bulker resolve`
 exit 0

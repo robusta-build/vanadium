@@ -8,6 +8,9 @@
 //
 // Design: features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-64, R-RUNTRACE-66
+//
+// Design: features/vanadium-folder/layout-executable/layout-executable.design.md
+// Requirements: R-LAYOUT_EXECUTABLE-21, R-LAYOUT_EXECUTABLE-22
 package harness
 
 import (

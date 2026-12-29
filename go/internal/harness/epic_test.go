@@ -25,13 +25,13 @@ func newScene(t *testing.T, boundaries string) scene {
 	t.Helper()
 	dir := repoDir(t)
 	gitIn(t, dir, "checkout", "-q", "-b", "main")
-	mkdirPut(t, dir, "features/x/x.epic.md", epicText(boundaries))
+	mkdirPut(t, dir, "vanadium/features/x/x.epic.md", epicText(boundaries))
 	for _, f := range []string{"go/a.go", "go/internal/harness/h.go", "go/core/c.go", "apps/web/w.ts", "docs/d.md"} {
 		mkdirPut(t, dir, f, "x\n")
 	}
 	commitAll(t, dir)
 	gitIn(t, dir, "checkout", "-q", "-b", "epic/x")
-	return scene{dir: dir, epic: "features/x/x.epic.md"}
+	return scene{dir: dir, epic: "vanadium/features/x/x.epic.md"}
 }
 
 func mkdirPut(t *testing.T, dir, name, text string) {
@@ -70,7 +70,7 @@ func TestResolveEpicFindsTheGivenEpicAndIgnoresItsModeLines(t *testing.T) {
 
 func TestResolveEpicInvalidUses(t *testing.T) {
 	s := newScene(t, goRO)
-	for _, given := range []string{"features/x/nope.epic.md", "docs/d.md"} {
+	for _, given := range []string{"vanadium/features/x/nope.epic.md", "docs/d.md"} {
 		if _, _, err := s.resolve(t, given); !errors.Is(err, ErrNotEpic) {
 			t.Fatalf("%s: %v", given, err)
 		}

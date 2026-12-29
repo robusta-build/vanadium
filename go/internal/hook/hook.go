@@ -38,6 +38,9 @@
 //
 // Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-21, R-FORMER_NAMES_PURGE-43, R-FORMER_NAMES_PURGE-44
+//
+// Design: features/vanadium-folder/layout-executable/layout-executable.design.md
+// Requirements: R-LAYOUT_EXECUTABLE-41, R-LAYOUT_EXECUTABLE-42, R-LAYOUT_EXECUTABLE-43
 package hook
 
 import (

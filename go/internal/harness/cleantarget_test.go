@@ -14,12 +14,12 @@ func epicScene(t *testing.T) string {
 	dir := repoDir(t)
 	gitIn(t, dir, "checkout", "-q", "-b", "main")
 	for _, name := range []string{
-		"features/ep/ep.epic.md", "features/ep/ep.fix.md", "features/ep/ep.bulk.md",
-		"features/ep/s1/s1.story.md", "features/ep/s1/s1.brainstorm.md", "features/ep/s1/s1.design.md", "features/ep/s1/notes.md",
-		"features/ep/s2/s2.story.md", "features/ep/s2/s2.fix.md",
-		"features/ep/__done/old/old.story.md", "features/ep/__cancelled/gone/gone.story.md", "features/ep/.hidden/h.story.md",
-		"features/other/other.epic.md", "features/other/o/o.story.md",
-		"features/solo/solo.story.md", "features/solo/solo.fix.md",
+		"vanadium/features/ep/ep.epic.md", "vanadium/features/ep/ep.fix.md", "vanadium/features/ep/ep.bulk.md",
+		"vanadium/features/ep/s1/s1.story.md", "vanadium/features/ep/s1/s1.brainstorm.md", "vanadium/features/ep/s1/s1.design.md", "vanadium/features/ep/s1/notes.md",
+		"vanadium/features/ep/s2/s2.story.md", "vanadium/features/ep/s2/s2.fix.md",
+		"vanadium/features/ep/__done/old/old.story.md", "vanadium/features/ep/__cancelled/gone/gone.story.md", "vanadium/features/ep/.hidden/h.story.md",
+		"vanadium/features/other/other.epic.md", "vanadium/features/other/o/o.story.md",
+		"vanadium/features/solo/solo.story.md", "vanadium/features/solo/solo.fix.md",
 		"src/main.go",
 	} {
 		mkdirPut(t, dir, name, "x\n")
@@ -46,77 +46,77 @@ func wantTarget(t *testing.T, dir string, targets []string, want ...string) {
 
 func TestCheckCleanStoryTargetToleratesItsDocumentsAndTheFixOfItsEpic(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/s1.story.md", "features/ep/s1/s1.brainstorm.md", "features/ep/s1/s1.design.md", "features/ep/ep.fix.md")
-	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md"})
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md", "vanadium/features/ep/s1/s1.brainstorm.md", "vanadium/features/ep/s1/s1.design.md", "vanadium/features/ep/ep.fix.md")
+	wantTarget(t, dir, []string{"vanadium/features/ep/s1/s1.story.md"})
 }
 
 func TestCheckCleanStoryTargetRefusesTheOthersAndNamesOnlyThem(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/s1.story.md", "features/ep/s1/s1.brainstorm.md", "features/ep/s1/notes.md",
-		"features/ep/s2/s2.story.md", "features/ep/ep.epic.md", "features/other/other.epic.md", "src/main.go", "features/ep/ep.bulk.md")
-	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md"},
-		"features/ep/ep.bulk.md", "features/ep/ep.epic.md", "features/ep/s1/notes.md", "features/ep/s2/s2.story.md", "features/other/other.epic.md", "src/main.go")
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md", "vanadium/features/ep/s1/s1.brainstorm.md", "vanadium/features/ep/s1/notes.md",
+		"vanadium/features/ep/s2/s2.story.md", "vanadium/features/ep/ep.epic.md", "vanadium/features/other/other.epic.md", "src/main.go", "vanadium/features/ep/ep.bulk.md")
+	wantTarget(t, dir, []string{"vanadium/features/ep/s1/s1.story.md"},
+		"src/main.go", "vanadium/features/ep/ep.bulk.md", "vanadium/features/ep/ep.epic.md", "vanadium/features/ep/s1/notes.md", "vanadium/features/ep/s2/s2.story.md", "vanadium/features/other/other.epic.md")
 }
 
 func TestCheckCleanStoryWithoutEpicToleratesItsOwnFix(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/solo/solo.story.md", "features/solo/solo.fix.md", "features/ep/s2/s2.fix.md")
-	wantTarget(t, dir, []string{"features/solo/solo.story.md"}, "features/ep/s2/s2.fix.md")
+	dirty(t, dir, "vanadium/features/solo/solo.story.md", "vanadium/features/solo/solo.fix.md", "vanadium/features/ep/s2/s2.fix.md")
+	wantTarget(t, dir, []string{"vanadium/features/solo/solo.story.md"}, "vanadium/features/ep/s2/s2.fix.md")
 }
 
 func TestCheckCleanEpicTargetToleratesEveryVanadiumDocumentUnderItsFolder(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/ep.epic.md", "features/ep/ep.fix.md", "features/ep/ep.bulk.md", "features/ep/s1/s1.story.md",
-		"features/ep/s1/s1.brainstorm.md", "features/ep/s1/s1.design.md", "features/ep/s2/s2.fix.md")
-	for _, target := range []string{"features/ep", "features/ep/ep.epic.md", "features/ep/"} {
+	dirty(t, dir, "vanadium/features/ep/ep.epic.md", "vanadium/features/ep/ep.fix.md", "vanadium/features/ep/ep.bulk.md", "vanadium/features/ep/s1/s1.story.md",
+		"vanadium/features/ep/s1/s1.brainstorm.md", "vanadium/features/ep/s1/s1.design.md", "vanadium/features/ep/s2/s2.fix.md")
+	for _, target := range []string{"vanadium/features/ep", "vanadium/features/ep/ep.epic.md", "vanadium/features/ep/"} {
 		wantTarget(t, dir, []string{target})
 	}
 }
 
 func TestCheckCleanEpicTargetRefusesOtherFilesSkippedFoldersAndOtherEpics(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/notes.md", "features/ep/__done/old/old.story.md", "features/ep/__cancelled/gone/gone.story.md", "features/ep/.hidden/h.story.md", "features/other/o/o.story.md", "features/ep/s1/s1.story.md")
-	wantTarget(t, dir, []string{"features/ep"},
-		"features/ep/.hidden/h.story.md", "features/ep/__cancelled/gone/gone.story.md", "features/ep/__done/old/old.story.md", "features/ep/s1/notes.md", "features/other/o/o.story.md")
+	dirty(t, dir, "vanadium/features/ep/s1/notes.md", "vanadium/features/ep/__done/old/old.story.md", "vanadium/features/ep/__cancelled/gone/gone.story.md", "vanadium/features/ep/.hidden/h.story.md", "vanadium/features/other/o/o.story.md", "vanadium/features/ep/s1/s1.story.md")
+	wantTarget(t, dir, []string{"vanadium/features/ep"},
+		"vanadium/features/ep/.hidden/h.story.md", "vanadium/features/ep/__cancelled/gone/gone.story.md", "vanadium/features/ep/__done/old/old.story.md", "vanadium/features/ep/s1/notes.md", "vanadium/features/other/o/o.story.md")
 }
 
 func TestCheckCleanSeveralTargetsAndTargetsRelativeToTheWorkingDirectory(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/s1.story.md", "features/other/o/o.story.md", "src/main.go")
-	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md", "features/other/o/o.story.md"}, "src/main.go")
-	got, err := CheckClean(filepath.Join(dir, "features", "ep"), "s1/s1.story.md")
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md", "vanadium/features/other/o/o.story.md", "src/main.go")
+	wantTarget(t, dir, []string{"vanadium/features/ep/s1/s1.story.md", "vanadium/features/other/o/o.story.md"}, "src/main.go")
+	got, err := CheckClean(filepath.Join(dir, "vanadium", "features", "ep"), "s1/s1.story.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantLines(t, got, "features/other/o/o.story.md", "src/main.go")
+	wantLines(t, got, "src/main.go", "vanadium/features/other/o/o.story.md")
 }
 
 func TestCheckCleanTargetsTolerateDeletionAndStagedChanges(t *testing.T) {
 	dir := epicScene(t)
-	if err := os.Remove(filepath.Join(dir, "features/ep/s1/s1.design.md")); err != nil {
+	if err := os.Remove(filepath.Join(dir, "vanadium/features/ep/s1/s1.design.md")); err != nil {
 		t.Fatal(err)
 	}
-	dirty(t, dir, "features/ep/s1/s1.story.md")
-	gitIn(t, dir, "add", "features/ep/s1/s1.story.md")
-	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md"})
+	dirty(t, dir, "vanadium/features/ep/s1/s1.story.md")
+	gitIn(t, dir, "add", "vanadium/features/ep/s1/s1.story.md")
+	wantTarget(t, dir, []string{"vanadium/features/ep/s1/s1.story.md"})
 }
 
 func TestCheckCleanAnUnmergedTargetDocumentIsRefused(t *testing.T) {
 	dir := epicScene(t)
 	gitIn(t, dir, "checkout", "-q", "-b", "other")
-	mkdirPut(t, dir, "features/ep/s1/s1.story.md", "other\n")
+	mkdirPut(t, dir, "vanadium/features/ep/s1/s1.story.md", "other\n")
 	commitAll(t, dir)
 	gitIn(t, dir, "checkout", "-q", "main")
-	mkdirPut(t, dir, "features/ep/s1/s1.story.md", "main\n")
+	mkdirPut(t, dir, "vanadium/features/ep/s1/s1.story.md", "main\n")
 	commitAll(t, dir)
 	_, _ = rawGit(dir, "merge", "other")
-	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md"}, "features/ep/s1/s1.story.md")
-	wantTarget(t, dir, []string{"features/ep"}, "features/ep/s1/s1.story.md")
+	wantTarget(t, dir, []string{"vanadium/features/ep/s1/s1.story.md"}, "vanadium/features/ep/s1/s1.story.md")
+	wantTarget(t, dir, []string{"vanadium/features/ep"}, "vanadium/features/ep/s1/s1.story.md")
 }
 
 func TestCheckCleanRefusesATargetThatIsNoStoryNoEpicNoEpicFolder(t *testing.T) {
 	dir := epicScene(t)
-	for _, target := range []string{"src/main.go", "features/ep/s1", "features/ep/s1/s1.design.md", "features/ep/ep.fix.md", "nope", ""} {
+	for _, target := range []string{"src/main.go", "vanadium/features/ep/s1", "vanadium/features/ep/s1/s1.design.md", "vanadium/features/ep/ep.fix.md", "nope", ""} {
 		_, err := CheckClean(dir, target)
 		var fe *FieldError
 		if !errors.As(err, &fe) || fe.Field != "target" {

@@ -22,7 +22,7 @@ func answered(text string) string {
 	return strings.ReplaceAll(text, "- Answer:", "- Answer: done")
 }
 
-// harbor is a project of one epic, features/crane-watch, holding files.
+// harbor is a project of one epic, vanadium/features/crane-watch, holding files.
 func harbor(t *testing.T, files map[string]string) string {
 	t.Helper()
 	root, err := filepath.EvalSymlinks(t.TempDir())
@@ -31,7 +31,7 @@ func harbor(t *testing.T, files map[string]string) string {
 	}
 	place(t, filepath.Join(root, "CLAUDE.md"), "# harbor\n")
 	for name, content := range files {
-		place(t, filepath.Join(root, "features", "crane-watch", name), content)
+		place(t, filepath.Join(root, "vanadium", "features", "crane-watch", name), content)
 	}
 	return root
 }
@@ -105,7 +105,7 @@ type shownReport struct {
 
 func TestBulkerShowOnTheBuiltExecutable(t *testing.T) {
 	exe := buildExecutable(t)
-	const target = "features/crane-watch"
+	const target = "vanadium/features/crane-watch"
 
 	run := func(root string, args ...string) (string, string, int) {
 		cmd := exec.Command(exe, append([]string{"bulker"}, args...)...)
@@ -197,7 +197,7 @@ func TestBulkerShowOnTheBuiltExecutable(t *testing.T) {
 		}{
 			{"show takes no option, got --help\n", 1, []string{"show", target, "--help"}},
 			{"show needs a target\n", 1, []string{"show"}},
-			{"target not found: features/nope\n", 1, []string{"show", "features/nope"}},
+			{"target not found: vanadium/features/nope\n", 1, []string{"show", "vanadium/features/nope"}},
 			{outside + " resolves to ", 2, []string{"show", outside}},
 		} {
 			out, errOut, code := run(root, c.args...)

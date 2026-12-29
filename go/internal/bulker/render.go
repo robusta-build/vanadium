@@ -102,7 +102,7 @@ func synthesise(docs []*bulkDoc) string {
 	return strings.Join(lines, eol)
 }
 
-// groupOf is `features/x/better-bulkman.design.md` → `features/x/better-bulkman`: the stem a story and its design share.
+// groupOf is `vanadium/features/x/better-bulkman.design.md` → `vanadium/features/x/better-bulkman`: the stem a story and its design share.
 func groupOf(sourcePath string) string {
 	normalised := strings.ReplaceAll(sourcePath, `\`, "/")
 	dir := ""

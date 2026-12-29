@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Scenario of reference: branch epic/x of a repository whose epic file `features/x/x.epic.md` is titled `# Epic`,
+// Scenario of reference: branch epic/x of a repository whose epic file `vanadium/features/x/x.epic.md` is titled `# Epic`,
 // delivery.branch is epic/x, and a fake Forge answers instead of gh or glab. Each test breaks one condition.
 
 type fakeForge struct {
@@ -242,7 +242,7 @@ func TestOpenPullRequestOpensWithTheEpicTitleAndAFixedBody(t *testing.T) {
 	if s.f.title != "Epic" {
 		t.Errorf("title %q", s.f.title)
 	}
-	if want := "Epic: features/x/x.epic.md\nHead: " + s.head; s.f.body != want {
+	if want := "Epic: vanadium/features/x/x.epic.md\nHead: " + s.head; s.f.body != want {
 		t.Errorf("body %q, want %q", s.f.body, want)
 	}
 	if strings.Contains(strings.ToLower(s.f.body), "claude") || strings.Count(s.f.body, "\n") != 1 {
@@ -252,11 +252,11 @@ func TestOpenPullRequestOpensWithTheEpicTitleAndAFixedBody(t *testing.T) {
 
 func TestOpenPullRequestTakesTheEpicOfTheFlag(t *testing.T) {
 	s := newForgeScene(t)
-	mkdirPut(t, s.dir, "features/y/y.epic.md", "---\nepic: y\n# a comment of the frontmatter\n---\n# Other epic\n")
+	mkdirPut(t, s.dir, "vanadium/features/y/y.epic.md", "---\nepic: y\n# a comment of the frontmatter\n---\n# Other epic\n")
 	s.f.created = s.pr(3, "develop", nil)
 	in := s.in()
-	in.Epic = "features/y/y.epic.md"
-	if _, err := OpenPullRequest(in); err != nil || s.f.title != "Other epic" || !strings.HasPrefix(s.f.body, "Epic: features/y/y.epic.md\n") {
+	in.Epic = "vanadium/features/y/y.epic.md"
+	if _, err := OpenPullRequest(in); err != nil || s.f.title != "Other epic" || !strings.HasPrefix(s.f.body, "Epic: vanadium/features/y/y.epic.md\n") {
 		t.Fatalf("%v %q %q", err, s.f.title, s.f.body)
 	}
 }
@@ -304,12 +304,12 @@ func TestOpenPullRequestOpensAgainWhenOnlyAClosedOneExists(t *testing.T) {
 func TestOpenPullRequestEpicErrors(t *testing.T) {
 	s := newForgeScene(t)
 	in := s.in()
-	in.Epic = "features/x/none.epic.md"
+	in.Epic = "vanadium/features/x/none.epic.md"
 	if _, err := OpenPullRequest(in); !errors.Is(err, ErrNotEpic) {
 		t.Errorf("not an epic: %v", err)
 	}
-	mkdirPut(t, s.dir, "features/z/z.epic.md", "---\nepic: z\n---\nno title\n")
-	in.Epic = "features/z/z.epic.md"
+	mkdirPut(t, s.dir, "vanadium/features/z/z.epic.md", "---\nepic: z\n---\nno title\n")
+	in.Epic = "vanadium/features/z/z.epic.md"
 	if _, err := OpenPullRequest(in); !errors.Is(err, ErrNotEpic) {
 		t.Errorf("no title: %v", err)
 	}

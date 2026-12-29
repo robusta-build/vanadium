@@ -228,7 +228,7 @@ func TestTidyRunConflictAbortsAndKeepsUntrackedFiles(t *testing.T) {
 	if f.Reason != Conflict || !f.RolledBack || f.Lines()[0] != "rolled back: conflict" || !reflect.DeepEqual(f.Lines()[1:], []string{"f1.txt"}) {
 		t.Fatalf("%+v %v", f, f.Lines())
 	}
-	if git(t, dir, "rev-parse", "HEAD") != head || git(t, dir, "status", "--short", "--", ".", ":!features") != "" {
+	if git(t, dir, "rev-parse", "HEAD") != head || git(t, dir, "status", "--short", "--", ".", ":!vanadium") != "" {
 		t.Error("branch not back at its head")
 	}
 	if _, err := os.Stat(filepath.Join(dir, StateFile)); err != nil {
