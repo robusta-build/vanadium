@@ -1,8 +1,9 @@
 ---
 feature: review-rounds
 infix: REVIEW_ROUNDS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: 'ae73c81'
 sources: 'review-rounds.story.md, review-rounds.brainstorm.md, ../agent-iteration-4.epic.md'
 ---
 

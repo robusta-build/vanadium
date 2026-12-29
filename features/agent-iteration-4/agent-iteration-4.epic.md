@@ -50,7 +50,13 @@ model {
 - CLI API of package `docs/optimization` in app `vanadium` — modified (review-rounds)
 
 ```
-python3 measure.py <start> <end> --out <dir>   also writes, per window and review round: Reviews, objections by judgement, raised, kept, corrected, argued away, left open, grave
+python3 measure.py <start> <end> [--step <days> | --cut <date> ...] [--out <dir>] [--rows <file.csv.gz>]
+                   [--detail <file.csv>] [--reviews-only]
+  reviews.csv        new: per window and review round, Reviews, objections by judgement, raised, kept, corrected, argued away, left open, grave
+  windows.csv        new column objectionsRaised
+  --cut <date>       new: cuts the period at each date
+  --detail <file>    new: per-story CSV, outside the repository
+  --reviews-only     new: writes reviews.csv only
 ```
 
 - library API of package `agents` in app `vanadium` — modified (linear-epicman, improve-resolve)
@@ -89,9 +95,10 @@ vanadium hook   SessionStart: the context holds the routine and the whole levels
 
 ## Done
 
+- [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — submitted
+
 ## To do
 
-- [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — brainstorm
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — not-ready
