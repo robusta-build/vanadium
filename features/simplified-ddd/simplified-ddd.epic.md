@@ -33,7 +33,7 @@ Follows this epic: a markedly better writing of the epics.
 
 ## Boundaries
 
-Names are sketches, fixed by designman. Zoom: apps and modules. The module `go` and the LikeC4 CLI follow the Proposition of OQ-SIMPLIFIED_DDD-4.
+Names are sketches, fixed by designman. Zoom: apps and modules. The module `go` and the LikeC4 CLI follow the decision Ref: OQ-SIMPLIFIED_DDD-4.
 
 ```likec4
 specification {
@@ -61,18 +61,18 @@ model {
 ```
 
 - CLI API of app `vanadium` — modified: a skill `ddd`, internal to Vanadium, carries the Simplified DDD and finds the domains of a project (ddd-definitions, domain-discovery); the `boundaries` skill places the image first and the LikeC4 source at the end (likec4-image)
-- CLI API of module `go` — modified: a command renders the LikeC4 blocks of a Markdown document to image files next to it and links them (likec4-image)
+- CLI API of module `go` — modified: a command renders the LikeC4 blocks of a Markdown document to image files next to it and links them; rendering is optional, without Node the document keeps only the LikeC4 source (likec4-image)
 
 ```
-vanadium likec4 render <document.md>   0 images written | 1 usage | 3 a block LikeC4 rejects
+vanadium likec4 render <document.md>   0 images written, or none without Node | 1 usage | 3 a block LikeC4 rejects
 ```
 
 ## Done
 
 ## To do
 
-- ddd-definitions — The Simplified DDD words written in `vanadium.ul.md` and carried by the plugin for every project — not-ready
-  - Hand-off: the file and its place come from the story vanadium-ul of vanadium-folder; this story writes its DDD content. Not in the README.
+- ddd-definitions — The Simplified DDD words written in the skill `ddd`, carried by the plugin for every project — not-ready
+  - Hand-off: the definitions live in the skill `ddd`, never read from the Vanadium repository nor its README (Ref: OQ-SIMPLIFIED_DDD-3).
 - domain-discovery — Internal skill `ddd` finding the starting domains and aggregates of a project, writing `domains.md` and `aggregates.md` — not-ready
 - likec4-image — Small executable, tuned by trials, rendering LikeC4 blocks to images in the Markdown, source kept at the end — not-ready
 - epic-writing — A markedly better writing of the epics, built on Simplified DDD — not-ready
@@ -81,7 +81,6 @@ vanadium likec4 render <document.md>   0 images written | 1 usage | 3 a block Li
 
 - 2026-12-29 — Vanadium turns toward a Simplified DDD, its long-term direction; this epic follows vanadium-folder and goes before harness-tuning. Decided by Nicolas.
 - 2026-12-29 — Order: the definitions first, so that the AI knows where it stands, then the DDD skill, then the LikeC4-to-image executable, then the epic writing. Decided by Nicolas.
-- 2026-12-29 — The DDD definitions live in `vanadium/ubiquitous-language/vanadium.ul.md` of this repository, not in the README. Decided by Nicolas.
 - 2026-12-29 — A complex project aims at 7 or 8 domains; a project starts with 1, 2 or 3 and projects itself into the unknown beyond them; the precision of the initial prompt decides the starting count, over 3 included. Decided by Nicolas.
 - 2026-12-29 — An aggregate holds several entities and belongs to one domain; used in another domain it is a satellite there. Documents speak of aggregates and satellites, almost never of entities. Decided by Nicolas.
 - 2026-12-29 — An aggregate carries no version number by default. Decided by Nicolas.
@@ -90,38 +89,13 @@ vanadium likec4 render <document.md>   0 images written | 1 usage | 3 a block Li
 - 2026-12-29 — No value object, no "invariant" (a rule is a rule), no core, supporting or generic classes: choosing the developer's priorities is not Vanadium's job. Decided by Nicolas.
 - 2026-12-29 — Tree-sitter is not used for domain discovery: it would mean building and distributing an executable. Decided by Nicolas.
 - 2026-12-29 — The LikeC4 source stays at the end of the document, as a reference; the rendered image is what the reader sees. Decided by Nicolas.
+- 2026-12-29 — No root aggregate: there are only aggregates. An aggregate is a composition of entities, modified preferably in a single transaction. Decided by Nicolas. Ref: Gap-SIMPLIFIED_DDD-1
+- 2026-12-29 — The DDD skill finds the types with the compiler by default, never the agent alone. Three cases: a project started or imported without Vanadium documents reads the compiler graph for the types and the agent derives the domains from it, and without a compiler the agent searches the text alone; a project with its Vanadium documents finds its domains in the domain and ubiquitous-language folders of `vanadium/`; in every case, what the code shows must agree with these documents. Written very simply. Decided by Nicolas. Ref: OQ-SIMPLIFIED_DDD-2
+- 2026-12-29 — The LikeC4-to-image renderer is a command of the Go executable, `vanadium likec4 render`, calling the LikeC4 CLI; rendering is optional because of the Node dependency: without Node on the machine, the document keeps only the LikeC4 source, no image. A later rewrite of the LikeC4 rendering in Rust or Go, in Rooftop, stays possible. Decided by Nicolas. Ref: OQ-SIMPLIFIED_DDD-4
+- 2026-12-29 — `vanadium/ddd/domains.md` draws the bounded contexts in a LikeC4 block of its own, element kind `domain`, one arrow per satellite from the domain that uses it to the domain that owns it; the boundaries figures keep their apps, modules and packages. Decided by epicman (lgtm). Ref: OQ-SIMPLIFIED_DDD-5
+- 2026-12-29 — The Simplified DDD definitions live in the skill `ddd` itself: projects import the skills, not the Vanadium repository nor its README. Replaces the decision placing them in `vanadium/ubiquitous-language/vanadium.ul.md`. Decided by Nicolas. Ref: OQ-SIMPLIFIED_DDD-3
 
 ## Open Questions & Gaps
-
-- Gap-SIMPLIFIED_DDD-1: Nicolas's sentence arrived without its subject: "…, are the ones that write the aggregate to the base; even without a database there are always root aggregates, the cores of the domain". What does the subject name, and does "root aggregate" stay a word of Simplified DDD?
-- Proposition: the subject is the root aggregates. A root aggregate is an aggregate that writes itself to the base, or to what stands for one; it is a core of its domain, and every domain has at least one. The word stays, next to aggregate and satellite.
-- Rationale: the end of the sentence names root aggregates; reading another subject (repositories, services) would bring back a classic DDD word Nicolas drops.
-- Rloq: true
-- Answer:
-
-- OQ-SIMPLIFIED_DDD-2: How does the DDD skill find the types of a project: a Sonnet agent searching the text, the compiler graph mixed with a Sonnet agent, or both?
-- Proposition: a Sonnet agent searching the text by default, in every language; the compiler graph added when the project's toolchain already exposes it (`go list`, `tsc`, `javac` classpath), to confirm the dependencies between aggregates. Nothing new to install or distribute.
-- Rationale: text search works on any project from day one; the compiler graph is exact but exists only per language.
-- Rloq: true
-- Answer:
-
-- OQ-SIMPLIFIED_DDD-3: Where does the plugin carry the definitions for the user projects: read from this repository's `vanadium.ul.md`, or copied into the skill `ddd`?
-- Proposition: written once, in `vanadium/ubiquitous-language/vanadium.ul.md`; the skill `ddd` reads it at `${CLAUDE_PLUGIN_ROOT}/vanadium/ubiquitous-language/vanadium.ul.md` and carries only the method. The plugin ships the repository whole.
-- Rationale: one copy cannot drift; a copy in the skill would duplicate Nicolas's decision on the place of the definitions.
-- Rloq: true
-- Answer:
-
-- OQ-SIMPLIFIED_DDD-4: In which language and package does the LikeC4-to-image executable ship, given the LikeC4 layout exists only in its Node toolchain?
-- Proposition: a command of the existing Go executable, `vanadium likec4 render`, which calls the LikeC4 CLI (`npx likec4 export`) for the layout and writes the images and links itself; no new binary distributed, Node required on the machine that renders.
-- Rationale: the Go executable is already built and distributed; rewriting the LikeC4 layout is out of reach, calling its CLI is not.
-- Rloq: true
-- Answer:
-
-- OQ-SIMPLIFIED_DDD-5: How does `domains.md` draw the bounded contexts: a LikeC4 block of its own with an element kind `domain`, or the apps and modules figure of the boundaries skill?
-- Proposition: a LikeC4 block of its own in `vanadium/ddd/domains.md`, element kind `domain`, one arrow per satellite from the domain that uses it to the domain that owns it; the boundaries figures keep their apps, modules and packages.
-- Rationale: a domain is no code unit, mixing both zooms would break the one-zoom rule of the boundaries skill.
-- Rloq: false
-- Answer: lgtm (epicman)
 
 ## Out of scope
 
