@@ -143,7 +143,7 @@ Capacité : sans shell, sans dépendance hors du binaire, état illisible : exit
 
 Critères d'acceptation : AC-ATWSTOPHOOK-1, AC-ATWSTOPHOOK-7.
 
-Approche de test : tests Go sur les trois systèmes en CI ; un rejeu de l'épique `compound-plugins-epic` de goal-trial, avec comptage des arrêts hors liste et des relances.
+Approche de test : tests Go sur les trois systèmes en CI ; un rejeu de l'épique `plugins-epic` de goal-trial, avec comptage des arrêts hors liste et des relances.
 
 ---
 

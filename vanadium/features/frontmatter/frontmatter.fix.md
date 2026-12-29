@@ -42,7 +42,7 @@ Le test archivé `plugin-publish-sweep.test.sh` doit valider l'en-tête de répo
 
 ### Context
 
-    $ grep -n "session-start.mjs" vanadium/features/__done/compound-plugins-epic/plugin-publish/tests/plugin-publish-sweep.test.sh
+    $ grep -n "session-start.mjs" vanadium/features/__done/plugins-epic/plugin-publish/tests/plugin-publish-sweep.test.sh
     104:HOOK_HEADER="$(sed -n "s/^const HEADER = '\(.*\)';$/\1/p" "$CHECKOUT/hooks/session-start.mjs" ...
     416:    [ -n "$HOOK_HEADER" ] || echo "live 9: no HEADER constant found in hooks/session-start.mjs"
 

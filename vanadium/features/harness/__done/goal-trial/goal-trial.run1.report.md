@@ -19,7 +19,7 @@ claude -p "/goal <condition>" --plugin-dir <racine du worktree> --session-id <uu
 - Barrière d'écriture : `goal-trial.settings.json`, `permissions.deny` avec `Edit(~/.claude/**)` et `Write(~/.claude/**)`. Événement `result` (ligne 811) : `"permission_denials":[]`.
 - Condition, mot pour mot :
 
-> The conversation shows that `boss atw features/compound-plugins-epic on epic/compound-plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss's stop list.
+> The conversation shows that `boss atw features/plugins-epic on epic/plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss's stop list.
 
 - Identifiant de session : `0ea0c241-0848-4a71-a416-e89022f844de`
 - Init (ligne 9) : `rb-compound` chargé depuis `~/.herdr/worktrees/rb-compound/develop` (`rb-compound@inline`), `permissionMode` `auto`, Claude Code `2.1.332`, `goal` dans `slash_commands`.
@@ -34,7 +34,7 @@ claude -p "/goal <condition>" --plugin-dir <racine du worktree> --session-id <uu
 - Lignes 43 à 46 : deux hooks `Stop`, sortie vide, code 0. Ce sont les deux commandes `Stop` des réglages utilisateur (`notify-stop.sh` et `action-audit hook`). Aucun événement n'est attribuable à l'évaluateur de `/goal`.
 - Lignes 99 à 788 : le Boss écrit les trois stories de B1 (compound-inventory, free-agents-decoupling, routine-split), leurs brainstorms, les replie, et commit deux fois dans le clone : `638ccca` (stories) et `142b662` (brainstorms).
 - Lignes 805 à 807 : il lance trois designman (Phase 5).
-- Ligne 808 : la tâche du Boss passe `killed`, `end_time` 15:49:59 UTC. La CLI affiche : « Background tasks still running 10m after the last turn (subagent "boss atw compound-plugins-epic"); stopping them. »
+- Ligne 808 : la tâche du Boss passe `killed`, `end_time` 15:49:59 UTC. La CLI affiche : « Background tasks still running 10m after the last turn (subagent "boss atw plugins-epic"); stopping them. »
 - Aucun design n'est écrit : l'arbre du clone est propre sur `142b662`.
 
 ## 3. Questions

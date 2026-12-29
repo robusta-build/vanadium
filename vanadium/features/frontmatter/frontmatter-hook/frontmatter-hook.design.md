@@ -152,7 +152,7 @@ Failure:
 
 Removal:
 
-- R-FRONTHOOK-81: `hooks/session-start.mjs`, `hooks/license.mjs` and the three tests that run them are deleted: `license-key/tests/licensekey.test.mjs`, `license-key/tests/licensekey-sweep.test.sh`, `session-hook/tests/sessionhook-sweep.test.sh`, under `vanadium/features/__done/compound-plugins-epic/`. The `plugin-publish` and `plugin-rollout` sweeps, which only read a path, stay.
+- R-FRONTHOOK-81: `hooks/session-start.mjs`, `hooks/license.mjs` and the three tests that run them are deleted: `license-key/tests/licensekey.test.mjs`, `license-key/tests/licensekey-sweep.test.sh`, `session-hook/tests/sessionhook-sweep.test.sh`, under `vanadium/features/__done/plugins-epic/`. The `plugin-publish` and `plugin-rollout` sweeps, which only read a path, stay.
 - R-FRONTHOOK-82: README, `rb-compound.archi.md`, `go/README.md`, `go/go.archi.md` and the designs `session-hook` and `license-key` no longer cite the two scripts; other delivered documents stay as they are.
 
 ## Acceptance Criteria

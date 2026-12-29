@@ -75,7 +75,7 @@ Cas limites métier que les AC manquent, proposés à storyman :
 ## 5. Functional Scope
 
 **In:**
-- Un rejeu de l'épique retenue (compound-plugins-epic, ancre de rejeu de la baseline) avec `/goal` et une condition fixée.
+- Un rejeu de l'épique retenue (plugins-epic, ancre de rejeu de la baseline) avec `/goal` et une condition fixée.
 - Relevé des questions, des arrêts, des continuations, depuis des pièces brutes.
 - Un compte rendu.
 

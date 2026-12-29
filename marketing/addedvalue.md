@@ -8,7 +8,7 @@ lastUpdate: '2026-12-29'
 
 # Vanadium : ce qui peut servir aux autres
 
-Plugin Claude Code : agents, contrôles en Go, documents dans le dépôt. S'appelait RB Compound.
+Plugin Claude Code : agents, contrôles en Go, documents dans le dépôt.
 
 Ce dépôt est public. Une fois commité, ce fichier le sera aussi.
 
@@ -252,7 +252,7 @@ Copier le bloc, prendre le numéro suivant, ajouter la ligne au sommaire. Un num
 - Statut : vérifié
 - Pourquoi c'est utile : Un script de hook marche chez soi et casse chez le collègue qui n'a pas le bon runtime.
 - Ce que j'ai vécu : Mes contrôles dépendaient d'outils absents de certaines machines. Je suis passé à un seul exécutable Go par plateforme. J'ai aussi remplacé des marqueurs en gras par du frontmatter YAML, avec une migration déterministe plutôt qu'un agent qui réécrit tout.
-- Epics : frontmatter, compound-plugins-epic
+- Epics : frontmatter, plugins-epic
 - Process de code : Binaire unique, migration testée sur des projets d'exemple avant et après.
 - Source : `vanadium/features/frontmatter/frontmatter.epic.md`
 - Recherche : "claude code plugin" install; go binary cli hooks; claude code hooks node not found
@@ -262,9 +262,9 @@ Copier le bloc, prendre le numéro suivant, ajouter la ligne au sommaire. Un num
 - Statut : vérifié
 - Pourquoi c'est utile : Les fins de ligne et les `\` cassent les outils en ligne de commande, et les tests peuvent le cacher.
 - Ce que j'ai vécu : Mon fichier de test contenait des fins de ligne Windows. Git les normalisait au moment du commit, donc le test passait sans jamais lire le cas qu'il prétendait couvrir. Et sous Windows, plusieurs tests échouaient à cause des chemins.
-- Epics : frontmatter, compound-plugins-epic
+- Epics : frontmatter, plugins-epic
 - Process de code : Générer le cas dans le test au lieu de le lire depuis un fichier suivi par git.
-- Source : `vanadium/features/frontmatter/frontmatter.fix.md` (FIX-1), `vanadium/features/__done/compound-plugins-epic/compound-plugins.fix.md` (FIX-2)
+- Source : `vanadium/features/frontmatter/frontmatter.fix.md` (FIX-1), `vanadium/features/__done/plugins-epic/plugins.fix.md` (FIX-2)
 - Recherche : CRLF git autocrlf tests; "works on my machine" windows paths; claude code windows
 
 ### AV-VAN-21 : Renommer un contrôle pendant qu'un agent tourne encore

@@ -13,7 +13,7 @@ Status note: validated by boss atw
 
 ## Goal
 
-One unattended `claude -p` session replays `compound-plugins-epic` from its replay anchor in a throwaway clone, with the plugin text of this worktree and a `/goal` condition, and nothing else configured. The trial agent then reads the raw pieces (stream-json transcript, action journal, the clone's files), counts and classifies the questions with the harness-baseline grid, and writes `goal-trial.report.md`. The first session was cut by the 10-minute background-wait cap of `-p` before `/goal` judged ([run 1 report](./goal-trial.run1.report.md)); a second session replays with that cap lifted. Why: [story](./goal-trial.story.md).
+One unattended `claude -p` session replays `plugins-epic` from its replay anchor in a throwaway clone, with the plugin text of this worktree and a `/goal` condition, and nothing else configured. The trial agent then reads the raw pieces (stream-json transcript, action journal, the clone's files), counts and classifies the questions with the harness-baseline grid, and writes `goal-trial.report.md`. The first session was cut by the 10-minute background-wait cap of `-p` before `/goal` judged ([run 1 report](./goal-trial.run1.report.md)); a second session replays with that cap lifted. Why: [story](./goal-trial.story.md).
 
 ## Boundaries
 
@@ -60,7 +60,7 @@ claude -p "/goal <condition>" \
 
 The condition, fixed here and quoted verbatim by the report (AC-GOALTRIAL-1):
 
-> The conversation shows that `boss atw features/compound-plugins-epic on epic/compound-plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss's stop list.
+> The conversation shows that `boss atw features/plugins-epic on epic/plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss's stop list.
 
 Report outline, in French like the story, in this order:
 
@@ -83,7 +83,7 @@ Report outline, in French like the story, in this order:
 - User settings in force: `defaultMode: auto` with an `autoMode` block, and the `action-audit` hooks, which log the trial's Boss run in `~/.claude/action-audit/` with the clone as `project`. `extract` reads that journal.
 - The clone's root holds the 2026-11-17 `agents/`, `skills/`, `hooks/` and `settings.json`: none is loaded, they are not under `.claude/`. Its root `CLAUDE.md` (339 lines, old global instructions with the old Compound routine) would load as project memory, a second, older routine beside the B2 to B4 text: R-GOALTRIAL-02 removes it.
 - The anchor's epic documents predate the frontmatter migration. The Boss reads them as they are; a refusal or a stop on their format is an outcome of the trial, never fixed in the clone.
-- Boss Phase 1 refuses to start on `main` without a named branch: hence `on epic/compound-plugins-epic` in the condition.
+- Boss Phase 1 refuses to start on `main` without a named branch: hence `on epic/plugins-epic` in the condition.
 - A Bash tool call times out after 10 minutes: the session runs detached from the trial agent, which waits for its exit.
 - `claude -p` stops the background tasks still running 10 minutes after the last turn; `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` waits without ceiling. The `/goal` evaluator skips a turn that ends with a subagent running, so it judges only the turn after the Boss returns. The first run lost the Boss in B1 Phase 5 this way, with no verdict.
 - `baseline.go` writes relative to its working directory: `go run ../harness-baseline/baseline.go extract` runs from this story folder, never from `harness-baseline/`, whose committed files it would overwrite. `report` is never run.

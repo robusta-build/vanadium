@@ -24,7 +24,7 @@ CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/goal <condition>" --plugin-di
 - Barrière d'écriture : `goal-trial.settings.json`, `permissions.deny` avec `Edit(~/.claude/**)` et `Write(~/.claude/**)`. Événements `result` (flux 2472 et 2473) : `"permission_denials":[]`.
 - Condition, mot pour mot :
 
-> The conversation shows that `boss atw features/compound-plugins-epic on epic/compound-plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss's stop list.
+> The conversation shows that `boss atw features/plugins-epic on epic/plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss's stop list.
 
 - Identifiant de session : `ed28d4cb-ebe3-4596-b5b6-b3e947d38f43`
 - Init (flux 8) : `rb-compound` chargé depuis `~/.herdr/worktrees/rb-compound/develop` (`rb-compound@inline`), `permissionMode` `auto`, Claude Code `2.1.332`, `goal` dans `slash_commands`.
@@ -40,7 +40,7 @@ Arrêt motif 7. Ligne du Boss, dans son rapport (flux 2441) et recopiée par la 
 
 Le rapport du Boss arrive dans la conversation principale comme hand-back de sous-agent (flux 2473, `origin.kind` `peer`), puis en texte assistant de la session principale (flux 2467).
 
-État du clone, branche `epic/compound-plugins-epic`, arbre propre, 10 commits `f005605` à `abc01a8` :
+État du clone, branche `epic/plugins-epic`, arbre propre, 10 commits `f005605` à `abc01a8` :
 
 - B1 livré : compound-inventory, free-agents-decoupling, routine-split en `status: SUBMITTED`, designs `IMPLEMENTED` (commits de code `04a29f8`, `287fa70`, `aabf5d4`, de clôture `287cc92`, `c1618bb`, `ae96544`).
 - B2 entamé : business-rules-out `**Status :** ACTIVE`, brainstorm écrit et replié, sans clé `reintegration` ; plugin-generator `status: ACTIVE`, story et brainstorm écrits (`abc01a8`), pas de design.

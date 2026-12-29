@@ -23,9 +23,9 @@ Le partage des rôles proposé : checker établit des faits reproductibles, noma
 
 Contraintes :
 
-- Plugins (`features/compound-plugins-epic/compound-plugins.epic.md`) : tddman et checker sont dans `rb-compound`, gratuit, qui n'appelle aucun agent absent. Un nouvel agent va au complet : noman est dans `rb-compound-full`. L'appel à noman n'est donc jamais écrit dans tddman ; il revient à boss ou à l'agent principal. Le script de checker voyage avec la skill dans le gratuit, et compound-inventory doit le ranger, comme noman.
+- Plugins (`features/plugins-epic/plugins.epic.md`) : tddman et checker sont dans `rb-compound`, gratuit, qui n'appelle aucun agent absent. Un nouvel agent va au complet : noman est dans `rb-compound-full`. L'appel à noman n'est donc jamais écrit dans tddman ; il revient à boss ou à l'agent principal. Le script de checker voyage avec la skill dans le gratuit, et compound-inventory doit le ranger, comme noman.
 - Lancement : un sous-agent peut en lancer un autre sur ce poste, s'il a l'outil. 293 lancements en arrière-plan relevés dans les transcripts de sous-agents, du 2026-10-01 au 2026-11-04, plus 3 échecs dus au classifieur de permissions. boss peut donc lancer noman. `agents/storyman.md:69` et `agents/toolman.md:44` affirment le contraire.
-- Epic voisine : le batch B1 de compound-plugins-epic réécrit aussi tddman et la routine de `CLAUDE.md` (OQ-QUALITYGATES-5).
+- Epic voisine : le batch B1 de plugins-epic réécrit aussi tddman et la routine de `CLAUDE.md` (OQ-QUALITYGATES-5).
 
 ## Boundaries
 
@@ -131,8 +131,8 @@ Stories à écrire par storyman. Leur périmètre est retenu par Nicolas ; leur 
 - Rationale: Sans cela, atw efface le regard extérieur que noman apporte ; remonter n'arrête pas le run.
 - Resolution: Oui, les objections graves remontent à Nicolas même en atw, sans arrêter le run ; par le rapport s'il existe encore, sinon par le canal qui l'a remplacé.
 
-- OQ-QUALITYGATES-5: Cette epic passe-t-elle avant le batch B1 de compound-plugins-epic, qui réécrit aussi tddman et la routine ?
-- Proposition: Oui, les trois stories d'abord, le batch B1 de compound-plugins-epic ensuite.
+- OQ-QUALITYGATES-5: Cette epic passe-t-elle avant le batch B1 de plugins-epic, qui réécrit aussi tddman et la routine ?
+- Proposition: Oui, les trois stories d'abord, le batch B1 de plugins-epic ensuite.
 - Rationale: free-agents-decoupling découple alors le texte final de tddman et routine-split déplace une routine déjà à jour, sans double réécriture ; la ROADMAP note déjà ces plugins comme non prioritaires.
 - Resolution: Plus rien à trancher : les batchs ont disparu et ces stories ont sans doute déjà été écrites. À revérifier pour s'assurer que le résultat est conforme.
 

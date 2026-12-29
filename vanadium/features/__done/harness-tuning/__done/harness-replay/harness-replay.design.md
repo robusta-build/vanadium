@@ -253,5 +253,5 @@ Edge cases to test:
 
 ## Dependencies
 
-- Depends on: modes-presets (same batch B13), whose approved design fixes `Launch(req LaunchRequest) (Launch, error)`, called by `run`; atw-state-file, decision-register, permission-guard, delivered. harness-baseline names the replay anchor: epic `compound-plugins-epic`, commit `10a0d30` of `~/.claude`; goal-trial's `run-trial.sh` is the launch shape reused.
+- Depends on: modes-presets (same batch B13), whose approved design fixes `Launch(req LaunchRequest) (Launch, error)`, called by `run`; atw-state-file, decision-register, permission-guard, delivered. harness-baseline names the replay anchor: epic `plugins-epic`, commit `10a0d30` of `~/.claude`; goal-trial's `run-trial.sh` is the launch shape reused.
 - Blocks: nothing.

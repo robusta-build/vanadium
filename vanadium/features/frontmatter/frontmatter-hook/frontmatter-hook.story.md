@@ -34,7 +34,7 @@ Le hook `SessionStart` est le premier handler vivant de la fondation Go : `hooks
 - R-FRONTHOOK-45 : The reminder texts are those of `license.mjs`, byte for byte; the license number is never printed.
 - R-FRONTHOOK-46 : An error or a panic on the reminder path gives no `systemMessage` and changes neither the exit code, nor stderr, nor `hookSpecificOutput`.
 - R-FRONTHOOK-61 : An unreadable `SKILL.md`, an unclosed header, a context over the cap or an unknown plugin folder writes one line `rb-compound hook: <reason>` on stderr, nothing on stdout, exit 1; the reasons of §Boundaries name the file or the count.
-- R-FRONTHOOK-81 : `hooks/session-start.mjs`, `hooks/license.mjs` and the three tests that run them are deleted: `license-key/tests/licensekey.test.mjs`, `license-key/tests/licensekey-sweep.test.sh`, `session-hook/tests/sessionhook-sweep.test.sh`, under `vanadium/features/__done/compound-plugins-epic/`. The `plugin-publish` and `plugin-rollout` sweeps, which only read a path, stay.
+- R-FRONTHOOK-81 : `hooks/session-start.mjs`, `hooks/license.mjs` and the three tests that run them are deleted: `license-key/tests/licensekey.test.mjs`, `license-key/tests/licensekey-sweep.test.sh`, `session-hook/tests/sessionhook-sweep.test.sh`, under `vanadium/features/__done/plugins-epic/`. The `plugin-publish` and `plugin-rollout` sweeps, which only read a path, stay.
 - R-FRONTHOOK-82 : README, `rb-compound.archi.md`, `go/README.md`, `go/go.archi.md` and the designs `session-hook` and `license-key` no longer cite the two scripts; other delivered documents stay as they are.
 
 ### Acceptance Criteria

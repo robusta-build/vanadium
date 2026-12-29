@@ -4,7 +4,7 @@ Source : journal action-audit et transcripts de session, lus par `baseline.go ex
 
 ## Épiques candidates
 
-- compound-plugins-epic : 65 questions — retenue
+- plugins-epic : 65 questions — retenue
 - epic-01 : 56 questions détectées, non jugées — écartée : moins de questions
 - frontmatter : 42 questions détectées, non jugées — écartée : moins de questions
 - epic-02 : 42 questions détectées, non jugées — écartée : moins de questions
@@ -44,7 +44,7 @@ Lancements sans épique, hors de toute candidate :
 - session 2f25e532-b824-422e-a651-4cc6ab7f76fc, agent a9cc9f672adebb896 : 0 question détectées
 - session 2f25e532-b824-422e-a651-4cc6ab7f76fc, agent af2408cfae37806fd : 0 question détectées
 
-## Épique retenue : compound-plugins-epic
+## Épique retenue : plugins-epic
 
 - Rejeu : commit 10a0d3072fc436d22d97b85cde6e26e076565fc2 sur la branche main, dépôt ~/.claude
 

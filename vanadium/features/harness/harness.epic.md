@@ -90,7 +90,7 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 - [decision-register](__done/decision-register/decision-register.story.md) — Ligne de registre `D<n>` à trois champs, coût à trois niveaux, confiance, lecteur Go — done
 - [rloq-atw](__done/rloq-atw/rloq-atw.story.md) — En ATW et en PMF, le Boss répond à chaque RLOQ et la consigne au registre — done
 - [reintegration-steps](__done/reintegration-steps/reintegration-steps.story.md) — La réintégration devient une étape marquée par la clé de frontmatter `reintegration`, plus une question — done
-- [goal-trial](__done/goal-trial/goal-trial.story.md) — Second rejeu ATW sous `/goal` sur `compound-plugins-epic`, recommandation de hooks `command` — done
+- [goal-trial](__done/goal-trial/goal-trial.story.md) — Second rejeu ATW sous `/goal` sur `plugins-epic`, recommandation de hooks `command` — done
 
 ## À faire
 
