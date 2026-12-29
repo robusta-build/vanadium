@@ -295,6 +295,9 @@ func stopCommand(root, goos string) string { return harnessStop(root, goos, "") 
 // storyStopCommand is the command that writes the stop of one story.
 func storyStopCommand(root, goos string) string { return harnessStop(root, goos, "--story <story> ") }
 
+// fixStopCommand is the command that writes the stop of one fix entry.
+func fixStopCommand(root, goos string) string { return harnessStop(root, goos, "--fix <key> ") }
+
 func harnessStop(root, goos, story string) string {
 	base := strings.ReplaceAll(root, `\`, "/") + "/go/bin/vanadium"
 	if goos == "windows" {
@@ -305,14 +308,14 @@ func harnessStop(root, goos, story string) string {
 
 func turnEndReason(root string, remaining int, running []string) string {
 	return fmt.Sprintf("An ATW run binds this turn: the stop list is closed, seven motives numbered 1 to 7 in the Stop list section of agents/boss.md. "+
-		"Stories still running: %s. Go on with them. "+
+		"Still running: %s. Go on with them. "+
 		"If no motive applies, decide, log the decision in the register, and go on with the work. "+
-		"If a motive concerns one story (motive 4 on that story, or 7), run `%s`; the run goes on with the other stories. "+
+		"If a motive concerns one story (motive 4 on that story, or 7), run `%s`; for one fix entry, run `%s`; the run goes on with the others. "+
 		"If a motive concerns the whole run, run `%s`, then end the turn. Relaunches left: %d.",
-		strings.Join(running, ", "), storyStopCommand(root, runtime.GOOS), stopCommand(root, runtime.GOOS), remaining)
+		strings.Join(running, ", "), storyStopCommand(root, runtime.GOOS), fixStopCommand(root, runtime.GOOS), stopCommand(root, runtime.GOOS), remaining)
 }
 
 func questionReason(root string) string {
 	return "In ATW the Boss decides and logs the decision in the register (agents/boss.md, sections `## ATW instructions` and `## Decision register`). " +
-		"The question tool opens only once the run is over: a run stop written with `" + stopCommand(root, runtime.GOOS) + "`, or every story submitted, stopped or skipped."
+		"The question tool opens only once the run is over: a run stop written with `" + stopCommand(root, runtime.GOOS) + "`, or every story submitted, stopped or skipped and every fix entry fixed or stopped."
 }

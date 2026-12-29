@@ -181,7 +181,7 @@ func TestHarnessReadPrintsTheFileLayoutWithDefaults(t *testing.T) {
 	dir := harnessRepo(t)
 	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"target":"B1"}`), 0o644)
 	code, out, _ := runHarness(dir, "read")
-	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 4,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
+	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 5,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
 		t.Fatalf("%d %s", code, out)
 	}
 }
@@ -1593,5 +1593,42 @@ func TestHarnessCheckCleanPrintsTheUnsafeLinesBeforeThePaths(t *testing.T) {
 	}
 	if code, out, _ := runHarness(dir, "check", "clean", "--classify"); code != 1 || out != "unsafe detached HEAD\n" {
 		t.Fatalf("classify: %d %q", code, out)
+	}
+}
+
+func TestHarnessWriteAndStopOnAFixTarget(t *testing.T) {
+	dir := harnessRepo(t)
+	folder := filepath.Join(dir, "vanadium", "features", "e")
+	_ = os.MkdirAll(folder, 0o755)
+	entry := func(key, fixed string) string { return "## " + key + " — a defect (P1)\n\n- Fixed:" + fixed + "\n\n" }
+	_ = os.WriteFile(filepath.Join(folder, "e.fix.md"), []byte("# Fix\n\n"+entry("FIX-E-1", "")+entry("FIX-E-2", " 2026-12-01")), 0o644)
+	if code, _, errOut := runHarnessRaw(dir, "write", "--preset", "atw", "--target", "FIX-ZZ-1"); code != 1 || !strings.Contains(errOut, "target: FIX-ZZ-1 is in no fix document") {
+		t.Errorf("unknown key: %d %q", code, errOut)
+	}
+	if code, out, errOut := runHarnessRaw(dir, "write", "--preset", "atw", "--target", "FIX-E-1,FIX-E-2"); code != 0 || out != "fresh FIX-E-1,FIX-E-2\n" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	before, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
+	for args, want := range map[string][]string{
+		"vanadium harness: stop.fix: not an entry of the run: FIX-E-9": {"stop", "--fix", "FIX-E-9", "--motive", "4", "--detail", "x"},
+		"vanadium harness: stop.fix: FIX-E-2 is fixed":                 {"stop", "--fix", "FIX-E-2", "--motive", "4", "--detail", "x"},
+		"vanadium harness: stop.motive: a fix stop is motive 4 or 7":   {"stop", "--fix", "FIX-E-1", "--motive", "3", "--detail", "x"},
+		"vanadium harness: --story and --fix together":                 {"stop", "--story", "a", "--fix", "FIX-E-1", "--motive", "4", "--detail", "x"},
+	} {
+		if code, _, errOut := runHarnessRaw(dir, want...); code != 1 || strings.TrimSpace(errOut) != args {
+			t.Errorf("%v: %d %q", want, code, errOut)
+		}
+	}
+	if after, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json")); !bytes.Equal(before, after) {
+		t.Error("a refusal changed the file")
+	}
+	if code, _, errOut := runHarnessRaw(dir, "stop", "--fix", "FIX-E-1", "--motive", "7", "--detail", "FIX-E-1: red test impossible"); code != 0 {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	_, out, _ := runHarnessRaw(dir, "read")
+	for _, want := range []string{`"fixes": [`, `"key": "FIX-E-1"`, `"document": "vanadium/features/e/e.fix.md"`, `"status": "stopped"`, `"status": "fixed"`, `"stop": null`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("read lacks %s: %s", want, out)
+		}
 	}
 }

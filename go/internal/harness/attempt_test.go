@@ -224,7 +224,7 @@ func TestVersionOneFileIsRewrittenAsTheCurrentVersionByTheNextAttempt(t *testing
 		t.Fatalf("got %d", got)
 	}
 	out := string(readFile(t, dir))
-	if !strings.Contains(out, `"version": 4`) || !strings.Contains(out, `"hookRelaunches": 2`) {
+	if !strings.Contains(out, `"version": 5`) || !strings.Contains(out, `"hookRelaunches": 2`) {
 		t.Fatalf("got %s", out)
 	}
 }

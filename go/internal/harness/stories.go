@@ -34,17 +34,12 @@ type StoryRun struct {
 	Cause     string      `json:"cause,omitempty"`
 }
 
-// RunOver is true when the turn may end: finished, a valid run stop, or at least one story and none running.
+// RunOver is true when the turn may end: finished, a valid run stop, or at least one story or fix entry and none running.
 func RunOver(s State) bool {
 	if s.Finished || HasValidStop(s) {
 		return true
 	}
-	for _, r := range s.Stories {
-		if r.Status == StoryRunning {
-			return false
-		}
-	}
-	return len(s.Stories) > 0
+	return len(s.Stories)+len(s.Fixes) > 0 && len(s.Running()) == 0
 }
 
 // HasValidStop is true when the run stop holds a motive from 1 to 7 and a detail.
@@ -52,12 +47,17 @@ func HasValidStop(s State) bool {
 	return s.Stop != nil && IsValid(s.Stop.Motive) && strings.TrimSpace(s.Stop.Detail) != ""
 }
 
-// Running lists the stories still running, in the order of the run.
+// Running lists the stories still running, then the fix keys still running, in the order of the run.
 func (s State) Running() []string {
 	var out []string
 	for _, r := range s.Stories {
 		if r.Status == StoryRunning {
 			out = append(out, r.Story)
+		}
+	}
+	for _, r := range s.Fixes {
+		if r.Status == FixRunning {
+			out = append(out, r.Key)
 		}
 	}
 	return out
@@ -288,8 +288,12 @@ func listRunStories(root, target string, kind targetKind, epicDir string) []stor
 	return out
 }
 
-// syncStories brings the stories of the run in line with the files; it never touches the run stop.
+// syncStories brings the stories and the fix entries of the run in line with the files; it never touches the run stop.
 func syncStories(root string, st *State) {
+	if IsFixTarget(st.Target) {
+		syncFixes(root, st)
+		return
+	}
 	idx := indexStories(root)
 	known := map[string]int{}
 	for i, r := range st.Stories {

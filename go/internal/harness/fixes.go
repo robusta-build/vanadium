@@ -21,11 +21,12 @@ import (
 	"github.com/robusta-build/vanadium/go/internal/infix"
 )
 
-// FixEntry is one entry of a fix document; Line is the 1-based line of its head.
+// FixEntry is one entry of a fix document; Line is the 1-based line of its head, Priority 0 to 5 from its `(P<n>)` suffix, -1 without.
 type FixEntry struct {
-	Key  string
-	Open bool
-	Line int
+	Key      string
+	Open     bool
+	Line     int
+	Priority int
 }
 
 // SubmittedWithFix is an open key named by the Decisions of a SUBMITTED or LANDED story.
@@ -42,14 +43,15 @@ var (
 	fixHead      = regexp.MustCompile(`^## (FIX-` + infix.Loose + `-[0-9]+)\b`)
 	submittedFix = regexp.MustCompile(`submitted with fix (FIX-` + infix.Loose + `-[0-9]+)`)
 	fixSuffix    = ".fix.md"
+	fixPriority  = regexp.MustCompile(`\(P([0-5])\)\s*$`)
 )
 
-// ReadFixDocument lists the entries in document order; an entry is open when its `- Fixed:` line is empty or missing.
+// ReadFixDocument lists the entries in document order with their priority; an entry is open when its `- Fixed:` line is empty or missing.
 func ReadFixDocument(text string) []FixEntry {
 	var entries []FixEntry
 	for i, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
 		if m := fixHead.FindStringSubmatch(line); m != nil {
-			entries = append(entries, FixEntry{Key: m[1], Open: true, Line: i + 1})
+			entries = append(entries, FixEntry{Key: m[1], Open: true, Line: i + 1, Priority: headPriority(line)})
 			continue
 		}
 		if value, found := strings.CutPrefix(line, "- Fixed:"); found && len(entries) > 0 {
@@ -57,6 +59,13 @@ func ReadFixDocument(text string) []FixEntry {
 		}
 	}
 	return entries
+}
+
+func headPriority(head string) int {
+	if m := fixPriority.FindStringSubmatch(head); m != nil {
+		return int(m[1][0] - '0')
+	}
+	return -1
 }
 
 // openFixKeys is the open keys of the fix document, in document order; an absent document has none.

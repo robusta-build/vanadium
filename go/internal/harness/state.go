@@ -11,6 +11,9 @@
 //
 // Design: vanadium/features/vanadium-folder/layout-executable/layout-executable.design.md
 // Requirements: R-LAYOUT_EXECUTABLE-21, R-LAYOUT_EXECUTABLE-22
+//
+// Design: vanadium/features/agent-iteration-4/boss-fix/boss-fix.design.md
+// Requirements: R-BOSS_FIX-61, R-BOSS_FIX-62, R-BOSS_FIX-63, R-BOSS_FIX-64, R-BOSS_FIX-65, R-BOSS_FIX-67
 package harness
 
 import (
@@ -29,7 +32,7 @@ import (
 // StateFile is the name of the state file at the root of a worktree.
 const StateFile = ".harness-state.json"
 
-const schemaVersion = 4
+const schemaVersion = 5
 
 type Preset string
 
@@ -93,6 +96,7 @@ type State struct {
 	Target   string     `json:"target"`
 	Owner    string     `json:"owner"`
 	Stories  []StoryRun `json:"stories"`
+	Fixes    []FixRun   `json:"fixes"`
 	Settings Settings   `json:"settings"`
 	Delivery Delivery   `json:"delivery"`
 	Budgets  Budgets    `json:"budgets"`
@@ -160,6 +164,7 @@ func defaults() State {
 	return State{
 		Version:  schemaVersion,
 		Stories:  []StoryRun{},
+		Fixes:    []FixRun{},
 		Counters: Counters{FixRounds: map[string]int{}},
 		Attempts: []Attempt{},
 		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", PullRequest: true},
@@ -219,6 +224,9 @@ func decodeState(data []byte) (State, error) {
 			return State{}, &FieldError{key, "required"}
 		}
 	}
+	if err := fixesNeedVersionFive(present); err != nil {
+		return State{}, err
+	}
 	data = dropVersionOneFixRounds(present, data)
 	data = dropLegacySettings(present, data)
 	s := defaults()
@@ -242,6 +250,9 @@ func decodeState(data []byte) (State, error) {
 	if s.Stories == nil {
 		s.Stories = []StoryRun{}
 	}
+	if s.Fixes == nil {
+		s.Fixes = []FixRun{}
+	}
 	for i := range s.Stories {
 		if s.Stories[i].DependsOn == nil {
 			s.Stories[i].DependsOn = []string{}
@@ -249,6 +260,15 @@ func decodeState(data []byte) (State, error) {
 	}
 	s.Version = schemaVersion
 	return s, nil
+}
+
+// fixesNeedVersionFive refuses the `fixes` key in a file older than version 5.
+func fixesNeedVersionFive(present map[string]json.RawMessage) error {
+	var version int
+	if _, ok := present["fixes"]; ok && json.Unmarshal(present["version"], &version) == nil && version < 5 {
+		return &FieldError{"fixes", "unknown field"}
+	}
+	return nil
 }
 
 // runOnly is true for a file whose only key is `run`: it reads as no state.
@@ -330,6 +350,9 @@ func validate(s State) error {
 		return &FieldError{"target", "must not be empty"}
 	}
 	if err := validateStories(s); err != nil {
+		return err
+	}
+	if err := validateFixes(s); err != nil {
 		return err
 	}
 	closed := []struct {
