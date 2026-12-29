@@ -1,9 +1,9 @@
 // Command launch — the Windows entry vanadium.exe: starts the target of the declared architecture next to itself.
 //
-// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-22, R-GOFOUNDATION-23, R-GOFOUNDATION-24, R-GOFOUNDATION-25, R-GOFOUNDATION-26
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-03
 package main
 

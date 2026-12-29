@@ -460,6 +460,6 @@ func TestAuditFindsAFeatureOnlyUnderVanadiumFeaturesFormerLayout(t *testing.T) {
 	e.data = filepath.Join(t.TempDir(), "d")
 	e.fire(toolEv("Agent", map[string]any{"subagent_type": "vanadium:storyman", "prompt": "vanadium:storyman update rootonly"}))
 	if l := e.one(); l["feature"] != nil {
-		t.Errorf("root features/ read: %v", l)
+		t.Errorf("root vanadium/features/ read: %v", l)
 	}
 }

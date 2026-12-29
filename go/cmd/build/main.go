@@ -1,12 +1,12 @@
 // Command build — the build tooling of module go: `build` writes go/bin/, `check` compares it with the sources.
 //
-// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-02, R-GOFOUNDATION-03, R-GOFOUNDATION-04, R-GOFOUNDATION-61, R-GOFOUNDATION-62, R-GOFOUNDATION-63
 //
-// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Design: vanadium/features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-02, R-VERSIONKEY-03, R-VERSIONKEY-04
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-01, R-EXECUTABLE_FORMATS-02, R-EXECUTABLE_FORMATS-04
 package main
 

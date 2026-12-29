@@ -63,7 +63,7 @@ func trackedPaths(t *testing.T, root string) []string {
 	}
 	var paths []string
 	for _, p := range strings.Split(string(out), "\x00") {
-		if p != "" && !strings.HasPrefix(p, "features/") {
+		if p != "" && !strings.HasPrefix(p, "vanadium/features/") {
 			paths = append(paths, p)
 		}
 	}

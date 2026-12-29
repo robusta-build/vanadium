@@ -1,45 +1,45 @@
 // Package hook — the hook command: SessionStart context and reminder, the ATW guards of Stop, SubagentStop and PreToolUse, the run report guards of SubagentStart, SubagentStop and PreToolUse, the push guard of PreToolUse on Bash and PowerShell, the refusal journal of PermissionDenied, and the trace of each event after its verdict.
 //
-// Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
+// Design: vanadium/features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
 // Requirements: R-FRONTHOOK-02, R-FRONTHOOK-21, R-FRONTHOOK-22, R-FRONTHOOK-23, R-FRONTHOOK-24, R-FRONTHOOK-41, R-FRONTHOOK-42, R-FRONTHOOK-43, R-FRONTHOOK-44, R-FRONTHOOK-45, R-FRONTHOOK-46, R-FRONTHOOK-61
 //
-// Design: features/harness-mechanics/__done/atw-stop-hook/atw-stop-hook.design.md
+// Design: vanadium/features/harness-mechanics/__done/atw-stop-hook/atw-stop-hook.design.md
 // Requirements: R-ATWSTOPHOOK-01, R-ATWSTOPHOOK-02, R-ATWSTOPHOOK-03, R-ATWSTOPHOOK-04, R-ATWSTOPHOOK-05, R-ATWSTOPHOOK-06, R-ATWSTOPHOOK-21, R-ATWSTOPHOOK-22, R-ATWSTOPHOOK-23, R-ATWSTOPHOOK-24, R-ATWSTOPHOOK-25, R-ATWSTOPHOOK-26, R-ATWSTOPHOOK-41, R-ATWSTOPHOOK-42, R-ATWSTOPHOOK-61, R-ATWSTOPHOOK-62, R-ATWSTOPHOOK-63, R-ATWSTOPHOOK-82, R-ATWSTOPHOOK-83
 //
-// Design: features/harness-mechanics/__done/run-report/run-report.design.md
+// Design: vanadium/features/harness-mechanics/__done/run-report/run-report.design.md
 // Requirements: R-RUNREPORT-01, R-RUNREPORT-02, R-RUNREPORT-03, R-RUNREPORT-04, R-RUNREPORT-05, R-RUNREPORT-06, R-RUNREPORT-41, R-RUNREPORT-44, R-RUNREPORT-61, R-RUNREPORT-62, R-RUNREPORT-63, R-RUNREPORT-64
 //
-// Design: features/harness-delivery/permission-guard/permission-guard.design.md
+// Design: vanadium/features/harness-delivery/permission-guard/permission-guard.design.md
 // Requirements: R-PERMISSIONGUARD-01, R-PERMISSIONGUARD-02, R-PERMISSIONGUARD-03, R-PERMISSIONGUARD-04, R-PERMISSIONGUARD-21, R-PERMISSIONGUARD-22, R-PERMISSIONGUARD-23, R-PERMISSIONGUARD-24, R-PERMISSIONGUARD-25, R-PERMISSIONGUARD-26, R-PERMISSIONGUARD-27, R-PERMISSIONGUARD-28, R-PERMISSIONGUARD-29, R-PERMISSIONGUARD-30, R-PERMISSIONGUARD-41, R-PERMISSIONGUARD-81
 //
-// Design: features/__done/harness-tuning/__done/modes-presets/modes-presets.design.md
+// Design: vanadium/features/__done/harness-tuning/__done/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-41
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-23
 //
-// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Design: vanadium/features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-61, R-PROJECTCONFIG-62, R-PROJECTCONFIG-63
 //
-// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Design: vanadium/features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-01, R-AUDITJOURNAL-02, R-AUDITJOURNAL-03, R-AUDITJOURNAL-04, R-AUDITJOURNAL-24, R-AUDITJOURNAL-26, R-AUDITJOURNAL-41, R-AUDITJOURNAL-42, R-AUDITJOURNAL-43, R-AUDITJOURNAL-44, R-AUDITJOURNAL-45, R-AUDITJOURNAL-46, R-AUDITJOURNAL-47, R-AUDITJOURNAL-48, R-AUDITJOURNAL-61
 //
-// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Design: vanadium/features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-21, R-RUNTRACE-22, R-RUNTRACE-23, R-RUNTRACE-41, R-RUNTRACE-42, R-RUNTRACE-63, R-RUNTRACE-82, R-RUNTRACE-83
 //
-// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Design: vanadium/features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-01, R-PLUGIN_NAMES-02, R-PLUGIN_NAMES-03, R-PLUGIN_NAMES-04, R-PLUGIN_NAMES-05, R-PLUGIN_NAMES-06, R-PLUGIN_NAMES-07, R-PLUGIN_NAMES-09, R-PLUGIN_NAMES-25, R-PLUGIN_NAMES-26
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-22, R-EXECUTABLE_FORMATS-23, R-EXECUTABLE_FORMATS-42
 //
-// Design: features/vanadium-rename/license-prefix/license-prefix.design.md
+// Design: vanadium/features/vanadium-rename/license-prefix/license-prefix.design.md
 // Requirements: R-LICENSE_PREFIX-01, R-LICENSE_PREFIX-02, R-LICENSE_PREFIX-03, R-LICENSE_PREFIX-04, R-LICENSE_PREFIX-05
 //
-// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Design: vanadium/features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-21, R-FORMER_NAMES_PURGE-43, R-FORMER_NAMES_PURGE-44
 //
-// Design: features/vanadium-folder/layout-executable/layout-executable.design.md
+// Design: vanadium/features/vanadium-folder/layout-executable/layout-executable.design.md
 // Requirements: R-LAYOUT_EXECUTABLE-41, R-LAYOUT_EXECUTABLE-42, R-LAYOUT_EXECUTABLE-43
 package hook
 

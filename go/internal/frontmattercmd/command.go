@@ -1,9 +1,9 @@
 // Package frontmattercmd — the subcommand `frontmatter`: migrates and checks the documents of a Claude project.
 //
-// Design: features/frontmatter/__done/frontmatter-migrate/frontmatter-migrate.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-61, R-FRONTMIGRATE-62, R-FRONTMIGRATE-63, R-FRONTMIGRATE-64, R-FRONTMIGRATE-65, R-FRONTMIGRATE-66, R-FRONTMIGRATE-67, R-FRONTMIGRATE-68
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-62
 package frontmattercmd
 

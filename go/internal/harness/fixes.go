@@ -3,7 +3,7 @@
 // Design: features/agent-iteration/submit-with-fix/submit-with-fix.design.md
 // Requirements: R-SUBMITFIX-41, R-SUBMITFIX-61
 //
-// Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
+// Design: vanadium/features/agent-iteration-3/infix-grammar/infix-grammar.design.md
 // Requirements: R-INFIXGRAMMAR-41
 package harness
 

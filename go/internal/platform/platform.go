@@ -1,9 +1,9 @@
 // Package platform — the five platforms of the plugin and the choice of one from a declared OS and architecture.
 //
-// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-22, R-GOFOUNDATION-23
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-01
 package platform
 

@@ -1,9 +1,9 @@
 // Package trace — the five kinds of the audit journal that follow a `boss` run: agent start and end, hook decisions, running sub-agents, shell calls and test runs.
 //
-// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Design: vanadium/features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-01, R-RUNTRACE-02, R-RUNTRACE-03, R-RUNTRACE-04, R-RUNTRACE-21, R-RUNTRACE-22, R-RUNTRACE-23, R-RUNTRACE-41, R-RUNTRACE-43, R-RUNTRACE-44, R-RUNTRACE-45, R-RUNTRACE-81, R-RUNTRACE-82, R-RUNTRACE-83
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-41
 package trace
 

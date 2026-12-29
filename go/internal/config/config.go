@@ -1,30 +1,30 @@
 // Package config — owns the project layout under `vanadium/` and reads and validates `vanadium/vanadium.yaml`, all or nothing: agent levels and harness defaults.
 //
-// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Design: vanadium/features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-01, R-PROJECTCONFIG-02, R-PROJECTCONFIG-03, R-PROJECTCONFIG-04, R-PROJECTCONFIG-05, R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
 //
-// Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
+// Design: vanadium/features/agent-iteration-3/ticket-key/ticket-key.design.md
 // Requirements: R-TICKETKEY-21, R-TICKETKEY-22, R-TICKETKEY-23, R-TICKETKEY-25
 //
-// Design: features/agent-iteration-3/no-git-flow/no-git-flow.design.md
+// Design: vanadium/features/agent-iteration-3/no-git-flow/no-git-flow.design.md
 // Requirements: R-NOGITFLOW-41
 //
-// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Design: vanadium/features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-61, R-VERSIONKEY-62
 //
-// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Design: vanadium/features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-81, R-AUDITJOURNAL-82
 //
-// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Design: vanadium/features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-42
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-21, R-EXECUTABLE_FORMATS-22, R-EXECUTABLE_FORMATS-23, R-EXECUTABLE_FORMATS-24
 //
-// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Design: vanadium/features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-41, R-FORMER_NAMES_PURGE-43
 //
-// Design: features/vanadium-folder/layout-executable/layout-executable.design.md
+// Design: vanadium/features/vanadium-folder/layout-executable/layout-executable.design.md
 // Requirements: R-LAYOUT_EXECUTABLE-01, R-LAYOUT_EXECUTABLE-02, R-LAYOUT_EXECUTABLE-03, R-LAYOUT_EXECUTABLE-04, R-LAYOUT_EXECUTABLE-05, R-LAYOUT_EXECUTABLE-06
 package config
 

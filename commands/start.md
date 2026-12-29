@@ -10,9 +10,9 @@ Requirements: R-BOOTSTRAP-05, R-BOOTSTRAP-81
 Design: plugin-rollout
 Requirements: R-PLUGINROLLOUT-01
 Requirements: R-DROPNXT-21, R-DROPNXT-22, R-DROPNXT-23
-Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+Design: vanadium/features/vanadium-rename/plugin-names/plugin-names.design.md
 Requirements: R-PLUGIN_NAMES-27
-Design: features/vanadium-folder/domain-ul/domain-ul.design.md
+Design: vanadium/features/vanadium-folder/domain-ul/domain-ul.design.md
 Requirements: R-DOMAIN_UL-01, R-DOMAIN_UL-02, R-DOMAIN_UL-03
 -->
 

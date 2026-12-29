@@ -30,7 +30,7 @@ vanadium/                <-- every Vanadium file of the project
     domains.md           <-- the domains of the project
   ubiquitous-language/
     <domain>.ul.md       <-- one UL file per domain
-  features/              <-- folder for Vanadium documents
+  vanadium/features/              <-- folder for Vanadium documents
     benchmark/           <-- first level: epics
       benchmark.epic.md
       insert-speed/      <-- second level: stories 

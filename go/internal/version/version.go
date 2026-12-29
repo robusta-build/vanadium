@@ -1,15 +1,15 @@
 // Package version — the version of Vanadium of the executable, linked in by cmd/build.
 //
-// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Design: vanadium/features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-01, R-VERSIONKEY-61, R-VERSIONKEY-63
 //
-// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Design: vanadium/features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-42
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-02, R-EXECUTABLE_FORMATS-04, R-EXECUTABLE_FORMATS-61
 //
-// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Design: vanadium/features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-41
 package version
 

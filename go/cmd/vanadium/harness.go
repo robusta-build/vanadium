@@ -9,37 +9,37 @@
 // Design: features/agent-iteration/boss-prepare/boss-prepare.design.md
 // Requirements: R-BOSSPREPARE-01, R-BOSSPREPARE-02, R-BOSSPREPARE-03, R-BOSSPREPARE-04, R-BOSSPREPARE-05
 //
-// Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
+// Design: vanadium/features/harness-mechanics/atw-state-file/atw-state-file.design.md
 // Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
 //
-// Design: features/harness-mechanics/__done/reintegration-check/reintegration-check.design.md
+// Design: vanadium/features/harness-mechanics/__done/reintegration-check/reintegration-check.design.md
 // Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
 //
 // Design: features/agent-iteration/remove-boundaries-gate/remove-boundaries-gate.design.md
 // Requirements: R-REMOVEGATE-01, R-REMOVEGATE-02, R-REMOVEGATE-07
 //
-// Design: features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md
+// Design: vanadium/features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md
 // Requirements: R-FIXMANBUDGETS-01, R-FIXMANBUDGETS-02, R-FIXMANBUDGETS-03, R-FIXMANBUDGETS-04, R-FIXMANBUDGETS-05
 //
-// Design: features/harness-delivery/__done/merge-review/merge-review.design.md
+// Design: vanadium/features/harness-delivery/__done/merge-review/merge-review.design.md
 // Requirements: R-MERGEREVIEW-01, R-MERGEREVIEW-07, R-MERGEREVIEW-21, R-MERGEREVIEW-22, R-MERGEREVIEW-23
 //
-// Design: features/harness-delivery/__done/branch-tidy/branch-tidy.design.md
+// Design: vanadium/features/harness-delivery/__done/branch-tidy/branch-tidy.design.md
 // Requirements: R-BRANCHTIDY-02, R-BRANCHTIDY-26, R-BRANCHTIDY-43, R-BRANCHTIDY-61
 //
-// Design: features/harness-delivery/permission-guard/permission-guard.design.md
+// Design: vanadium/features/harness-delivery/permission-guard/permission-guard.design.md
 // Requirements: R-PERMISSIONGUARD-65
 //
-// Design: features/harness-delivery/__done/merge-gate/merge-gate.design.md
+// Design: vanadium/features/harness-delivery/__done/merge-gate/merge-gate.design.md
 // Requirements: R-MERGEGATE-41, R-MERGEGATE-42
 //
-// Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
+// Design: vanadium/features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
 // Requirements: R-FORGEAUTOMERGE-81, R-FORGEAUTOMERGE-82, R-FORGEAUTOMERGE-83
 //
-// Design: features/__done/harness-tuning/__done/modes-presets/modes-presets.design.md
+// Design: vanadium/features/__done/harness-tuning/__done/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-02, R-MODESPRESETS-04, R-MODESPRESETS-24
 //
-// Design: features/__done/harness-tuning/__done/harness-replay/harness-replay.design.md
+// Design: vanadium/features/__done/harness-tuning/__done/harness-replay/harness-replay.design.md
 // Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-07, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
 //
 // Design: features/agent-iteration/tdd-review-loop/tdd-review-loop.design.md
@@ -54,7 +54,7 @@
 // Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-26
 //
-// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Design: vanadium/features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-41, R-PROJECTCONFIG-42, R-PROJECTCONFIG-43
 package main
 

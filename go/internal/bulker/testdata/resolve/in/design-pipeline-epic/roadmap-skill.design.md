@@ -30,7 +30,7 @@ Frontmatter, the whole discovery contract:
 ```yaml
 ---
 name: roadmap
-description: Read and maintain a project's ROADMAP.md — item statuses, depends_on relations, holds, and which items are unblocked. Load it when adding, holding, resuming or closing a roadmap item, when syncing the roadmap against the features/ tree, or when a caller needs the roadmap-side candidates for nxt.
+description: Read and maintain a project's ROADMAP.md — item statuses, depends_on relations, holds, and which items are unblocked. Load it when adding, holding, resuming or closing a roadmap item, when syncing the roadmap against the vanadium/features/ tree, or when a caller needs the roadmap-side candidates for nxt.
 ---
 ```
 
@@ -38,7 +38,7 @@ No `model:`, no `color:`, no `<example>` routing blocks — those are agent keys
 
 Invocation surface: `Skill(roadmap)`, `/roadmap`, or model-chosen from the description. The mode is parsed from the argument line:
 
-- `roadmap sync` — reconcile statuses with the `features/` tree and fill missing `story:` paths. Never removes an item, never invents a `depends_on:`.
+- `roadmap sync` — reconcile statuses with the `vanadium/features/` tree and fill missing `story:` paths. Never removes an item, never invents a `depends_on:`.
 - `roadmap next` — return the roadmap-shaped candidates: items that are neither delivered, on hold, nor blocked by an unresolved `depends_on:`, in roadmap order. It does not re-rank stories, design docs or epics — that ordering belongs to §nxt behavior in `CLAUDE.md`, which consumes this output as its group 4.
 - `roadmap hold <feature> <reason>` — set `on_hold:` with the reason, `status: on_hold`.
 - `roadmap unhold <feature>` — drop `on_hold:`, restore `todo` or `wip` from the files on disk.
@@ -76,7 +76,7 @@ Lives at the root of each target project, one entry per item:
 - status: todo | wip | on_hold
 - depends_on: [item-a, item-b]   <!-- optional, only when blocked -->
 - on_hold: waiting for the partner API docs   <!-- optional, the reason -->
-- story: features/<name>/<name>.story.md   <!-- optional, once the story exists -->
+- story: vanadium/features/<name>/<name>.story.md   <!-- optional, once the story exists -->
 - <description>
 ```
 

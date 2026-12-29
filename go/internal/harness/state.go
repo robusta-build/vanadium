@@ -3,13 +3,13 @@
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-01, R-DROPBATCHES-04, R-DROPBATCHES-24, R-DROPBATCHES-25
 //
-// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Design: vanadium/features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-41, R-PROJECTCONFIG-42, R-PROJECTCONFIG-43, R-PROJECTCONFIG-44
 //
-// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Design: vanadium/features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-64, R-RUNTRACE-66
 //
-// Design: features/vanadium-folder/layout-executable/layout-executable.design.md
+// Design: vanadium/features/vanadium-folder/layout-executable/layout-executable.design.md
 // Requirements: R-LAYOUT_EXECUTABLE-21, R-LAYOUT_EXECUTABLE-22
 package harness
 

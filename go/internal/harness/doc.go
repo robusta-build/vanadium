@@ -2,16 +2,16 @@
 //
 // Design: features/agent-iteration/agent-iteration.fix.md (FIX-AGENTITERATION-2)
 //
-// Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
+// Design: vanadium/features/agent-iteration-3/infix-grammar/infix-grammar.design.md
 // Requirements: R-INFIXGRAMMAR-41
 //
-// Design: features/agent-iteration-3/__done/epic-done/epic-done.design.md
+// Design: vanadium/features/agent-iteration-3/__done/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-82
 //
-// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Design: vanadium/features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-43
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-03, R-EXECUTABLE_FORMATS-21
 package harness
 

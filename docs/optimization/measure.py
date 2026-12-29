@@ -1,7 +1,7 @@
 """Cost per submitted story and objections per review round, from the Claude Code transcripts of this machine and the git
 history of the projects they touched.
 
-Design: features/agent-iteration-4/review-rounds/review-rounds.design.md
+Design: vanadium/features/agent-iteration-4/review-rounds/review-rounds.design.md
 Requirements: R-REVIEW_ROUNDS-01, R-REVIEW_ROUNDS-02, R-REVIEW_ROUNDS-03, R-REVIEW_ROUNDS-04, R-REVIEW_ROUNDS-05,
 R-REVIEW_ROUNDS-21, R-REVIEW_ROUNDS-22, R-REVIEW_ROUNDS-23
 

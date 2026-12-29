@@ -6,7 +6,7 @@ The indicator is the cost of one submitted story: the API-price cost of the sess
 
 ## Where it stands
 
-- Baseline, 2026-12-03 → 2026-12-16: 131 stories, 3,123 $, 23.84 $ per story. 411 Reviews, 273 refused, 610 objections raised (508 in round 1); 30 fix entries opened; 1 story reopened. The epic [agent-cost](../../features/agent-cost/agent-cost.epic.md) aims at −30 % per story with the quality guard stable.
+- Baseline, 2026-12-03 → 2026-12-16: 131 stories, 3,123 $, 23.84 $ per story. 411 Reviews, 273 refused, 610 objections raised (508 in round 1); 30 fix entries opened; 1 story reopened. The epic [agent-cost](../../vanadium/features/agent-cost/agent-cost.epic.md) aims at −30 % per story with the quality guard stable.
 - From 14.86 $ to 17.88 $ per story before 2026-12-12, 48.15 $ after: see [history.md](history.md).
 
 ## Files

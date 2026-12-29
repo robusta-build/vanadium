@@ -1,18 +1,18 @@
 // Package frontmatter — reads and writes the YAML frontmatter of a document text, never a file.
 //
-// Design: features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
+// Design: vanadium/features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
 // Requirements: R-FRONTPARSER-01, R-FRONTPARSER-02, R-FRONTPARSER-03, R-FRONTPARSER-04, R-FRONTPARSER-05, R-FRONTPARSER-06, R-FRONTPARSER-07, R-FRONTPARSER-08, R-FRONTPARSER-21, R-FRONTPARSER-22, R-FRONTPARSER-23, R-FRONTPARSER-24, R-FRONTPARSER-25, R-FRONTPARSER-26, R-FRONTPARSER-41, R-FRONTPARSER-42, R-FRONTPARSER-43, R-FRONTPARSER-44, R-FRONTPARSER-45, R-FRONTPARSER-61, R-FRONTPARSER-62, R-FRONTPARSER-63, R-FRONTPARSER-83
 //
 // Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
 // Requirements: R-DROPROADMAP-41, R-DROPROADMAP-42, R-DROPROADMAP-43, R-DROPROADMAP-44
 //
-// Design: features/frontmatter/__done/frontmatter-schema/frontmatter-schema.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-schema/frontmatter-schema.design.md
 // Requirements: R-FRONTSCHEMA-01, R-FRONTSCHEMA-02, R-FRONTSCHEMA-03, R-FRONTSCHEMA-21, R-FRONTSCHEMA-22, R-FRONTSCHEMA-41, R-FRONTSCHEMA-42, R-FRONTSCHEMA-43, R-FRONTSCHEMA-61
 //
-// Design: features/frontmatter/__done/frontmatter-migrate/frontmatter-migrate.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-01, R-FRONTMIGRATE-02, R-FRONTMIGRATE-03, R-FRONTMIGRATE-04, R-FRONTMIGRATE-05, R-FRONTMIGRATE-21, R-FRONTMIGRATE-22, R-FRONTMIGRATE-23, R-FRONTMIGRATE-24, R-FRONTMIGRATE-25, R-FRONTMIGRATE-26, R-FRONTMIGRATE-27, R-FRONTMIGRATE-41, R-FRONTMIGRATE-42
 //
-// Design: features/harness/__done/reintegration-steps/reintegration-steps.design.md
+// Design: vanadium/features/harness/__done/reintegration-steps/reintegration-steps.design.md
 // Requirements: R-REINTEGRATION-21, R-REINTEGRATION-22, R-REINTEGRATION-23, R-REINTEGRATION-24
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
@@ -21,19 +21,19 @@
 // Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-01, R-RESOLVEDKEY-02, R-RESOLVEDKEY-03, R-RESOLVEDKEY-04, R-RESOLVEDKEY-05
 //
-// Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
+// Design: vanadium/features/agent-iteration-3/ticket-key/ticket-key.design.md
 // Requirements: R-TICKETKEY-01, R-TICKETKEY-02, R-TICKETKEY-03, R-TICKETKEY-04
 //
-// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Design: vanadium/features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-41, R-VERSIONKEY-42, R-VERSIONKEY-43
 //
-// Design: features/agent-iteration-3/__done/epic-done/epic-done.design.md
+// Design: vanadium/features/agent-iteration-3/__done/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-01, R-EPICDONE-02, R-EPICDONE-03
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-61, R-EXECUTABLE_FORMATS-62
 //
-// Design: features/vanadium-rename/former-names-purge/former-names-purge.design.md
+// Design: vanadium/features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-41
 package frontmatter
 

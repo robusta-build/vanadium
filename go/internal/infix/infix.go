@@ -1,6 +1,6 @@
 // Package infix — the rule of a document infix and its derivation from the slug, both ways.
 //
-// Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
+// Design: vanadium/features/agent-iteration-3/infix-grammar/infix-grammar.design.md
 // Requirements: R-INFIXGRAMMAR-01, R-INFIXGRAMMAR-02, R-INFIXGRAMMAR-03, R-INFIXGRAMMAR-04
 package infix
 

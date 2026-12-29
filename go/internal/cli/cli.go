@@ -1,9 +1,9 @@
 // Package cli — subcommand dispatch shared by the executable and its later subcommands.
 //
-// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
+// Design: vanadium/features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-43
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-03
 package cli
 

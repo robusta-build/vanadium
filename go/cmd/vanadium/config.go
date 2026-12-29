@@ -1,15 +1,15 @@
 // Subcommand `config` — checks, shows and initialises `vanadium.yaml` through internal/config.
 //
-// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Design: vanadium/features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
 //
-// Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
+// Design: vanadium/features/agent-iteration-3/ticket-key/ticket-key.design.md
 // Requirements: R-TICKETKEY-23, R-TICKETKEY-24, R-TICKETKEY-26
 //
-// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Design: vanadium/features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-82
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-22
 package main
 

@@ -1,15 +1,15 @@
 // Package audit — the journal of the actions and interruptions of a session: one JSON line per event, appended to a month file.
 //
-// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Design: vanadium/features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-21, R-AUDITJOURNAL-22, R-AUDITJOURNAL-23, R-AUDITJOURNAL-25, R-AUDITJOURNAL-44
 //
-// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Design: vanadium/features/agent-iteration-3/run-trace/run-trace.design.md
 // Requirements: R-RUNTRACE-45, R-RUNTRACE-63
 //
-// Design: features/vanadium-rename/plugin-names/plugin-names.design.md
+// Design: vanadium/features/vanadium-rename/plugin-names/plugin-names.design.md
 // Requirements: R-PLUGIN_NAMES-08
 //
-// Design: features/vanadium-rename/executable-formats/executable-formats.design.md
+// Design: vanadium/features/vanadium-rename/executable-formats/executable-formats.design.md
 // Requirements: R-EXECUTABLE_FORMATS-41
 package audit
 

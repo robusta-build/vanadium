@@ -1,6 +1,6 @@
 # Fix loop (ATW)
 
-Design: features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md (R-FIXMANBUDGETS-42 to R-FIXMANBUDGETS-53). Read with Read by the Boss in an ATW run, and by the main agent outside ATW for the red test impossible stop of §Rules.
+Design: vanadium/features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md (R-FIXMANBUDGETS-42 to R-FIXMANBUDGETS-53). Read with Read by the Boss in an ATW run, and by the main agent outside ATW for the red test impossible stop of §Rules.
 
 ## Ladder
 
