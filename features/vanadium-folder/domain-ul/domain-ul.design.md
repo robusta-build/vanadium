@@ -1,8 +1,9 @@
 ---
 feature: domain-ul
 infix: DOMAIN_UL
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: '2dc829c'
 sources: '[story](domain-ul.story.md), [brainstorm](domain-ul.brainstorm.md), [epic](../vanadium-folder.epic.md)'
 ---
 
