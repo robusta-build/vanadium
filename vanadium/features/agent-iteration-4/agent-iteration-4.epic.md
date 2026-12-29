@@ -101,7 +101,7 @@ vanadium hook   SessionStart: the context holds the routine and the whole levels
 
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
-- [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — ready
+- [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — brainstorm
 - [skill-evals](skill-evals/skill-evals.story.md) — Each skill is linted at every commit, and commit, relevant-oq, routine and deslop are tested with and without the skill — not-ready
 - levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
   - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `rbc.yaml` on 2026-12-17.
@@ -127,6 +127,7 @@ vanadium hook   SessionStart: the context holds the routine and the whole levels
 - 2026-12-24 — boss-fix goes before vanadium-rename, which waits for it after improve-resolve. Applies the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2. Why: boss-fix rewrites `agents/boss.md`, the rename has not started, and going last it renames the text of boss-fix with the rest.
 - 2026-12-27 — vanadium-rename goes first, before linear-epicman, improve-resolve, boss-fix and the work on harness2; the stories of this epic not started wait for its release, or are rewritten with the new names. Replaces the decisions of 2026-12-22 (OQ-AGENT_ITER_FOUR-2, OQ-IMPROVE_RESOLVE-7) and of 2026-12-24 on the order with vanadium-rename. Why: the chain linear-epicman → improve-resolve → boss-fix holds back a rename wanted today. Decided by Nicolas.
 - 2026-12-29 — review-rounds counts apart, as left open, an objection tddman never answers (no evidence, or still kept after his second reply), by judgement and grave, in the last round that holds it; `measure.py` writes it next to raised, kept, corrected and argued away. Why: such an objection is neither withdrawn nor kept by a reply, and counting it elsewhere would bias the rounds. Ref: OQ-REVIEW_ROUNDS-3
+- 2026-12-29 — In boss-fix, the open entries of a fix run become run units of the harness state, beside the stories: `RunOver` counts them, and `vanadium harness stop --fix <key>` stops one entry while the run goes on. Why: without them a run with no story never reads as over, and the ATW Stop hook would relaunch a fix run until its budget runs out. Decided by boss atw. Ref: Gap-BOSS_FIX-1
 
 ## Out of scope
 
