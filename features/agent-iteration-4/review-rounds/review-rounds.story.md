@@ -63,7 +63,7 @@ model {
 Client code: Nicolas at the terminal. The story cost-baseline of agent-cost takes the counting rule over from `method.md`, not from the script.
 
 ```
-python3 measure.py <start> <end> [--step <days>] [--out <dir>] [--rows <file.csv.gz>] [--detail <file>]   (new option)
+python3 measure.py <start> <end> [--step <days> | --cut <date>…] [--out <dir>] [--rows <file.csv.gz>] [--detail <file>] [--reviews-only]   (new options: --cut, --detail, --reviews-only)
     <dir>/windows.csv   one more column: objections raised
     <dir>/reviews.csv   new, one line per window and round (round unknown included): Reviews, Reviews with four judgements,
                         counted apart, raised | kept | corrected | argued away | left open by judgement, grave
@@ -73,7 +73,8 @@ reads:  the Claude Code transcripts of the machine, prompts of the Reviews inclu
 
 ## Documentation updates
 
-- change §Quality guard, §Columns of windows.csv, §Limits and §Reproduce in `docs/optimization/method.md` — why: the counting rule of rounds and objections, left open and counted apart, the new files and columns, the older form of the Reviews
+- change §Cost in `docs/optimization/method.md` — why: a Vanadium agent is recognised by its bare name after any plugin prefix
+- change §Quality guard, §Columns of windows.csv, §Limits and §Reproduce in `docs/optimization/method.md` — why: the counting rule of rounds and objections, left open and counted apart, the new files and columns, the older form of the Reviews; §Reproduce names the command that measures the uneven windows of `by-change/` with `--cut <date>` and `--reviews-only`
 - change §Where it stands and §Files in `docs/optimization/README.md` — why: objections of the baseline, the new files
 - change §Measured windows in `docs/optimization/history.md` — why: objections per round next to the Reviews of each window
 
