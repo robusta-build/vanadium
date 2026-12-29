@@ -13,7 +13,7 @@ As Nicolas, I want `boss [atw] <fix key>` to run the fix cycle of that entry to 
 
 ## Context & goal
 
-On 2026-12-23 Nicolas typed `boss atw FIX-HARNESSMECH-6 puis boss atw sur FIX-HARNESSMECH-7`, two entries of `vanadium/features/harness-mechanics/harness-mechanics.fix.md`. boss refused: its targets are a story, an epic or `new story`, and a fix key is a name found nowhere. Its fix loop runs only inside an ATW story run, for the bugs of that run. `rbc harness write --target` refuses the key too: it knows a story or an epic only.
+On 2026-12-23 Nicolas typed `boss atw FIX-HARNESSMECH-6 puis boss atw sur FIX-HARNESSMECH-7`, two entries of `vanadium/features/harness-mechanics/harness-mechanics.fix.md`. boss refused: its targets are a story, an epic or `new story`, and a fix key is a name found nowhere. Its fix loop runs only inside an ATW story run, for the bugs of that run. `vanadium harness write --target` refuses the key too: it knows a story or an epic only.
 
 So the main session runs the fix cycle of the routine by hand: read the entry and the test configuration, launch tddman behind a red test, or codebot when no test runner covers the files, stamp `Fixed:` after a green checkbot, flip the fix document to CLOSED when no entry is left open, run docman on the doc lines reported stale, propose a commit.
 
@@ -46,17 +46,17 @@ specification {
   tag modified
 }
 model {
-  rbc = app {
+  vanadium = app {
     #modified
   }
   go = module {
     #modified
   }
-  rbc -> go 'CLI'
+  vanadium -> go 'CLI'
 }
 ```
 
-- library API of package `agents` in app `rbc` — modified
+- library API of package `agents` in app `vanadium` — modified
 
 Client code: Nicolas and the main session.
 
@@ -73,8 +73,8 @@ boss [atw | rloq] <epic | story>           unchanged: the run of its stories, ne
 Client code: boss.
 
 ```
-rbc run start <fix key | fix document>                            the run key of a fix run, exit 5 as for a story
-rbc harness write --preset atw --target <fix key | fix document>  accepted; refused today: no story or epic
+vanadium run start <fix key | fix document>                            the run key of a fix run, exit 5 as for a story
+vanadium harness write --preset atw --target <fix key | fix document>  accepted; refused today: no story or epic
 ```
 
 ## Documentation updates
@@ -82,9 +82,8 @@ rbc harness write --preset atw --target <fix key | fix document>  accepted; refu
 - change the commands block and add the fix targets in `docs/boss.md` — why: boss takes a fix key and a fix document
 - change the fix cycle paragraph in `docs/agents.md` — why: boss runs it to the end
 - change the boss paragraph in `README.md` — why: a fix entry is a boss target
-- change §Fix cycle and §boss in `skills/compound-routine/SKILL.md`, replacing text, never adding — why: the main session launches boss on a fix instead of running the cycle; the routine is at the injection limit
+- change the paragraph "Fix cycle, for a delivered bug:" and §boss in `skills/routine/SKILL.md`, replacing text, never adding — why: the main session launches boss on a fix instead of running the cycle; the routine is at the injection limit
 
 ## Dependencies
 
-- FIX-HARNESSMECH-6 and FIX-HARNESSMECH-7, open, fixed by hand through run-trace, reopened on 2026-12-23: they change how a boss run takes and frees its run key, which a fix run follows. While they are open, a fix run stops at `run start` (exit 5) when the run of another target is open in the worktree, like any boss run.
-- The rename to Vanadium has not started: this story does not wait for its release.
+- FIX-HARNESSMECH-6 and FIX-HARNESSMECH-7, fixed on 2026-12-24 through run-trace: they set how a boss run takes and frees its run key, which a fix run follows.
