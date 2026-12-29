@@ -1,7 +1,9 @@
 ---
 feature: vanadium-ul
 infix: VANADIUM_UL
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-29'
+commit: '83f2290'
 resolved: '2026-12-29'
 dependsOn: domain-ul
 ---
@@ -14,15 +16,21 @@ As Nicolas, I want this repository to carry its own `vanadium/ubiquitous-languag
 
 ## Context & goal
 
-The repository has no project UL today: its only glossary is the plugin glossary `skills/routine/references/ubiquitous-language.md`, which names the pipeline and stays where it is. Following the epic's decision on domains, the project starts with one domain named after it, `vanadium`, listed alone by `domains.md`, with no `aggregates.md`.
+The repository starts with one domain, `vanadium`, listed alone by `domains.md` in the format domain-ul fixes, with no `aggregates.md`. `vanadium.ul.md` presents Simplified DDD in a few lines and links the plugin glossary for the words of the pipeline; the words of Simplified DDD come with the story ddd-definitions of the epic `simplified-ddd`. Both files land before this repository's own migration, which keeps them byte for byte.
 
-This story waits for domain-ul, which owns the reader of `domains.md` in `/vanadium:start`: `domains.md` follows the format domain-ul fixes, one bullet `- vanadium — <one line> — [vanadium.ul.md](../ubiquitous-language/vanadium.ul.md)`.
+## Delivered
 
-It is coded right after domain-ul, before this repository's own migration: the two files exist when layout-migrate runs here, and layout-migrate keeps them byte for byte, as it keeps every file already under `vanadium/`. The story does not wait for projects-migration.
+### Requirements
 
-This story creates the two files and their place, nothing more. `vanadium.ul.md` opens with a short presentation of Simplified DDD: the few notions of DDD that steer code, kept by Nicolas after ten years of practice, the rest dropped. The words themselves (domain, aggregate, satellite, entity, transaction, bounded context) are written by the story ddd-definitions of the epic `simplified-ddd`. The words of the pipeline (story, RLOQ, bulk) stay in the plugin glossary, which `vanadium.ul.md` links. The README says nothing of it.
+- R-VANADIUM_UL-01 : `vanadium/ubiquitous-language/vanadium.ul.md` exists, opens with a `#` title naming the domain `vanadium`, then a few lines presenting Simplified DDD: the notions of DDD that steer code, kept by Nicolas after ten years of practice, the rest dropped.
+- R-VANADIUM_UL-02 : the same file says its words (domain, aggregate, satellite, entity, transaction, bounded context) come with the epic `simplified-ddd`, and links the plugin glossary `skills/routine/references/ubiquitous-language.md` for the words of the pipeline. It carries no definition and no section waiting for one: ddd-definitions adds its own.
+- R-VANADIUM_UL-03 : `vanadium/ddd/domains.md` is `# Domains`, then exactly one bullet: `- vanadium — <one line> — [vanadium.ul.md](../ubiquitous-language/vanadium.ul.md)`.
+- R-VANADIUM_UL-04 : no `vanadium/ddd/vanadium/` folder, so no `aggregates.md`.
+- R-VANADIUM_UL-21 : `README.md` and `skills/routine/references/ubiquitous-language.md` are not modified; no entry of the plugin glossary is copied into `vanadium.ul.md`.
+- R-VANADIUM_UL-22 : neither file carries a former name of the plugin.
+- R-VANADIUM_UL-41 : the files land after domain-ul and before layout-migrate runs on this repository; layout-migrate keeps them byte for byte (AC-LAYOUT_MIGRATE-7 in [layout-migrate](../layout-migrate/layout-migrate.story.md)).
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-VANADIUM_UL-1 : Given this repository, When Nicolas opens `vanadium/ubiquitous-language/vanadium.ul.md`, Then he reads in a few lines what Simplified DDD is, that its words come with the epic `simplified-ddd`, and a link to the plugin glossary for the words of the pipeline
 - AC-VANADIUM_UL-2 : Given this repository, When Nicolas opens `vanadium/ddd/domains.md`, Then it lists one domain, `vanadium`, linked to its UL file, and no `vanadium/ddd/vanadium/aggregates.md` exists
@@ -32,3 +40,12 @@ This story creates the two files and their place, nothing more. `vanadium.ul.md`
 ## Boundaries
 
 No API touched: two Markdown files of this repository, read through the change domain-ul makes to `/vanadium:start`.
+
+## Decisions
+
+- 2026-12-29 — AC-VANADIUM_UL-3 met by reading: both files sit where `/vanadium:start` reads them, the command was not run. Why: static files at the paths the domain-ul reader expects.
+- 2026-12-29 — layout-migrate checked on a throwaway clone of this repository: both files kept byte for byte. Why: checks AC-VANADIUM_UL-4 without migrating the real repository.
+
+## Dependencies
+
+- domain-ul: format of `domains.md` and reader in `/vanadium:start` — lifted.

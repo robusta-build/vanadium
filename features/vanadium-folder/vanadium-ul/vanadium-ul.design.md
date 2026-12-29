@@ -1,8 +1,9 @@
 ---
 feature: vanadium-ul
 infix: VANADIUM_UL
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: '83f2290'
 sources: '[story](vanadium-ul.story.md), [brainstorm](vanadium-ul.brainstorm.md), [epic](../vanadium-folder.epic.md)'
 ---
 
