@@ -2,6 +2,7 @@
 feature: skill-evals
 infix: SKILL_EVALS
 status: ACTIVE
+resolved: '2026-12-29'
 ---
 
 # Story : Test the skills: a lint at each commit, evals on four of them
@@ -33,7 +34,7 @@ Links: `relevant-oq` weighs 14% of the usage statistics (relevant-oq-loads, epic
 
 ## Acceptance Criteria
 
-- AC-SKILL_EVALS-1 : Given a skill whose SKILL.md has a broken frontmatter, a `name` different from its folder, a size over the limit, or a relative link to a missing file, When the Go tests of the repo run, Then they fail naming the skill and the fact ; the ten skills of the repo pass.
+- AC-SKILL_EVALS-1 : Given a skill whose SKILL.md has a broken frontmatter, a `name` different from its folder, a size over 500 lines (a number adjustable in the test), or a relative link to a missing file, When the Go tests of the repo run, Then they fail naming the skill and the fact ; the ten skills of the repo pass.
 - AC-SKILL_EVALS-2 : Given the cases `commit-fires-on-pasted-diff` (a story with `ticket: KRN-412` and a pasted diff) and `commit-stays-quiet-on-review` (the same diff, a request to review it), When Nicolas runs them with and without the skill, Then the report gives for each case how often the skill fired and how often the commit subject followed the convention with its ticket, per arm, with the model and the Claude Code version.
 - AC-SKILL_EVALS-3 : Given `relevant-oq`, `routine` and `deslop`, When their cases are written, Then each has 2 or 3 cases, one a near-miss, each showing a failure in the run without the skill ; `relevant-oq` checks the sort of doubts already labelled, `routine` fires on `boss` and stays silent on a plain bug, `deslop` removes planted slop without adding or losing a fact.
 - AC-SKILL_EVALS-4 : Given a skill whose must-trigger case does not fire, When its description is rewritten to name the user's request, Then the case fires in more runs than before and its near-miss stays silent ; a description no case shows failing is not touched.
@@ -95,12 +96,6 @@ claude plugin eval . --case '<skill>-*' --model <pinned> --no-publish --allow-to
 - Rationale: triggering depends on the model; a figure on another model says little about daily use.
 - Rloq: true
 - Answer:
-
-- OQ-SKILL_EVALS-4: What size limit does the lint set on a SKILL.md?
-- Proposition: 500 lines, the limit of the skill authoring guidance; the largest today is 205.
-- Rationale: a number adjustable in the test, no business tolerance behind it.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 
