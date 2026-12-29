@@ -96,7 +96,7 @@ Client code: Nicolas, during projects-migration. No API of the plugin changes.
 ## Documentation updates
 
 - added `cmd/layout-migrate/` to the `## Sources` list of `go/README.md`
-- change the package list of `go/go.archi.md` to add `cmd/layout-migrate` — not written: docman does not maintain archi files, left to Nicolas by hand
+- added `cmd/layout-migrate` to the package list of `go/go.archi.md` (commit 9b62168)
 
 ## Dependencies
 
