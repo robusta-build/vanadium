@@ -22,6 +22,8 @@ Mesures du 2026-12-17, du 17/11 au 17/12, tous projets :
 
 Chaque agent lancé repaie 25 à 43k tokens de départ et relit l'epic, la routine et les skills ; le parallélisme ne fait pas gagner de temps qui compte. Trois leviers : moins de départs (linear-epicman, portée par l'epic agent-iteration-4), un modèle et un effort par rôle (agent-levels), un cache qui survit aux attentes de boss (cache-ttl). cost-baseline mesure avant et après.
 
+Constat de Nicolas du 2026-12-29 : dans les statistiques d'usage, la skill `vanadium:relevant-oq` pèse 14 %, un usage qui paraît abusif.
+
 ## Boundaries
 
 Les noms de commandes, de fichiers et de types sont des esquisses, fixés par designman.
@@ -92,6 +94,8 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
   - La règle « un agent absent de la table prend le modèle de la session » est réécrite : `skills/compound-routine/SKILL.md`, entrée `rbc.yaml` de `ubiquitous-language.md`, table `agents` de `go/internal/config`.
 - cache-ttl — cache d'une heure pour boss puis tddman, pour ne plus le réécrire pendant les attentes de sous-agents — not-ready
   - D'abord une sonde sur un run ; retenu seulement si la mesure le confirme.
+- relevant-oq-loads — réduire les chargements de `vanadium:relevant-oq`, qui pèse 14 % des statistiques d'usage — not-ready
+  - D'abord mesurer qui la charge et combien de fois par run, puis la charger seulement quand un doute doit être trié.
 
 ## Décisions structurantes
 
