@@ -178,8 +178,8 @@ type LaunchOutcome string // Fresh, Resumed, Reset, Replaced
 type Launch struct { Outcome LaunchOutcome; OldTarget string }
 type StateStore interface {
     Read() (State, error)
-    Launch(req LaunchRequest) (Launch, error) // the target is a story or an epic of features/
-    Sync() (State, error) // re-reads the stories of the target from features/ under the lock
+    Launch(req LaunchRequest) (Launch, error) // the target is a story or an epic of vanadium/features/
+    Sync() (State, error) // re-reads the stories of the target from vanadium/features/ under the lock
     StopStory(story string, stop Stop) error // motive 4 or 7; the transitive dependants become skipped
     Deliver(branch string) error // sets Delivery.Branch; *FieldError for an empty name, develop or main
     Stop(stop Stop) error
