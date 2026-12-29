@@ -110,7 +110,7 @@ interface ProjectFiles {
 - changed the package doc of `go/internal/config`
 - created the `internal/config/` entry, owner of the project layout, in `go/README.md`
 - changed the `--target` paths in `go/internal/harness/README.md`
-- change the `features/` paths in `go/go.archi.md` (lines 181-182), `go/cmd/vanadium/vanadium.archi.md` (line 58) and `go/internal/harness/harness.archi.md` (lines 53, 217, 218) — why: they still name the former layout; archi files are outside docman's scope
+- changed the `features/` paths to `vanadium/features/` in `go/go.archi.md`, `go/cmd/vanadium/vanadium.archi.md` and `go/internal/harness/harness.archi.md` (commit 3478d18)
 
 ## Dependencies
 
