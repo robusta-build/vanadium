@@ -1,7 +1,9 @@
 ---
 feature: layout-executable
 infix: LAYOUT_EXECUTABLE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-29'
+commit: '3d4a4e0'
 resolved: '2026-12-29'
 dependsOn: layout-docs
 ---
@@ -14,15 +16,30 @@ As Nicolas, I want the `vanadium` executable to find the epics, stories, bulks a
 
 ## Context & goal
 
-The epic moves every Vanadium file of a project under `vanadium/`, with no compatibility with the former layout. In `go/` the old paths are two hard-coded joins on `features` (`featuresDir` of the harness, `featureFolders` of the audit hook) and the `config.File` join of `vanadium.yaml` to the project root, plus about 320 lines of tests and testdata that build a `features/` tree or a root `vanadium.yaml`. The bulker joins no `features` folder: it resolves the epic path its caller gives, so its work is its testdata and the `groupOf` comment.
+The epic moves every Vanadium file of a project under `vanadium/`, with no compatibility with the former layout. Package `config` now names the `vanadium/` folder once and exposes the features folder beside the configuration file; `harness` and `hook` call it, and every fixture of `go/` builds its project under `vanadium/`. The UL files, the agents and docs, and this repository's own `features/` move with domain-ul, layout-docs and layout-migrate.
 
-The `vanadium/` folder is named once, in package `config`, which exposes the features folder beside the configuration file; `harness` and `hook` call it.
+## Delivered
 
-layout-docs, this story and domain-ul run in that order on one branch and reach `develop` together; this repository and the other projects of `sky.yaml` are migrated afterwards by layout-migrate, the same day. Until then nothing reads the new binary: the agents call the one built on the main checkout.
+### Requirements
 
-Out of this story: the UL files (domain-ul), the agents and docs (layout-docs), the `Design:` header comments and the former-names guard of this repository, which point at this repository's own `features/` and move with its migration. The harness runtime files `.harness-state.json` and `.harness-denied.jsonl` stay at the project root, untracked and git-excluded; a later story moves them if wanted. A harness replay at a ref older than the migration finds no story: harness-tuning replays refs taken after projects-migration, and the replay gets no compatibility code.
+- R-LAYOUT_EXECUTABLE-01: `config.Path(root)` returns `<root>/vanadium/vanadium.yaml`; `Load` and `Init` read and write that path only.
+- R-LAYOUT_EXECUTABLE-02: `config.FeaturesDir(root)` returns `<root>/vanadium/features`; no other code of `config`, `harness` or `hook` joins a `features` folder.
+- R-LAYOUT_EXECUTABLE-03: `Load` never reads `<root>/vanadium.yaml`; an invalid `vanadium/vanadium.yaml` returns its error whatever the root holds.
+- R-LAYOUT_EXECUTABLE-04: `Init` creates `<root>/vanadium/` when absent, creates only the file when the folder exists, and returns `ErrExists` without writing when the file exists.
+- R-LAYOUT_EXECUTABLE-05: `File` stays `vanadium.yaml`: the `Source` label of `config show`, the `ErrExists` message and the `Line` prefix are unchanged.
+- R-LAYOUT_EXECUTABLE-06: the doc comments of `Load` and `Init` name `<root>/vanadium/vanadium.yaml`.
+- R-LAYOUT_EXECUTABLE-21: target resolution, epic folders, story index and status sync read `config.FeaturesDir(root)`; `excludedFolders` (`__done`, `__cancelled`, `__future`, `__chore`) are skipped as before.
+- R-LAYOUT_EXECUTABLE-22: `.harness-state.json` and `.harness-denied.jsonl` stay at the worktree root.
+- R-LAYOUT_EXECUTABLE-41: `featureFolders` searches `vanadium/features/<slug>` and `vanadium/features/*/<slug>` of the project, nothing at the root.
+- R-LAYOUT_EXECUTABLE-42: `welcomeMessage` reads "An optional vanadium/vanadium.yaml sets agent levels and harness defaults; vanadium config init writes its template.", the rest unchanged.
+- R-LAYOUT_EXECUTABLE-43: a project in the former layout gets no notice: no new message, no new warning.
+- R-LAYOUT_EXECUTABLE-61: no code change; the `groupOf` comment shows `vanadium/features/x/better-bulkman.design.md`.
+- R-LAYOUT_EXECUTABLE-62: the corpus, golden and synthetic testdata place their epics under `vanadium/features/`; the source paths of the golden reports and dry runs carry `vanadium/features/…`.
+- R-LAYOUT_EXECUTABLE-81: every fixture of `cmd/vanadium`, `internal/config`, `internal/harness`, `internal/hook`, `internal/bulker` and `internal/frontmattercmd` builds its project under `vanadium/`.
+- R-LAYOUT_EXECUTABLE-82: a fixture that builds a root `features/` or a root `vanadium.yaml` exists only to prove the former layout is ignored, and its test name says so (`FormerLayout`).
+- R-LAYOUT_EXECUTABLE-83: the former-names guard and its test (`internal/formernames`) are out of this story.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-LAYOUT_EXECUTABLE-1 : Given a project whose stories live under `vanadium/features/`, When a harness run targets a story or an epic, Then it finds its stories, archives included, and syncs their statuses as before.
 - AC-LAYOUT_EXECUTABLE-2 : Given an epic under `vanadium/features/`, When `vanadium bulker` gathers or resolves it, Then the bulk is written beside the epic and the answers reach their source documents, as before.
@@ -70,23 +87,31 @@ type Config // already known
 
 interface ProjectFiles {
   /** <root>/vanadium/vanadium.yaml */
-  file(root);
+  Path(root);
   /** <root>/vanadium/features: the single place the features folder is named */
-  featuresDir(root);
-  /** reads file(root); absent file: empty Config */
-  load(root);
+  FeaturesDir(root);
+  /** reads Path(root); absent file: empty Config */
+  Load(root);
   /** creates vanadium/ when absent, refuses an existing file */
-  init(root);
+  Init(root, content);
 }
 ```
 
 - library API of packages `harness` and `hook` in module `go` — modified: same functions; the features folder comes from `config`.
 
+## Decisions
+
+- 2026-12-29 — No compatibility with the former layout: a root `features/` or `vanadium.yaml` is ignored, with no notice. Why: layout-migrate moves the projects the same day.
+- 2026-12-29 — `.harness-state.json` and `.harness-denied.jsonl` stay at the project root. Why: untracked runtime files; a later story moves them if wanted.
+- 2026-12-29 — The bulker code does not change, only its testdata and the `groupOf` comment. Why: it reads only the epic path its caller gives. Ref: Gap-LAYOUT_EXECUTABLE-1
+
 ## Documentation updates
 
-- change the paths of `features/` and `vanadium.yaml` in `go/README.md`, `go/go.archi.md` and `go/cmd/vanadium/vanadium.archi.md` — why: they describe where the executable reads the project.
-- change the package doc of `go/internal/config` — why: it places `vanadium.yaml` at the project root.
+- changed the package doc of `go/internal/config`
+- created the `internal/config/` entry, owner of the project layout, in `go/README.md`
+- changed the `--target` paths in `go/internal/harness/README.md`
+- change the `features/` paths in `go/go.archi.md` (lines 181-182), `go/cmd/vanadium/vanadium.archi.md` (line 58) and `go/internal/harness/harness.archi.md` (lines 53, 217, 218) — why: they still name the former layout; archi files are outside docman's scope
 
 ## Dependencies
 
-- layout-docs: first of the three stories on the shared branch; the agents name the new paths before the executable reads them.
+- layout-docs: lifted

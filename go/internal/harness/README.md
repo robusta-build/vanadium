@@ -1,6 +1,6 @@
 # harness
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-29
 
 `harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the replay of an epic, see Replay.
 
@@ -14,7 +14,7 @@
   - `preset: <old> -> <new>` on a resume that switches the preset;
   - `rollback: git reset --hard pmf/<target>/avant`;
   - `warning: uncommitted changes are outside the rollback`, when tracked files are modified.
-- `--target` is the slug of a story (`features/**/<slug>/<slug>.story.md`) or of an epic (`features/**/<slug>/` holding an `*.epic.md`); `__done/`, `__cancelled/`, `__future/` and `__chore/` are excluded. `--preset pmf` takes an epic only; its rollback tag is `pmf/<target>/avant`, a local lightweight tag never pushed.
+- `--target` is the slug of a story (`vanadium/features/**/<slug>/<slug>.story.md`) or of an epic (`vanadium/features/**/<slug>/` holding an `*.epic.md`); `__done/`, `__cancelled/`, `__future/` and `__chore/` are excluded. `--preset pmf` takes an epic only; its rollback tag is `pmf/<target>/avant`, a local lightweight tag never pushed.
 - A PMF launch sets the tag on HEAD before the first commit, in the same locked write as the state file. An existing tag is kept on a resume, or when the file already held pmf; otherwise the launch is refused and nothing is written. No tag is set while a budget is spent.
 - Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, a target that is no story, no epic or both, `pmf` on a story, a target that makes no valid tag name, an unknown argument, a state file of the previous schema without `--reset`, an empty name, `develop` or `main`. Refused with exit 5, nothing written: a run key of another target, unless `--reset`.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.

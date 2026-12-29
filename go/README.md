@@ -10,6 +10,7 @@ The plugin executable `vanadium`, written in Go. Module `github.com/robusta-buil
 - `cmd/build/`: build tooling, `build` and `check`. Maintainer only, nothing calls it at run time.
 - `internal/bulker/`: the subcommand `bulker`, the bulk round trip, see its README.
 - `internal/cli/`: subcommand dispatch.
+- `internal/config/`: the project layout, `vanadium/features/` and `vanadium/vanadium.yaml` under the git root; the read and the validation of `vanadium/vanadium.yaml`, and `vanadium config init`, which creates it.
 - `internal/hook/`: the subcommand `hook`, the SessionStart hook of `hooks/hooks.json`: the routine context, the license reminder, the JSON output.
 - `internal/frontmatter/`: the YAML frontmatter of a text, never a file: the read, the schema per kind, the migration of one text and the check of one text. A read is strict YAML first, then a line-by-line `key: value` repair; a structured value is an error naming its line.
 - `internal/frontmattercmd/`: the subcommand `frontmatter`, the walk of a project and the writes to disk.

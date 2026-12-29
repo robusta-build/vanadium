@@ -1,8 +1,9 @@
 ---
 feature: layout-executable
 infix: LAYOUT_EXECUTABLE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-29'
+commit: '3d4a4e0'
 sources: '[story](layout-executable.story.md), [brainstorm](layout-executable.brainstorm.md), [epic](../vanadium-folder.epic.md)'
 ---
 
