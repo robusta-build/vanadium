@@ -2,7 +2,7 @@
 epic: harness-tuning
 infix: HARNESS_TUNING
 version: MVP
-dependsOn: vanadium-rename
+dependsOn: vanadium-rename, vanadium-folder, simplified-ddd
 module: plugin
 ---
 
@@ -107,8 +107,15 @@ Note:  le problème est que la taille de Vanadium est contraint par les plugins 
 - 2026-12-27 — `harness ab run` launches both boss sessions itself, at the same time, each capped by `--max-budget-usd`; for this command only, it lifts the rule of the archived epic that the harness never runs `claude`. Decided by Nicolas. Ref: OQ-HARNESS_TUNING-8
 - 2026-12-28 — The delivery that lands on the branch and collects fixes alternates per epic, not per story: every story of one epic lands A's delivery, every story of the next epic lands B's, and the judgement is made per epic. The other delivery of each story stays on a side branch for the blind judge and the anticipated-fix check. Decided by Nicolas. Ref: OQ-HARNESS_TUNING-9
 - 2026-12-28 — `harness ab report --dir` writes the comparison entry of the library in `docs/optimization/`: the figures are mechanical. Nicolas writes the lessons by hand; no agent writes the library in this epic. Decided by Nicolas. Ref: OQ-LESSONS_LIBRARY-1
+- 2026-12-29 — The Simplified DDD workstream comes before this epic: harness-tuning waits for the epics vanadium-folder and simplified-ddd. Decided by Nicolas.
 
 ## Open Questions & Gaps
+
+- OQ-HARNESS_TUNING-10: Waiting for vanadium-folder and simplified-ddd, do we drop the 2027-01-03 16:00 PT deadline and double-run window, or keep it?
+- Proposition: Drop the date: variant-sandbox and parallel-runs come first once simplified-ddd is done, and the double-run window opens then, for a length Nicolas sets with the token budget of that time.
+- Rationale: The two waited epics will most likely not be delivered before 2027-01-03, and the free tokens that justified the date end with it.
+- Rloq: true
+- Answer:
 
 ## Out of scope
 
