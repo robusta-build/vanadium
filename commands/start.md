@@ -16,7 +16,7 @@ Requirements: R-PLUGIN_NAMES-27
 
 Load the context of this project without reading too much. Write nothing, and read no file outside this project and the vanadium plugin.
 
-1. Read, with the Read tool, one call per file, at the root of the working directory: `README.md` and `ubiquitous-language.md`. No `*.archi.md`, nothing in `features/`.
+1. Read, with the Read tool, one call per file, at the root of the working directory: `README.md` and `ubiquitous-language.md`. No `*.archi.md`, nothing in `vanadium/features/`.
 2. Load the skill `vanadium:routine` with the Skill tool, once, only when the context does not hold the line `vanadium:routine is loaded below; do not load it again with the Skill tool.`
 
 Print, in this order:

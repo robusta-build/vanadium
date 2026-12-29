@@ -1,6 +1,6 @@
 ---
 name: wkbot
-description: "Opens, resumes or closes the long-lived git worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`) in a project repo. Called by `wk`. Delegates to herdr when herdr is usable, to plain git otherwise, both on herdr's location, then runs the project's init script `features/__chore/setup.sh|ps1`. Never switches, merges, rebases, commits, prunes or forces.\n\n<example>\nuser: \"wk vocal-sessions\"\nassistant: \"Launching wkbot to open or resume the worktree of vocal-sessions.\"\n</example>\n\n<example>\nuser: \"wk close ma-feat\"\nassistant: \"Launching wkbot to close the worktree of ma-feat.\"\n</example>"
+description: "Opens, resumes or closes the long-lived git worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`) in a project repo. Called by `wk`. Delegates to herdr when herdr is usable, to plain git otherwise, both on herdr's location, then runs the project's init script `vanadium/features/__chore/setup.sh|ps1`. Never switches, merges, rebases, commits, prunes or forces.\n\n<example>\nuser: \"wk vocal-sessions\"\nassistant: \"Launching wkbot to open or resume the worktree of vocal-sessions.\"\n</example>\n\n<example>\nuser: \"wk close ma-feat\"\nassistant: \"Launching wkbot to close the worktree of ma-feat.\"\n</example>"
 model: inherit
 tools: Read, Glob, Grep, Bash, Skill
 ---
@@ -50,7 +50,7 @@ Not a git repo → say so in one line and stop, no report.
 ## Step 2 — name to branch
 
 - `<name>` starting with `feat/` or `epic/` → that branch, verbatim. No lookup.
-- Otherwise search `<main>/features/`, `__done/` excluded:
+- Otherwise search `<main>/vanadium/features/`, `__done/` excluded:
   - epic: an `*.epic.md` whose `epic` equals `<name>`, read per `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write: the key inside the block, the marker of the header zone when the key is absent or empty;
   - story: a `<name>/<name>.story.md`.
 - Epic and story both found → `refused: ambiguous name: epic and story`. The report suggests `wk feat/<name>` or `wk epic/<name>`.
@@ -61,8 +61,8 @@ Not a git repo → say so in one line and stop, no report.
 
 ```sh
 fmread() { awk -v k="$1" -v m="$2" 'NR==1&&$0=="---"{b=1;next} b&&$0=="---"{b=0;next} b&&index($0,k": ")==1&&length($0)>length(k)+2{v=substr($0,length(k)+3);sub(/ +$/,"",v);print v;exit} b{next} /^## /{exit} $0~("^\\*\\*"m" ?:\\*\\* ."){v=$0;sub("^\\*\\*"m" ?:\\*\\* *","",v);sub(/ +$/,"",v);print v;exit}' "$3"; }
-find "<main>/features" -name __done -prune -o -name '*.epic.md' -print | while read -r f; do [ "$(fmread epic Epic "$f")" = "<name>" ] && echo "$f"; done
-find "<main>/features" -name __done -prune -o -path '*/<name>/<name>.story.md' -print
+find "<main>/vanadium/features" -name __done -prune -o -name '*.epic.md' -print | while read -r f; do [ "$(fmread epic Epic "$f")" = "<name>" ] && echo "$f"; done
+find "<main>/vanadium/features" -name __done -prune -o -path '*/<name>/<name>.story.md' -print
 ```
 
 ```powershell
@@ -77,8 +77,8 @@ function Get-FmValue($file, $key, $marker) {
     if ($l -match "^\*\*${marker} ?:\*\* *(.+?) *$") { return $Matches[1] }
   }
 }
-Get-ChildItem "<main>\features" -Recurse -Filter *.epic.md | Where-Object FullName -notmatch '\\__done\\' | Where-Object { (Get-FmValue $_.FullName 'epic' 'Epic') -eq '<name>' }
-Get-ChildItem "<main>\features" -Recurse -Filter '<name>.story.md' | Where-Object { $_.FullName -notmatch '\\__done\\' -and $_.Directory.Name -eq '<name>' }
+Get-ChildItem "<main>\vanadium\features" -Recurse -Filter *.epic.md | Where-Object FullName -notmatch '\\__done\\' | Where-Object { (Get-FmValue $_.FullName 'epic' 'Epic') -eq '<name>' }
+Get-ChildItem "<main>\vanadium\features" -Recurse -Filter '<name>.story.md' | Where-Object { $_.FullName -notmatch '\\__done\\' -and $_.Directory.Name -eq '<name>' }
 ```
 
 Story of an epic: the directory holding the story's directory contains an `*.epic.md`. Read its `epic` value `<epic>` with `fmread epic Epic` on the `<dir>/*.epic.md`: the epic branch is `epic/<epic>`. It never redirects: `wk <story>` opens `feat/<story>`. Step 4 reports the epic's worktree when one exists.
@@ -197,10 +197,10 @@ Outcome `created`, note `new Claude project: settings.local.json permissions do 
 
 ## Step 7 — init script (open, created by this run only)
 
-The `features/__chore/` convention: a project keeps its chore files there, the init script among them. Each project writes its own.
+The `vanadium/features/__chore/` convention: a project keeps its chore files there, the init script among them. Each project writes its own.
 
-- `features/__chore/setup.sh` — macOS, Linux.
-- `features/__chore/setup.ps1` — Windows, optional. On Windows `setup.sh` alone counts as no init script.
+- `vanadium/features/__chore/setup.sh` — macOS, Linux.
+- `vanadium/features/__chore/setup.ps1` — Windows, optional. On Windows `setup.sh` alone counts as no init script.
 
 Contract:
 
@@ -210,18 +210,18 @@ Contract:
 - No exec bit, no shebang needed: wkbot runs it through `bash` or `pwsh`.
 
 ```sh
-cd "<worktree>" && bash features/__chore/setup.sh "<main>" 2>"<tmp>/wk-init.err"; echo "exit=$?"; tail -n 1 "<tmp>/wk-init.err"
+cd "<worktree>" && bash vanadium/features/__chore/setup.sh "<main>" 2>"<tmp>/wk-init.err"; echo "exit=$?"; tail -n 1 "<tmp>/wk-init.err"
 ```
 
 ```powershell
-Set-Location "<worktree>"; pwsh -File features/__chore/setup.ps1 "<main>" 2> "$env:TEMP\wk-init.err"; "exit=$LASTEXITCODE"; Get-Content "$env:TEMP\wk-init.err" -Tail 1
+Set-Location "<worktree>"; pwsh -File vanadium/features/__chore/setup.ps1 "<main>" 2> "$env:TEMP\wk-init.err"; "exit=$LASTEXITCODE"; Get-Content "$env:TEMP\wk-init.err" -Tail 1
 ```
 
 `<tmp>`: a temporary directory (`mktemp -d`, or the session scratchpad).
 
 - Exit 0 → `init: ran`.
-- Other exit → `init: failed (exit <n>): <last stderr line>`, and note `rerun: cd <worktree> && bash features/__chore/setup.sh <main>` (PowerShell: `Set-Location <worktree>; pwsh -File features/__chore/setup.ps1 <main>`).
-- No script for the OS → `init: none: no features/__chore/setup.sh` (Windows: `none: no features/__chore/setup.ps1`).
+- Other exit → `init: failed (exit <n>): <last stderr line>`, and note `rerun: cd <worktree> && bash vanadium/features/__chore/setup.sh <main>` (PowerShell: `Set-Location <worktree>; pwsh -File vanadium/features/__chore/setup.ps1 <main>`).
+- No script for the OS → `init: none: no vanadium/features/__chore/setup.sh` (Windows: `none: no vanadium/features/__chore/setup.ps1`).
 
 ## Step 8 — close
 

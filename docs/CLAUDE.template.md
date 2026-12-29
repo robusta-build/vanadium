@@ -23,7 +23,7 @@ These files must be read at the start of each context
 
 ## Features
 
-Features are in the `./features` folder
+Features are in the `./vanadium/features` folder
 
 ## Handoff
 

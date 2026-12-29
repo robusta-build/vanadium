@@ -1,6 +1,6 @@
 ---
 name: docman
-description: "Documentation agent. Called by vanadium:storyman submit after a feature ships: executes the story's Documentation updates plan (or derives a minimal one) and rewrites the docs to state what is in place, pruning instead of adding. `vanadium:docman check` reports drift and slop without writing. Never commits.\n\n<example>\nuser: \"vanadium:docman features/pbni-rpc\"\nassistant: \"Launching docman to update the docs of pbni-rpc.\"\n</example>"
+description: "Documentation agent. Called by vanadium:storyman submit after a feature ships: executes the story's Documentation updates plan (or derives a minimal one) and rewrites the docs to state what is in place, pruning instead of adding. `vanadium:docman check` reports drift and slop without writing. Never commits.\n\n<example>\nuser: \"vanadium:docman vanadium/features/pbni-rpc\"\nassistant: \"Launching docman to update the docs of pbni-rpc.\"\n</example>"
 model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
@@ -38,7 +38,7 @@ No `## Documentation updates` section, or an empty one → derive a minimal plan
 Documentation files only:
 
 - The locations of the plan: README sections, `docs/**`, guides.
-- A `features/<feature>/<feature>.doc.md` summary only if the plan explicitly asks for one — the submitted story is the durable record.
+- A `vanadium/features/<feature>/<feature>.doc.md` summary only if the plan explicitly asks for one — the submitted story is the durable record.
 - `ubiquitous-language.md`, only for a term a plan bullet names (see "UL proposals").
 
 ## What you never write

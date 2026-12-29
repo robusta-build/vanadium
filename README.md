@@ -24,13 +24,15 @@ The plugin is `vanadium`, its marketplace `robusta-build`. Its harness `vanadium
 By default, the epic is the unit of work for humans, the story the unit of work for agents.
 
 ```
-features/          <-- folder for Vanadium documents
-  benchmark/       <-- first level: epics
-    benchmark.epic.md
-    insert-speed/      <-- second level: stories 
-      insert-speed.story.md
-      insert-speed.brainstorm.md
-      insert-speed.design.md
+vanadium/                <-- every Vanadium file of the project
+  vanadium.yaml
+  features/              <-- folder for Vanadium documents
+    benchmark/           <-- first level: epics
+      benchmark.epic.md
+      insert-speed/      <-- second level: stories 
+        insert-speed.story.md
+        insert-speed.brainstorm.md
+        insert-speed.design.md
 ```
 
 Every epic and story has an INFIX, an uppercase tag found in the keys of its documents, such as `BENCH` in `OQ-BENCH-2`.
@@ -39,7 +41,7 @@ Every epic and story has an INFIX, an uppercase tag found in the keys of its doc
 
 ![epicman, storyman, bsman, designman, tddman and docman, from the epic to the docs](assets/agents.png)
 
-Each agent does one job and leaves a file under `features/`: the next agent starts from it.
+Each agent does one job and leaves a file under `vanadium/features/`: the next agent starts from it.
 
 - `epicman create <epic> : context + feature` writes the main goal of the feature and tracks the progress of its stories: `<epic>.epic.md`.
 - `storyman create <story>` writes in more detail what the feature must do, with its acceptance criteria: `<story>.story.md`.
@@ -50,7 +52,7 @@ Each agent does one job and leaves a file under `features/`: the next agent star
 
 Every step is optional.
 
-Each agent runs on the model and effort of the main session. A `vanadium.yaml` at the project root sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `stories.ticketRequired: true` makes a ticket key mandatory to submit a story (epics stay optional). `vanadium config init` writes the template, opening with the `vanadium` version key and the proposed levels as comments; `vanadium config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
+Each agent runs on the model and effort of the main session. A `vanadium/vanadium.yaml` sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `stories.ticketRequired: true` makes a ticket key mandatory to submit a story (epics stay optional). `vanadium config init` writes the template, opening with the `vanadium` version key and the proposed levels as comments; `vanadium config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
 
 An epic that compares todo-list algorithms, one of its stories:
 
@@ -148,7 +150,7 @@ The original [PMF Manifesto](https://programming-motherfucker.com/).
 
 ## Audit journal
 
-Off by default. An `audit: true` key in the `vanadium.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/vanadium-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
+Off by default. An `audit: true` key in the `vanadium/vanadium.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/vanadium-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
 
 The kinds `agent`, `decision`, `running`, `shell` and `test` trace a `boss` run: `run` holds its run id, `agentId` the sub-agent concerned. A shell line carries the SHA-256 of the command, never its text.
 

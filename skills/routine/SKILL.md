@@ -9,14 +9,14 @@ description: >-
   donebot, bulkman, fixman, boss, wkbot) or `/start`, or names or edits a story, epic, brainstorm, design, fix
   or bulk document (`.story.md`, `.epic.md`, `.brainstorm.md`, `.design.md`,
   `.fix.md`, `.bulk.md`). Not loaded by a bug, a question or a review in a
-  repository that has `features/`.
+  repository that has `vanadium/`.
 ---
 
 This skill applies only to calls to Vanadium. Outside such a call none of its rules applies.
 
 ## Routine
 
-A story is one feature, `features/<feature>/<feature>.story.md`:
+A story is one feature, `vanadium/features/<feature>/<feature>.story.md`:
 
 1. Story: `vanadium:storyman` writes it ACTIVE; it carries the AC.
 2. Brainstorm: `vanadium:bsman`, or the skill `vanadium:brainstorm` run by the user; then `vanadium:storyman update <feature>`.
@@ -47,7 +47,7 @@ Launchers: tddman launches checkbot then reviewbot on its story; `storyman done`
 
 The developer calls: boss and the `*man`, and checkbot (before the code on a clean tree, after it) or reviewbot (a story path, optional `Base: <ref>`) when he wants.
 
-Launch with the model and effort of the table the hook injects (overridden agents in `vanadium.yaml`): pass `model` and `effort` on the Agent call. An agent absent from the table gets the model and effort of the session; the main session names its own alias and effort in the prompt of any launcher it starts, when the table is present.
+Launch with the model and effort of the table the hook injects (overridden agents in `vanadium/vanadium.yaml`): pass `model` and `effort` on the Agent call. An agent absent from the table gets the model and effort of the session; the main session names its own alias and effort in the prompt of any launcher it starts, when the table is present.
 
 Named with or without the `vanadium:` prefix, each launches its agent with the request as typed; text for the user drops the prefix. Any Vanadium agent runs under its `vanadium:` type, never `general-purpose` nor inline.
 

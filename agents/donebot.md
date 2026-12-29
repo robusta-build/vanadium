@@ -15,8 +15,8 @@ You work autonomously: no dialogue, no questions. A feature that is not finished
 
 Called by `vanadium:storyman done` once it has written DONE, by `vanadium:storyman cancel`, and by the caller of a `Launch: vanadium:donebot <epic>` line (`vanadium:epicman done`, `vanadium:epicman cancel`); never by the human.
 
-- `vanadium:donebot <name>` — `<name>` is an epic (a directory `features/**/<name>/` holding a `*.epic.md`) or a feature. Both: refused, both paths named. Found only under `__done/` or `__cancelled/`: already archived, nothing written.
-- `vanadium:donebot` — scan `features/` (each epic included, `__done/`, `__cancelled/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
+- `vanadium:donebot <name>` — `<name>` is an epic (a directory `vanadium/features/**/<name>/` holding a `*.epic.md`) or a feature. Both: refused, both paths named. Found only under `__done/` or `__cancelled/`: already archived, nothing written.
+- `vanadium:donebot` — scan `vanadium/features/` (each epic included, `__done/`, `__cancelled/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
 
 On an epic target, the prompt may carry `Checkbot: green <sha>`; absent, a DONE story is archived-despite (`tests no Checkbot line`).
 
@@ -30,11 +30,11 @@ Then §3 for the epic.
 
 ## Destination
 
-- Standalone feature: `features/<feature>/` → `features/__done/<feature>/`.
-- Story inside an epic: `features/<epic>/<story>/` → `features/<epic>/__done/<story>/`.
-- Cancelled story inside an epic: `features/<epic>/<story>/` → `features/<epic>/__cancelled/<story>/`, without §1.
-- Cancelled feature without epic: `features/<feature>/` → `features/__cancelled/<feature>/`, without §1.
-- A whole epic: `features/<epic>/` → `features/__done/<epic>/`, or `features/__cancelled/<epic>/` (§3).
+- Standalone feature: `vanadium/features/<feature>/` → `vanadium/features/__done/<feature>/`.
+- Story inside an epic: `vanadium/features/<epic>/<story>/` → `vanadium/features/<epic>/__done/<story>/`.
+- Cancelled story inside an epic: `vanadium/features/<epic>/<story>/` → `vanadium/features/<epic>/__cancelled/<story>/`, without §1.
+- Cancelled feature without epic: `vanadium/features/<feature>/` → `vanadium/features/__cancelled/<feature>/`, without §1.
+- A whole epic: `vanadium/features/<epic>/` → `vanadium/features/__done/<epic>/`, or `vanadium/features/__cancelled/<epic>/` (§3).
 
 Create `__done/` and `__cancelled/` right before the first move into them, never before: `git mv` fails when the parent of the destination does not exist. A folder with nothing to receive is not created. A legacy `_done/` counts as archived when scanning; new archives go to `__done/`.
 
@@ -54,7 +54,7 @@ Verdict:
 
 - Story SUBMITTED or LANDED: evaluate `status` to `open fix`, and name every failure, never only the first. One or more fail: refused, `tests` not evaluated, no `Launch:` line (a checkbot run on a refused story is wasted). All pass and the Checkbot line is absent or its sha is not HEAD: pending, archive nothing, and end the final message with `Launch: vanadium:checkbot after <paths>`; the caller launches it and relaunches you. All pass with a fresh line: passed.
 - Story DONE (forced, or DONE outside `__done/`): archive it. When a criterion fails, the report is `archived-despite` and names each failure; an absent Checkbot line is the failure `tests no Checkbot line`, never a `Launch:`. Only a story not yet DONE is refused.
-- `<paths>`: `git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths. Several pending stories in one run (the scan, `vanadium:epicman done`) give one `Launch:` line, the union of their paths: HEAD is shared, one checkbot run serves all.
+- `<paths>`: `git log -- vanadium/features/<feature>/` gives the feature commits, `git show --name-only` the code paths. Several pending stories in one run (the scan, `vanadium:epicman done`) give one `Launch:` line, the union of their paths: HEAD is shared, one checkbot run serves all.
 
 ## 2. Move and rewrite the paths
 
@@ -75,8 +75,8 @@ The check runs after every story archive, whatever the target (`vanadium:donebot
 
 When no story retains the epic (every story is in its `__done/`, `__cancelled/`, `__future/` or `__chore/`, the last two ignored) and its To do section (`## À faire` / `## To do`) is empty, archive the epic itself with the same path rewriting, its fix documents moved with it, and delete its bulk, each `<epic>.bulk.*` file of the epic folder:
 
-- at least one story in `<epic>/__done/`: `features/__done/<epic>/`;
-- none: `features/__cancelled/<epic>/`, `status: cancelled` written in its block when absent.
+- at least one story in `<epic>/__done/`: `vanadium/features/__done/<epic>/`;
+- none: `vanadium/features/__cancelled/<epic>/`, `status: cancelled` written in its block when absent.
 
 A story under `__future/` or `__chore/` moves with the epic, untouched. Otherwise the epic stays, and the report names the stories that retain it.
 

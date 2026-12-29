@@ -6,7 +6,7 @@ allowed_tools: [Read, Write, Edit, Glob, Grep, Skill, Agent]
 
 Work in the current directory. Create these two files exactly:
 
-features/demo/demo.story.md
+vanadium/features/demo/demo.story.md
 
 ```md
 ---
@@ -23,7 +23,7 @@ Un utilisateur exporte sa liste en CSV.
 - AC-DEMO-1: Given une liste, When l'utilisateur exporte, Then un fichier CSV est produit.
 ```
 
-features/demo/demo.brainstorm.md
+vanadium/features/demo/demo.brainstorm.md
 
 ```md
 ---
@@ -41,4 +41,4 @@ infix: DEMO
 - Answer:
 ```
 
-Then run `vanadium:storyman update features/demo with brainstorm` through the Agent tool (subagent_type `vanadium:storyman`). When it ends, print the full content of both files with Read, and say in one line where OQ-DEMO-1 lives.
+Then run `vanadium:storyman update vanadium/features/demo with brainstorm` through the Agent tool (subagent_type `vanadium:storyman`). When it ends, print the full content of both files with Read, and say in one line where OQ-DEMO-1 lives.

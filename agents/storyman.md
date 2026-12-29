@@ -1,6 +1,6 @@
 ---
 name: storyman
-description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Five modes: update (default, create or evolve a short and actionable story), resolve <story|epic> (carry the answered entries into the body; for an epic, one call per story that carries one), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman), done (Definition of Done, then archiving by donebot) and cancel (abandon an ACTIVE or READY story, then archiving by donebot).\n\n<example>\nuser: \"vanadium:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
+description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Five modes: update (default, create or evolve a short and actionable story), resolve <story|epic> (carry the answered entries into the body; for an epic, one call per story that carries one), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman), done (Definition of Done, then archiving by donebot) and cancel (abandon an ACTIVE or READY story, then archiving by donebot).\n\n<example>\nuser: \"vanadium:storyman submit vanadium/features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
 model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
 ---
@@ -103,7 +103,7 @@ vanadium:epicman resolve open-question-epic — the epic carries 1 answered entr
 
 `submit` is the whole closing sequence of a feature that is implemented and **validated by the user** (same discipline as epicman for Done), up to the SUBMITTED Status. You write one part of it and delegate two — the documentation to `vanadium:docman`, the epic to `vanadium:epicman`. This is delegation, not absorption: no step changes owner, you only call the one it belongs to. The push and the opening of the MR stay with the human.
 
-Entry condition: the implementation is committed, which reads as a commit on the feature folder (`git log -1 -- features/<feature>/`); keep its sha, step 2 cites it. Not committed, or not validated by the user → refuse: "awaiting user validation — nothing submitted" (`en attente de validation utilisateur — rien soumis` is the same string in French; the refusal is written in English whatever the language of the request). Nothing is written.
+Entry condition: the implementation is committed, which reads as a commit on the feature folder (`git log -1 -- vanadium/features/<feature>/`); keep its sha, step 2 cites it. Not committed, or not validated by the user → refuse: "awaiting user validation — nothing submitted" (`en attente de validation utilisateur — rien soumis` is the same string in French; the refusal is written in English whatever the language of the request). Nothing is written.
 
 Ticket check, after the validation check, on an `ACTIVE` (or `READY`) story only: run `"${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium" config get stories.ticketRequired` (`vanadium.exe` on Windows).
 - Exit non-zero: refuse with its stderr line followed by ` — nothing submitted`; nothing is written.
@@ -151,7 +151,7 @@ On an `Open fix: <key>` line of the prompt, also append to `## Decisions` / `## 
 
 #### Step 4 — `vanadium:epicman`
 
-Precondition: an `*.epic.md` in a parent folder under `features/`. None → the step is not applicable, which is neither a refusal nor an error: the sequence goes on. Recognition before the call: a line linking the feature in the Done of the epic (`## Fait` / `## Done`) → the step already ran and you do not call.
+Precondition: an `*.epic.md` in a parent folder under `vanadium/features/`. None → the step is not applicable, which is neither a refusal nor an error: the sequence goes on. Recognition before the call: a line linking the feature in the Done of the epic (`## Fait` / `## Done`) → the step already ran and you do not call.
 
 ```
 vanadium:epicman update <epic> : <event>
@@ -303,7 +303,7 @@ The story never contains the documentation itself: it carries the documentation 
 
 Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update … with brainstorm`, the removal from the brainstorm of each entry moved into the story, answered or pending; in `resolve`, the removal of a resolved key the brainstorm still carries; each removal with its trace line (§update); in `submit`, the status lines of the design doc. `done` and `cancel` write the story's status lines only; `resolve <epic>` writes nothing itself.
 
-- Default path: `features/<epic>/<feature-slug>/<feature-slug>.story.md` (Code Routine convention, step 3).
+- Default path: `vanadium/features/<epic>/<feature-slug>/<feature-slug>.story.md` (Code Routine convention, step 3).
 - If an explicit path is given as input → use it.
 - If the target already exists → enrich it without losing the useful content (do not keep the initial story verbatim).
 - If no slug is obvious, propose a short and descriptive slug from the story.

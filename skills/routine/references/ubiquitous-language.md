@@ -9,8 +9,9 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - edit — a bounded change to an existing file: a line replaced, a block removed, a line appended. This is the unit a command counts when it promises to do a fixed number of things and no others, as `bulker resolve` does with one edit per entry, the empty `Answer:` line receiving the answer. The code already carries the word: `go/internal/bulker/edit.go`.
 - write — putting bytes on disk, and the half of the read/write contrast that matters for safety. "`bulkman <epic>` never opens a source for writing" is a claim about write, not about edit.
 - step — a named stage of the pipeline with a single owner: submit writes IMPLEMENTED on the design doc, docman executes the documentation plan. A step has an owner; an edit has a target. When two documents claim the same step, that is a defect to arbitrate, not a redundancy to tolerate.
-- vanadium.yaml — the file at the project root that overrides, per agent, the model and effort, and the harness defaults (budgets, settings, delivery, replay). Read and validated by `vanadium config`; an agent absent from it runs on the session's model and effort. Evidence: `go/internal/config/config.go`.
-- vanadium-audit — the folder `vanadium-audit/` under the plugin data folder, holding one `<AAAA-MM>.jsonl` journal per month, all projects mixed; a line names its project in `project`. Written only when `vanadium.yaml` sets `audit: true`. Evidence: `go/internal/audit/audit.go`.
+- vanadium/ — the folder at the project root that holds every Vanadium file of a project: `vanadium/vanadium.yaml` and `vanadium/features/`.
+- vanadium.yaml — the file `vanadium/vanadium.yaml` that overrides, per agent, the model and effort, and the harness defaults (budgets, settings, delivery, replay). Read and validated by `vanadium config`; an agent absent from it runs on the session's model and effort. Evidence: `go/internal/config/config.go`.
+- vanadium-audit — the folder `vanadium-audit/` under the plugin data folder, holding one `<AAAA-MM>.jsonl` journal per month, all projects mixed; a line names its project in `project`. Written only when `vanadium/vanadium.yaml` sets `audit: true`. Evidence: `go/internal/audit/audit.go`.
 - gesture is banned, a calque of the French *geste*. Every occurrence resolves to edit, write or step, or to nothing: "submit carries the IMPLEMENTED gesture" becomes "submit owns writing IMPLEMENTED".
 
 ## Documents
@@ -55,7 +56,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
   - An epic has no Status of its own: it reads the Status of its stories, except `cancelled`, the only value its block may carry. A brainstorm has none either: it is disposable.
 - Definition of Done — the single list of criteria that moves a story to DONE, common to every story: `agents/donebot.md` §1 Finished and tested, read by storyman done and epicman done, applied by donebot. Distinct from the Acceptance Criteria, which are the story's own and gate submit. A story carries no Definition of done section.
-- done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `donebot` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__cancelled/` is the same for abandoned work: `cancelled` is a status of a story or an epic, `donebot` moves it to `__cancelled/`. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all four when they scan `features/`.
+- done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `donebot` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__cancelled/` is the same for abandoned work: `cancelled` is a status of a story or an epic, `donebot` moves it to `__cancelled/`. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all four when they scan `vanadium/features/`.
 
 ## Workflow verbs
 
@@ -89,7 +90,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - plugin — a Claude Code package of skills, agents, hooks and commands, installed from a marketplace. Its skills are listed as `<plugin>:<skill>`.
 - marketplace — a catalogue of plugins that a machine adds once, then updates. `robusta-build` is the repository `robusta-build/vanadium`, its catalogue in `.claude-plugin/marketplace.json`.
 - `vanadium` — the plugin Vanadium, `vanadium@robusta-build`, in the repository `robusta-build/vanadium`, under PolyForm Noncommercial 1.0.0. It carries every workflow agent, each with its method as body, the skills `brainstorm`, `routine` and `commit`, the shared skills and the command `/vanadium:start`. Its agents and skills are called `vanadium:<name>`.
-- routine — the skill `routine`, the pipeline of Vanadium as the main session reads it. The `SessionStart` hook injects it into the session context under the header `vanadium:routine is loaded below`, with the levels table of `vanadium.yaml`; without hooks it loads by its description.
+- routine — the skill `routine`, the pipeline of Vanadium as the main session reads it. The `SessionStart` hook injects it into the session context under the header `vanadium:routine is loaded below`, with the levels table of `vanadium/vanadium.yaml`; without hooks it loads by its description.
 
 Work whose artefacts do not survive the subagent belongs in a skill; work that must be called on purpose rather than fired from any caller's context is an agent.
 

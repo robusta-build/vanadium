@@ -42,7 +42,7 @@ A capture naming no key opens a new entry and says so in the report. Never decid
 One step, before anything is written:
 
 1. Owner — the epic when the target belongs to one, the feature otherwise.
-2. Location — the document sits next to its owner document and reuses **that file's stem**, never the directory name. `features/design-pipeline-epic/` owns `design-pipeline.epic.md`, so its fix document is `features/design-pipeline-epic/design-pipeline.fix.md`. A feature owns `features/<feature>/<feature>.fix.md`, next to its story.
+2. Location — the document sits next to its owner document and reuses **that file's stem**, never the directory name. `vanadium/features/design-pipeline-epic/` owns `design-pipeline.epic.md`, so its fix document is `vanadium/features/design-pipeline-epic/design-pipeline.fix.md`. A feature owns `vanadium/features/<feature>/<feature>.fix.md`, next to its story.
 3. No owner resolves — stop. Write nothing, create no directory, invent no catch-all document. Report the missing owner and the exact path you would have used.
 
 Same discipline when the owner document has no `infix`, read per `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write: stop and name the repair, a `vanadium:storyman update` that adds it. You never mint an Infix — no agent in the family does, and a key built on an invented one is worse than a one-line detour.
