@@ -83,4 +83,3 @@ One bullet per domain; `simplified-ddd` adds its figure later without changing t
 
 - change the `/vanadium:start` paragraph in docs/agents.md — why: start reads `domains.md` and the domain UL files instead of `ubiquitous-language.md`
 - change the UL lines and the mandatory reading list in docs/CLAUDE.template.md — why: the UL lives under `vanadium/ubiquitous-language/`, listed by `vanadium/ddd/domains.md`
-- change the `/vanadium:start` line in vanadium.archi.md — why: start reads `domains.md` and the domain UL files, not the root `ubiquitous-language.md`
