@@ -46,11 +46,11 @@ specification {
 model {
   vanadium = app 'Vanadium' {
     #modified
-    description 'ddd-definitions, domain-discovery, likec4-image, epic-writing'
+    description 'ddd-definitions, domain-discovery, figure-render, epic-writing'
   }
   go = module {
     #modified
-    description 'likec4-image'
+    description 'figure-render'
   }
   user = external 'Nicolas at a CLI'
   likec4 = external 'LikeC4 CLI'
@@ -60,8 +60,8 @@ model {
 }
 ```
 
-- CLI API of app `vanadium` — modified: a skill `ddd`, internal to Vanadium, carries the Simplified DDD and finds the domains of a project (ddd-definitions, domain-discovery); the `boundaries` skill places the image first and the LikeC4 source at the end (likec4-image)
-- CLI API of module `go` — modified: a command renders the LikeC4 blocks of a Markdown document to image files next to it and links them; rendering is optional, without Node the document keeps only the LikeC4 source (likec4-image)
+- CLI API of app `vanadium` — modified: a skill `ddd`, internal to Vanadium, carries the Simplified DDD and finds the domains of a project (ddd-definitions, domain-discovery); the `boundaries` skill places the image first and the LikeC4 source at the end (figure-render)
+- CLI API of module `go` — modified: a command renders the LikeC4 blocks of a Markdown document to image files next to it and links them; rendering is optional, without Node the document keeps only the LikeC4 source (figure-render)
 
 ```
 vanadium likec4 render <document.md>   0 images written, or none without Node | 1 usage | 3 a block LikeC4 rejects
@@ -71,11 +71,10 @@ vanadium likec4 render <document.md>   0 images written, or none without Node | 
 
 ## To do
 
-- ddd-definitions — The Simplified DDD words written in the skill `ddd`, carried by the plugin for every project — not-ready
-  - Hand-off: the definitions live in the skill `ddd`, never read from the Vanadium repository nor its README (Ref: OQ-SIMPLIFIED_DDD-3).
-- domain-discovery — Internal skill `ddd` finding the starting domains and aggregates of a project, writing `domains.md` and `aggregates.md` — not-ready
-- likec4-image — Small executable, tuned by trials, rendering LikeC4 blocks to images in the Markdown, source kept at the end — not-ready
-- epic-writing — A markedly better writing of the epics, built on Simplified DDD — not-ready
+- [ddd-definitions](ddd-definitions/ddd-definitions.story.md) — The Simplified DDD words written in the skill `ddd`, carried by the plugin for every project — not-ready
+- [domain-discovery](domain-discovery/domain-discovery.story.md) — Internal skill `ddd` finding the starting domains and aggregates of a project, writing `domains.md` and `aggregates.md` — not-ready
+- [figure-render](figure-render/figure-render.story.md) — Small executable, tuned by trials, rendering LikeC4 blocks to images in the Markdown, source kept at the end — not-ready
+- [epic-writing](epic-writing/epic-writing.story.md) — A markedly better writing of the epics, built on Simplified DDD — not-ready
 
 ## Structuring decisions
 
