@@ -86,6 +86,9 @@ vanadium harness stop --fix <fix key> --motive <n> --detail "<text>"   new: stop
 - change the fix cycle paragraph in `docs/agents.md` — why: boss runs it to the end
 - change the boss paragraph in `README.md` — why: a fix entry is a boss target
 - change the paragraph "Fix cycle, for a delivered bug:" and §boss in `skills/routine/SKILL.md`, replacing text, never adding — why: the main session launches boss on a fix instead of running the cycle; the routine is at the injection limit
+- change the state schema and add `harness stop --fix` in `go/internal/harness/README.md` — why: a run state carries fix entries, and one entry can stop while the run goes on
+- change State and RunOver in `go/internal/harness/harness.archi.md` — why: the state and the end of a run account for fix entries
+- add `harness stop` and `harness write --target` in `go/cmd/vanadium/vanadium.archi.md` — why: the CLI gains the stop of one fix entry and the fix target of a write
 
 ## Dependencies
 
