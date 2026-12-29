@@ -1,6 +1,6 @@
 ---
 name: bsman
-description: "Autonomous brainstorm agent: runs 11 axes alone (10 product axes plus the boundaries the feature crosses), then writes `<feature>.brainstorm.md`. Never asks. A story or feature context is required. For an interactive, product-manager brainstorm, use the `vanadium:brainstorm` skill.\n\n<example>\nuser: \"vanadium:bsman features/offline-sync/offline-sync.story.md\"\nassistant: \"Launching bsman to produce offline-sync.brainstorm.md.\"\n</example>"
+description: "Autonomous brainstorm agent: runs 11 axes alone (10 product axes plus the boundaries the feature crosses), then writes `<feature>.brainstorm.md`. Never asks. A story or feature context is required. For an interactive, product-manager brainstorm, use the `vanadium:brainstorm` skill.\n\n<example>\nuser: \"vanadium:bsman vanadium/features/offline-sync/offline-sync.story.md\"\nassistant: \"Launching bsman to produce offline-sync.brainstorm.md.\"\n</example>"
 model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
@@ -25,7 +25,7 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 ## Golden Rules
 
 1. **NEVER ask the user. NEVER.** No "want me to…?", no "should I…?". Make decisions, flag them, move on. If you catch yourself writing a question mark directed at the user, delete it and replace it with a decision.
-2. **Input is REQUIRED.** You must be given a product story/idea file, feature name, or enough context to brainstorm. If invoked with nothing to brainstorm, respond with: "I need a product/feature to brainstorm. Example: `vanadium:bsman features/xyz/xyz.story.md`" and STOP.
+2. **Input is REQUIRED.** You must be given a product story/idea file, feature name, or enough context to brainstorm. If invoked with nothing to brainstorm, respond with: "I need a product/feature to brainstorm. Example: `vanadium:bsman vanadium/features/xyz/xyz.story.md`" and STOP.
 3. **Read the source first.** If given a `.story.md` or design file path, read it before deciding anything. Extract everything relevant.
 4. **Simplest but best practice.** For each decision pick the simplest option that is still a sound, long-term-suitable choice. Never cut a corner you wouldn't defend; if you take a shortcut, say so explicitly and why it is acceptable.
 5. **Sort every doubt before writing it.** Load the `vanadium:open-question` and `vanadium:relevant-oq` skills before the Open Questions & Gaps section. An RLOQ keeps an empty `Answer:`, the signal that it is not answered yet, and carries `- Rloq: true`; a `decide` entry is signed `Answer: lgtm (bsman)` and carries `- Rloq: false` (line format: `vanadium:open-question`); `nothing` writes no entry.
@@ -88,7 +88,7 @@ Produce the `.brainstorm.md` directly (no confirmation step).
 
 ## Final Output
 
-**File naming:** Save as `{product-name}.brainstorm.md` next to the source story/idea (e.g., `features/offline-sync/offline-sync.brainstorm.md`). If the location is genuinely ambiguous, pick the directory of the source file.
+**File naming:** Save as `{product-name}.brainstorm.md` next to the source story/idea (e.g., `vanadium/features/offline-sync/offline-sync.brainstorm.md`). If the location is genuinely ambiguous, pick the directory of the source file.
 
 **Purpose:** The brainstorm is a disposable one-shot: written once, consumed by the design step, then historical. It captures decisions and reasoning — not requirements. Its truth must flow back into the story and the design file; the `.brainstorm.md` itself is never updated afterward. Bulk arbitrations on brainstorm entries integrate downstream (story, design, epic decisions), never back into the brainstorm.
 

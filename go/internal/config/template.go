@@ -34,9 +34,12 @@ func Template(harnessDefaults []Value) string {
 	return b.String()
 }
 
-// Init creates <root>/vanadium.yaml exclusively and returns its path; ErrExists writes nothing.
+// Init creates <root>/vanadium/ when absent, then <root>/vanadium/vanadium.yaml exclusively, and returns its path; ErrExists writes nothing, a failed write removes the file, never the folder.
 func Init(root, content string) (string, error) {
-	path := filepath.Join(root, File)
+	path := Path(root)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if errors.Is(err, os.ErrExist) {
 		return path, ErrExists

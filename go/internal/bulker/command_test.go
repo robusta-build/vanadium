@@ -62,13 +62,13 @@ func TestUsageErrorsPrintTheErrorThenTheUsageOnStderrAndExit1(t *testing.T) {
 
 func TestUnknownTargetIsAUsageRefusalWithItsWarningOnStderr(t *testing.T) {
 	root := newProject(t)
-	prose := runCLI(root, "features/nope", "--markdown")
+	prose := runCLI(root, "vanadium/features/nope", "--markdown")
 	if prose.code != 1 {
 		t.Errorf("exit %d", prose.code)
 	}
 	eq(t, "stdout", prose.out, golden(t, "cli", "not-found.out"))
 	eq(t, "stderr", prose.err, golden(t, "cli", "not-found.err"))
-	asJSON := runCLI(root, "features/nope", "--markdown", "--json")
+	asJSON := runCLI(root, "vanadium/features/nope", "--markdown", "--json")
 	eq(t, "json", asJSON.out, golden(t, "cli", "not-found.json"))
 	eq(t, "json stderr", asJSON.err, "")
 	if asJSON.code != 1 {
@@ -78,7 +78,7 @@ func TestUnknownTargetIsAUsageRefusalWithItsWarningOnStderr(t *testing.T) {
 
 func TestRefreshIsAHiddenAliasOfTheGathering(t *testing.T) {
 	root := newProject(t)
-	dir := filepath.Join(root, "features", "x")
+	dir := filepath.Join(root, "vanadium", "features", "x")
 	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Answer:\n")
 	plain := runCLI(root, dir, "--markdown", "--json", "--dry-run")
 	alias := runCLI(root, "refresh", dir, "--markdown", "--json", "--dry-run")
@@ -90,7 +90,7 @@ func TestRefreshIsAHiddenAliasOfTheGathering(t *testing.T) {
 
 func TestFlagsMayComeAnywhere(t *testing.T) {
 	root := newProject(t)
-	dir := filepath.Join(root, "features", "x")
+	dir := filepath.Join(root, "vanadium", "features", "x")
 	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Answer:\n")
 	a := runCLI(root, "--dry-run", "resolve", "--json", dir)
 	b := runCLI(root, "resolve", dir, "--json", "--dry-run")
@@ -102,7 +102,7 @@ func TestFlagsMayComeAnywhere(t *testing.T) {
 
 func TestProseReportNamesInvocationAndDryRun(t *testing.T) {
 	root := newProject(t)
-	dir := filepath.Join(root, "features", "x")
+	dir := filepath.Join(root, "vanadium", "features", "x")
 	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Answer:\n")
 	got := runCLI(root, "resolve", dir, "--dry-run")
 	want := "bulker resolve --dry-run — " + dir + "\n" +

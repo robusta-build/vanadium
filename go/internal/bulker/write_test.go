@@ -16,7 +16,7 @@ func ioProject(t *testing.T) (root, dir string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir = filepath.Join(root, "features", "feat")
+	dir = filepath.Join(root, "vanadium", "features", "feat")
 	for path, content := range map[string]string{filepath.Join(root, "CLAUDE.md"): "x\n", filepath.Join(dir, "feat.story.md"): ioSection} {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)

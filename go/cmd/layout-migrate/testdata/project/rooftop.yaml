@@ -1,0 +1,9 @@
+# Rooftop project
+name: atelier
+features: ./features/   # stories
+context:
+  # the glossary
+  ubiquitousLanguage: "ubiquitous-language.md"
+  tone: plain
+deploy:
+  ubiquitousLanguage: ubiquitous-language.md

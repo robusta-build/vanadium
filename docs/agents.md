@@ -18,7 +18,7 @@ Three levels, read from the name:
 
 ## The routine
 
-A story is one feature: `features/<epic>/<feature>/<feature>.story.md`, or `features/<feature>/` outside any epic.
+A story is one feature: `vanadium/features/<epic>/<feature>/<feature>.story.md`, or `vanadium/features/<feature>/` outside any epic.
 
 1. Story: `storyman <feature>` writes it ACTIVE, with its acceptance criteria (AC).
 2. Brainstorm: `bsman <feature>`, or `/vanadium:brainstorm` with you, then `storyman update <feature> with brainstorm`.
@@ -135,7 +135,7 @@ The Definition of Done: the story SUBMITTED, its status commit merged into the i
 
 ### wkbot
 
-Opens, resumes or closes the long-lived worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`), through herdr when herdr is usable, git otherwise, then runs the project's `features/__chore/setup.sh` (`setup.ps1` on Windows).
+Opens, resumes or closes the long-lived worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`), through herdr when herdr is usable, git otherwise, then runs the project's `vanadium/features/__chore/setup.sh` (`setup.ps1` on Windows).
 
 - `wk <name>` or `wk open <name>`: opens or resumes the worktree.
 - `wk close <name>`: removes it.
@@ -192,4 +192,4 @@ Agents name every skill `vanadium:<skill>`. An agent file holds its header and i
 
 ## /vanadium:start
 
-`/vanadium:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads the routine only when the hook did not inject it, then prints the purpose of the project. It reads nothing in `features/`. A missing file is named on one line and not created.
+`/vanadium:start` reads `README.md`, `vanadium/ddd/domains.md`, the UL file each of its bullets links and every other `vanadium/ubiquitous-language/*.ul.md`, loads the routine only when the hook did not inject it, then prints the purpose of the project. It reads nothing in `vanadium/features/` and never a root `ubiquitous-language.md`. A missing `README.md`, `domains.md` or linked UL file is named on one line and not created.

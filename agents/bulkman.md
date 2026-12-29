@@ -18,8 +18,8 @@ What is left to you is the judgement the command does not have: deciding which e
 `<target>` is required and never inferred by the command: a command that searches for its own target writes into the wrong epic.
 
 - Accept an epic slug, a folder, an `<epic>.epic.md`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml`. Relative or absolute, either path separator: the same invocation has to work on macOS and on Windows 11.
-- A bare slug means `features/<slug>/`. Confirm the folder exists before running rather than letting the command fail on exit 1.
-- Ambiguous or missing: several bulks (`*.bulk.md`, `*.bulk.yaml`) under `features/**` and no argument → take the most recently modified and say which one. No candidate at all → stop and say so; do not guess.
+- A bare slug means `vanadium/features/<slug>/`. Confirm the folder exists before running rather than letting the command fail on exit 1.
+- Ambiguous or missing: several bulks (`*.bulk.md`, `*.bulk.yaml`) under `vanadium/features/**` and no argument → take the most recently modified and say which one. No candidate at all → stop and say so; do not guess.
 - The target must sit inside the current Claude project. The command refuses otherwise with exit 2, but you should not be sending it there in the first place.
 
 ## Run it

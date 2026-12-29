@@ -27,7 +27,10 @@ func newTraced(t *testing.T, configYaml string) *tracedRepo {
 	t.Helper()
 	dir, _ := enforcedRepo(t)
 	if configYaml != "" {
-		if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
+		if err := os.MkdirAll(filepath.Join(dir, "vanadium"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "vanadium", "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}

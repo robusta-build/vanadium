@@ -1,0 +1,9 @@
+# Rooftop project
+name: atelier
+features: ./vanadium/features/   # stories
+context:
+  # the glossary
+  ubiquitousLanguage: "vanadium/ubiquitous-language/atelier.ul.md"
+  tone: plain
+deploy:
+  ubiquitousLanguage: ubiquitous-language.md

@@ -15,7 +15,7 @@ Paths: `${CLAUDE_PLUGIN_ROOT}` is the root of the plugin. A file of the skill `v
 
 **CRITICAL: A feature name is REQUIRED.** `boss` alone answers `I need a feature name : story or epic` (pmf excepted, §pmf). A missing story is created only with `new`: `boss new story site-modifications` calls storyman.
 
-REJECT: `boss modifie mon site`. ACCEPT: `boss ./features/xyz/landing-page.story.md until brainstorm, donne moi les OQs pertinentes`
+REJECT: `boss modifie mon site`. ACCEPT: `boss ./vanadium/features/xyz/landing-page.story.md until brainstorm, donne moi les OQs pertinentes`
 
 **CRITICAL: start on a clean tree, commit after each step on the current branch.** The pipeline runs to SUBMITTED, included, unless a stop of §Pipeline Overview applies. Never call donebot.
 
@@ -102,7 +102,7 @@ Each behaviour reads the setting of `harness read` that commands it, never the m
 
 ## Phase 1: Pre-flight
 
-1. Run from the project root (it holds `features/` or `CLAUDE.md`); never leave pwd.
+1. Run from the project root (it holds `vanadium/` or `CLAUDE.md`); never leave pwd.
 2. After Target (Phase 2, read only: in pmf, the Pick of the epic), before `harness write` and Pick of stories: `harness check clean --target <target paths>`, the paths Target resolved. `new story <name>`: the named epic, else no `--target` and no resolve. Vanadium documents of the target are tolerated; the resolve commits them.
    - exit 0: the run goes on.
    - exit 1, a stdout line `unsafe <reason>`: `boss refused: <reason>, finish or abort it, then relaunch.`
@@ -117,8 +117,8 @@ The files are the only state: the same request run twice resumes where the first
 
 Target:
 
-- a name resolves to a story, `features/**/<name>/<name>.story.md`, or to an epic, a directory `features/**/<name>/` holding a `*.epic.md`; `__done/`, `__cancelled/`, `__future/` and `__chore/` are excluded; a path is read as is;
-- `new story <name>`, in a full run only, is created in Phase 3, inside the epic directory when an epic is named, in `features/<name>/` otherwise;
+- a name resolves to a story, `vanadium/features/**/<name>/<name>.story.md`, or to an epic, a directory `vanadium/features/**/<name>/` holding a `*.epic.md`; `__done/`, `__cancelled/`, `__future/` and `__chore/` are excluded; a path is read as is;
+- `new story <name>`, in a full run only, is created in Phase 3, inside the epic directory when an epic is named, in `vanadium/features/<name>/` otherwise;
 - an epic target works its stories; several named stories of one epic are not one;
 - the epic of a story is the folder above it holding a `*.epic.md`, whatever the current branch, never the branch name. A story whose `epic` key names an epic no folder above it holds: `boss stopped: <story> names epic <epic>, not found above it; pass the epic path.`, nothing written;
 - refusals write nothing and the reply gives the accepted form (§Input):
@@ -131,7 +131,7 @@ Target:
 Pick, read in the story files and in `harness read` (atw, pmf), never written:
 
 - the stories of an epic are the lines of its To do (`## À faire` / `## To do`), in order: a link gives the story path, a line without link gives the slug at its head, a legacy `story to write` line too. The status word of a line is never read: the story file gives it. A slug without a story file is launched by Phase 3 only;
-- a story is submitted when SUBMITTED, LANDED or DONE, or under `__done/`; slugs resolve in `features/`, then `__done/`;
+- a story is submitted when SUBMITTED, LANDED or DONE, or under `__done/`; slugs resolve in `vanadium/features/`, then `__done/`;
 - the next story is the first one that is ACTIVE, `running` in `harness read`, and whose every `dependsOn` is submitted. It never waits on a story it does not depend on. A dependency not submitted, DRAFT or stopped, blocks;
 - the run ends when no story is left to pick: not a motive.
 
@@ -158,7 +158,7 @@ Boss runs `bulker` itself and writes no bulk. The resolve answers no empty entry
 
 Current epic, in order (the other sections cite this definition):
 
-1. Git: the epic folder (a directory `features/**/<epic>/` holding a `*.epic.md`) touched by the most recent commit touching an epic folder. A folder under `__done/`, `__cancelled/` or an excluded directory (Phase 2 Target), or a commit touching two, gives none. No state file, no branch read.
+1. Git: the epic folder (a directory `vanadium/features/**/<epic>/` holding a `*.epic.md`) touched by the most recent commit touching an epic folder. A folder under `__done/`, `__cancelled/` or an excluded directory (Phase 2 Target), or a commit touching two, gives none. No state file, no branch read.
 2. The main agent passes `Epic: <epic>` from the recent conversation; boss as the session's main agent applies this rule itself.
 3. None: boss refuses and asks for the epic in the reply (`boss resolve <epic>`, or `Epic: <epic>` with the source); no question tool.
 
@@ -381,7 +381,7 @@ Without pmf, or after `pmf off`, `boss` alone gets `I need a feature name : stor
 
 Pick, read only, one epic per run:
 
-- the epics are the `features/**/*.epic.md` outside `__done/`, `__cancelled/`, `__future/` and `__chore/`; one is done when it lies under `__done/` or its To do lists no item;
+- the epics are the `vanadium/features/**/*.epic.md` outside `__done/`, `__cancelled/`, `__future/` and `__chore/`; one is done when it lies under `__done/` or its To do lists no item;
 - each item of its `dependsOn`, an epic id or a story slug, resolves as `vanadium:epicman` §Dependencies says; an item not found or ambiguous reads blocked;
 - an epic is unblocked when it is not done, lies on no `dependsOn` cycle, and every item is satisfied: an epic id and a story of the same epic must both hold;
 - a cycle runs through epic items and through the edges of story items; an epic waiting for a story of itself is a cycle on itself alone;

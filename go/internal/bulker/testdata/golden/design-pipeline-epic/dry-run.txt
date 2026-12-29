@@ -1,5 +1,5 @@
-bulker --dry-run — <ROOT>/features/design-pipeline-epic
-bulk: written (<ROOT>/features/design-pipeline-epic/design-pipeline.bulk.md)
+bulker --dry-run — <ROOT>/vanadium/features/design-pipeline-epic
+bulk: written (<ROOT>/vanadium/features/design-pipeline-epic/design-pipeline.bulk.md)
 Pending:
   - (keyless) Open Question 3 : Où définir le glossaire UL quand le projet cible n'a pas de README adapté ? — design-pipeline.epic.md
   - (keyless) Open Question 4 : Qui attribue le numéro `BR-<INFIX>-n` ? — design-pipeline.epic.md

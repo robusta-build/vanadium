@@ -1,4 +1,4 @@
-// Stories of a run — the target resolution, the story statuses and the sync of the run with features/.
+// Stories of a run — the target resolution, the story statuses and the sync of the run with vanadium/features/.
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-02, R-DROPBATCHES-03, R-DROPBATCHES-05, R-DROPBATCHES-06, R-DROPBATCHES-07
@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/robusta-build/vanadium/go/internal/config"
 	"github.com/robusta-build/vanadium/go/internal/frontmatter"
 )
 
@@ -80,7 +81,7 @@ func excluded(name string) bool {
 	return false
 }
 
-// storyFile is one story file found under features/.
+// storyFile is one story file found under vanadium/features/.
 type storyFile struct {
 	slug     string
 	path     string
@@ -125,12 +126,10 @@ func underFolder(top, path, folder string) bool {
 	return false
 }
 
-func featuresDir(root string) string { return filepath.Join(root, "features") }
-
 // resolveTarget reads the slug as a story, an epic, or both; neither is a *FieldError.
 func resolveTarget(root, slug string) (kind targetKind, epicDir string, err error) {
 	isStory := false
-	for _, f := range scanStories(featuresDir(root), false) {
+	for _, f := range scanStories(config.FeaturesDir(root), false) {
 		if f.slug == slug {
 			isStory = true
 		}
@@ -147,10 +146,10 @@ func resolveTarget(root, slug string) (kind targetKind, epicDir string, err erro
 	return 0, "", &FieldError{"target", "no story or epic " + slug}
 }
 
-// epicFolders lists the directories features/**/<slug>/ holding an `*.epic.md`, the excluded folders aside.
+// epicFolders lists the directories vanadium/features/**/<slug>/ holding an `*.epic.md`, the excluded folders aside.
 func epicFolders(root, slug string) []string {
 	var found []string
-	top := featuresDir(root)
+	top := config.FeaturesDir(root)
 	_ = filepath.WalkDir(top, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || !d.IsDir() {
 			return nil
@@ -233,12 +232,12 @@ func deliveredStatus(status string) bool {
 
 func startable(status string) bool { return status == "ACTIVE" || status == "READY" }
 
-// storyIndex resolves slugs against features/, __done and __future included.
+// storyIndex resolves slugs against vanadium/features/, __done and __future included.
 type storyIndex struct{ byslug map[string][]storyFile }
 
 func indexStories(root string) storyIndex {
 	idx := storyIndex{byslug: map[string][]storyFile{}}
-	for _, f := range scanStories(featuresDir(root), true) {
+	for _, f := range scanStories(config.FeaturesDir(root), true) {
 		idx.byslug[f.slug] = append(idx.byslug[f.slug], f)
 	}
 	return idx
@@ -273,7 +272,7 @@ func (idx storyIndex) delivered(slug string) bool {
 // listRunStories is the first listing of a target: the story itself, or every ACTIVE or READY story of the epic.
 func listRunStories(root, target string, kind targetKind, epicDir string) []storyFile {
 	if kind == storyTarget {
-		for _, f := range scanStories(featuresDir(root), false) {
+		for _, f := range scanStories(config.FeaturesDir(root), false) {
 			if f.slug == target {
 				return []storyFile{f}
 			}

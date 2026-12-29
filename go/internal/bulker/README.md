@@ -48,7 +48,7 @@ The project boundary is the nearest ancestor of the working directory carrying a
 
 ### Infix
 
-The infix of a document is read from its frontmatter key `infix`, when the frontmatter parses and the value follows the rule of package `internal/infix` (ubiquitous-language.md §Identifiers). A value outside the rule is one warning and does not stop the run; a frontmatter that does not parse is reported the same way. Otherwise the infix comes from the bold marker `**Infix :**`, then from the keys of its entries; a key whose infix is outside the rule is no key (`OQ-ABCD-1` stays an ordinary line).
+The infix of a document is read from its frontmatter key `infix`, when the frontmatter parses and the value follows the rule of package `internal/infix` (`skills/routine/references/ubiquitous-language.md` §Identifiers). A value outside the rule is one warning and does not stop the run; a frontmatter that does not parse is reported the same way. Otherwise the infix comes from the bold marker `**Infix :**`, then from the keys of its entries; a key whose infix is outside the rule is no key (`OQ-ABCD-1` stays an ordinary line).
 
 ### Entries
 

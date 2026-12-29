@@ -29,7 +29,10 @@ func newAuditEnv(t *testing.T, configYaml string) *auditEnv {
 	}
 	e := &auditEnv{t, project, filepath.Join(t.TempDir(), "data")}
 	if configYaml != "" {
-		if err := os.WriteFile(filepath.Join(project, "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
+		if err := os.MkdirAll(filepath.Join(project, "vanadium"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(project, "vanadium", "vanadium.yaml"), []byte(configYaml), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -133,7 +136,8 @@ func TestAuditTurnedOnBetweenTwoEvents(t *testing.T) {
 	if len(e.lines()) != 0 {
 		t.Fatal("line while off")
 	}
-	_ = os.WriteFile(filepath.Join(e.project, "vanadium.yaml"), []byte("audit: true\n"), 0o644)
+	_ = os.MkdirAll(filepath.Join(e.project, "vanadium"), 0o755)
+	_ = os.WriteFile(filepath.Join(e.project, "vanadium", "vanadium.yaml"), []byte("audit: true\n"), 0o644)
 	e.fire(map[string]any{"hook_event_name": "Stop"})
 	if len(e.lines()) != 1 {
 		t.Fatal("no line once on")
@@ -200,14 +204,14 @@ func TestAuditRelaunch(t *testing.T) {
 
 func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
-	story := filepath.Join(e.project, "features", "login")
+	story := filepath.Join(e.project, "vanadium", "features", "login")
 	_ = os.MkdirAll(story, 0o755)
-	_ = os.MkdirAll(filepath.Join(e.project, "features", "e-1"), 0o755)
+	_ = os.MkdirAll(filepath.Join(e.project, "vanadium", "features", "e-1"), 0o755)
 	cases := []struct{ agent, prompt, verb, target any }{
 		{"vanadium:storyman", "Mode: atw\nvanadium:storyman submit login", "submit", "login"},
 		{"vanadium:storyman", "vanadium:storyman land login", "submit", "login"},
 		{"vanadium:epicman", "vanadium:epicman refresh e-1", "create", "e-1"},
-		{"vanadium:designman", "vanadium:designman features/login/login.story.md", "create", "features/login/login.story.md"},
+		{"vanadium:designman", "vanadium:designman vanadium/features/login/login.story.md", "create", "vanadium/features/login/login.story.md"},
 		{"Explore", "look around", nil, nil},
 		{"Explore", "Explore the auth module", nil, nil},
 		{"codeman", "Implement it with codeman.", nil, nil},
@@ -249,7 +253,9 @@ func TestAuditMessage(t *testing.T) {
 }
 
 func TestAuditWriteOfAVanadiumDocumentByTheMainAgent(t *testing.T) {
-	doc := func(e *auditEnv) string { return filepath.Join(e.project, "features", "login", "login.story.md") }
+	doc := func(e *auditEnv) string {
+		return filepath.Join(e.project, "vanadium", "features", "login", "login.story.md")
+	}
 	cases := map[string]struct {
 		old, new string
 		want     string
@@ -340,15 +346,15 @@ func TestAuditBulker(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
 	cases := []struct{ command, mode, target string }{
 		{"vanadium bulker my-epic", "gather", "my-epic"},
-		{"vanadium bulker resolve features/my-epic", "resolve", "my-epic"},
-		{"vanadium bulker refresh features/my-epic/my-epic.epic.md", "gather", "my-epic"},
-		{"${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker resolve features/e/e.bulk.md", "resolve", "e"},
+		{"vanadium bulker resolve vanadium/features/my-epic", "resolve", "my-epic"},
+		{"vanadium bulker refresh vanadium/features/my-epic/my-epic.epic.md", "gather", "my-epic"},
+		{"${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker resolve vanadium/features/e/e.bulk.md", "resolve", "e"},
 		{"vanadium bulker resolve my-epic.bulk.md", "resolve", "shop"},
 		{"vanadium bulker --dry-run e", "", ""},
 		{"vanadium bulker --help", "", ""},
 		{"vanadium bulker", "", ""},
 		{"/opt/tools/Vanadium.exe bulker my-epic", "gather", "my-epic"},
-		{"/old/plugin/go/bin/" + formernames.Abbrev() + " bulker resolve features/e/e.bulk.md", "", ""},
+		{"/old/plugin/go/bin/" + formernames.Abbrev() + " bulker resolve vanadium/features/e/e.bulk.md", "", ""},
 		{formernames.Abbrev() + " bulker my-epic", "", ""},
 	}
 	for _, c := range cases {
@@ -380,7 +386,7 @@ func TestAFormerFileAloneTurnsNoAuditOn(t *testing.T) {
 
 func TestAuditBulkerBareFileNameTakesTheFolderOfTheCd(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
-	dir := filepath.Join(e.project, "features", "e")
+	dir := filepath.Join(e.project, "vanadium", "features", "e")
 	_ = os.MkdirAll(dir, 0o755)
 	e.fire(bashEv("cd " + dir + " && vanadium bulker resolve e.bulk.md"))
 	if l := e.one(); l["target"] != "e" || l["agent"] != "resolve" {
@@ -429,5 +435,31 @@ func TestAuditProjectOfAWorktreeIsItsOwnRoot(t *testing.T) {
 	e.fire(map[string]any{"hook_event_name": "Stop", "cwd": sub})
 	if l := e.one(); l["project"] != e.project {
 		t.Fatalf("%v", l)
+	}
+}
+
+func TestARootFileOfTheFormerLayoutTurnsNoAuditOn(t *testing.T) {
+	e := newAuditEnv(t, "")
+	if err := os.WriteFile(filepath.Join(e.project, "vanadium.yaml"), []byte("audit: true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e.fire(bashEv("git commit -m x"))
+	if ls := e.lines(); len(ls) != 0 {
+		t.Fatalf("journaled: %v", ls)
+	}
+}
+
+func TestAuditFindsAFeatureOnlyUnderVanadiumFeaturesFormerLayout(t *testing.T) {
+	e := newAuditEnv(t, "audit: true\n")
+	_ = os.MkdirAll(filepath.Join(e.project, "vanadium", "features", "e", "login"), 0o755)
+	_ = os.MkdirAll(filepath.Join(e.project, "features", "rootonly"), 0o755)
+	e.fire(toolEv("Agent", map[string]any{"subagent_type": "vanadium:storyman", "prompt": "vanadium:storyman update login"}))
+	if l := e.one(); l["feature"] != "login" {
+		t.Errorf("nested: %v", l)
+	}
+	e.data = filepath.Join(t.TempDir(), "d")
+	e.fire(toolEv("Agent", map[string]any{"subagent_type": "vanadium:storyman", "prompt": "vanadium:storyman update rootonly"}))
+	if l := e.one(); l["feature"] != nil {
+		t.Errorf("root features/ read: %v", l)
 	}
 }

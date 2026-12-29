@@ -23,6 +23,7 @@ The Go sources of the plugin executable `vanadium` (module `github.com/robusta-b
 - package `cmd/vanadium` — the executable; registers `version`, which prints `vanadium <os>/<arch> <sources prefix>`, `frontmatter`, run by package `internal/frontmattercmd`, `hook`, run by package `internal/hook`, `bulker`, run by package `internal/bulker`, and `harness`, run by `harness.go` over package `internal/harness`
 - package `cmd/launch` — the Windows entry `vanadium.exe`; starts the executable of the declared architecture next to itself
 - package `cmd/build` — maintainer tooling, `build` and `check`; nothing calls it at run time
+- package `cmd/layout-migrate` — throwaway maintainer tool: moves one project into the `vanadium/` layout, run with `go run`, never built into `bin/`; deleted after projects-migration
 - package `internal/cli` — subcommand dispatch
 - package `internal/hook` — the hook command, dispatched on `hook_event_name`: on `SessionStart`, the body of `routine` as session context and the free-version reminder, one JSON line on stdout; on `Stop`, `SubagentStop` and `PreToolUse`, the ATW guards, which read the state file through package `internal/harness`; on `SubagentStart`, `SubagentStop` and `PreToolUse`, the run report guards, which time each sub-agent run and require its report through the `ReportStore` of package `internal/harness`
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into the YAML form `<epic>.bulk.yaml` or the Markdown form `<epic>.bulk.md`, converts one form into the other and copies the filled Answers back to their sources; reads the infix of a document from its frontmatter
@@ -178,8 +179,8 @@ type LaunchOutcome string // Fresh, Resumed, Reset, Replaced
 type Launch struct { Outcome LaunchOutcome; OldTarget string }
 type StateStore interface {
     Read() (State, error)
-    Launch(req LaunchRequest) (Launch, error) // the target is a story or an epic of features/
-    Sync() (State, error) // re-reads the stories of the target from features/ under the lock
+    Launch(req LaunchRequest) (Launch, error) // the target is a story or an epic of vanadium/features/
+    Sync() (State, error) // re-reads the stories of the target from vanadium/features/ under the lock
     StopStory(story string, stop Stop) error // motive 4 or 7; the transitive dependants become skipped
     Deliver(branch string) error // sets Delivery.Branch; *FieldError for an empty name, develop or main
     Stop(stop Stop) error

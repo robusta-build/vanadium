@@ -11,7 +11,10 @@ import (
 
 func writeConfig(t *testing.T, dir, content string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte(content), 0o644); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "vanadium"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "vanadium", "vanadium.yaml"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -110,5 +113,25 @@ func TestReplayBudgetOrder(t *testing.T) {
 	writeConfig(t, dir, "replay: {budget: -1}\n")
 	if _, err := replayBudget(ReplayInput{}, src); err == nil {
 		t.Fatal("invalid file accepted")
+	}
+}
+
+func TestReplayBudgetIgnoresARootFileOfTheFormerLayout(t *testing.T) {
+	dir := newRepo(t)
+	if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte("replay: {budget: 7}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := replayBudget(ReplayInput{}, replaySource{top: dir}); err != nil || b != 25 {
+		t.Fatalf("%v %v", b, err)
+	}
+}
+
+func TestLaunchIgnoresARootFileOfTheFormerLayout(t *testing.T) {
+	s, dir := openRepo(t)
+	if err := os.WriteFile(filepath.Join(dir, "vanadium.yaml"), []byte("budgets: {fixRounds: -1}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if l := launch(t, s, ATW, "B1", false); l.Outcome != Fresh {
+		t.Fatalf("got %+v", l)
 	}
 }

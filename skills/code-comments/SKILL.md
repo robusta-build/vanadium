@@ -17,7 +17,7 @@ Each package has one entry file carrying its API: `index.ts`, `package-info.java
 /**
  * Package scale — stretches a raw rating onto 0-20.
  *
- * Design: ./features/trwg-epic/rating-scale/rating-scale.design.md
+ * Design: ./vanadium/features/trwg-epic/rating-scale/rating-scale.design.md
  * Requirements: R-RATINGSCALE-01, R-RATINGSCALE-02, R-RATINGSCALE-21
  */
 ```

@@ -320,7 +320,7 @@ func TestLineEndConversionIsNotMovement(t *testing.T) {
 
 func TestStoryInASubdirectoryOfTheRepository(t *testing.T) {
 	dir := repoDir(t)
-	sub := filepath.Join(dir, "features", "f")
+	sub := filepath.Join(dir, "vanadium", "features", "f")
 	if err := os.MkdirAll(sub, 0o755); err != nil {
 		t.Fatal(err)
 	}

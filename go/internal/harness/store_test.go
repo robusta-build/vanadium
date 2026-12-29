@@ -57,7 +57,7 @@ func seededLaunch(t *testing.T, s StateStore, req LaunchRequest) (Launch, error)
 	t.Helper()
 	root := s.(*store).root
 	if req.Target == "e" {
-		if _, err := os.Stat(filepath.Join(root, "features", "e")); err != nil {
+		if _, err := os.Stat(filepath.Join(root, "vanadium", "features", "e")); err != nil {
 			putEpic(t, root, "e")
 		}
 	} else if _, _, err := resolveTarget(root, req.Target); err != nil {
@@ -102,7 +102,7 @@ func TestFreshLaunchWritesTheFileAtTheRootAndIgnoresIt(t *testing.T) {
 	if git(t, dir, "check-ignore", StateFile, StateFile+".lock", StateFile+".tmp") == "" {
 		t.Error("not ignored")
 	}
-	if git(t, dir, "status", "--porcelain", "--", ".", ":!features") != "" {
+	if git(t, dir, "status", "--porcelain", "--", ".", ":!vanadium") != "" {
 		t.Error("worktree not clean")
 	}
 	_ = s

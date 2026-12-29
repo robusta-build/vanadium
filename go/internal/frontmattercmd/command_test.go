@@ -58,30 +58,30 @@ func TestNameIsFrontmatter(t *testing.T) {
 }
 
 func TestUsageErrorsExit1WithNothingOnStdout(t *testing.T) {
-	root := project(t, map[string]string{"features/a.story.md": legacyStory, "file.txt": "x"})
+	root := project(t, map[string]string{"vanadium/features/a.story.md": legacyStory, "file.txt": "x"})
 	for _, args := range [][]string{
 		nil,
-		{"frobnicate", "features"},
+		{"frobnicate", "vanadium/features"},
 		{"migrate"},
-		{"migrate", "features", "features"},
-		{"migrate", "features", "--nope"},
-		{"check", "features", "--dry-run"},
+		{"migrate", "vanadium/features", "vanadium/features"},
+		{"migrate", "vanadium/features", "--nope"},
+		{"check", "vanadium/features", "--dry-run"},
 		{"migrate", "missing"},
 		{"migrate", "file.txt"},
-		{"check", "features/a.story.md"},
+		{"check", "vanadium/features/a.story.md"},
 	} {
 		code, out, errOut := run(t, root, args...)
 		if code != 1 || out != "" || errOut == "" {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
-	if got := read(t, root, "features/a.story.md"); got != legacyStory {
+	if got := read(t, root, "vanadium/features/a.story.md"); got != legacyStory {
 		t.Error("a file changed")
 	}
 }
 
 func TestTargetOutsideTheProjectExits2BeforeReading(t *testing.T) {
-	root := project(t, map[string]string{"features/a.story.md": legacyStory})
+	root := project(t, map[string]string{"vanadium/features/a.story.md": legacyStory})
 	outside := project(t, map[string]string{"x.story.md": legacyStory})
 	nested := filepath.Join(root, "sub")
 	if err := os.MkdirAll(nested, 0o755); err != nil {
@@ -129,28 +129,28 @@ func TestSymlinkedTargetLeavingTheProjectExits2(t *testing.T) {
 
 func TestMigrateWalksTheTreeAndSkipsTheRest(t *testing.T) {
 	files := map[string]string{
-		"features/a/a.story.md":            legacyStory,
-		"features/a/__done/d.story.md":     legacyStory,
-		"features/a/__future/f.story.md":   legacyStory,
-		"features/a/_done/x.story.md":      legacyStory,
-		"features/__chore/c.story.md":      legacyStory,
-		"features/node_modules/n.story.md": legacyStory,
-		"features/dist/n.story.md":         legacyStory,
-		"features/.hidden/h.story.md":      legacyStory,
-		"features/a/.dot.story.md":         legacyStory,
-		"features/a/a.bulk.md":             legacyStory,
-		"features/a/a.prd.md":              legacyStory,
-		"features/a/a.epic.md":             "# E\n**Epic :** a\n**Infix :** A\n**Version :** MVP\n**Last update :** 2026-11-28\n",
-		"features/a/a.brainstorm.md":       "# B\n**Date :** 2026-11-28\n**Infix :** A\n",
-		"features/a/a.fix.md":              "# F\n**Owner :** me\n**Infix :** A\n**Status :** OPEN\n**Dernière mise à jour :** 2026-11-28\n",
-		"features/a/a.design.md":           "# D\n**Last update :** 2026-11-28\n**Feature :** a\n**Infix :** A\n**Status :** APPROVED (2026-08-08 — validated by the human)\n\n## G\n",
+		"vanadium/features/a/a.story.md":            legacyStory,
+		"vanadium/features/a/__done/d.story.md":     legacyStory,
+		"vanadium/features/a/__future/f.story.md":   legacyStory,
+		"vanadium/features/a/_done/x.story.md":      legacyStory,
+		"vanadium/features/__chore/c.story.md":      legacyStory,
+		"vanadium/features/node_modules/n.story.md": legacyStory,
+		"vanadium/features/dist/n.story.md":         legacyStory,
+		"vanadium/features/.hidden/h.story.md":      legacyStory,
+		"vanadium/features/a/.dot.story.md":         legacyStory,
+		"vanadium/features/a/a.bulk.md":             legacyStory,
+		"vanadium/features/a/a.prd.md":              legacyStory,
+		"vanadium/features/a/a.epic.md":             "# E\n**Epic :** a\n**Infix :** A\n**Version :** MVP\n**Last update :** 2026-11-28\n",
+		"vanadium/features/a/a.brainstorm.md":       "# B\n**Date :** 2026-11-28\n**Infix :** A\n",
+		"vanadium/features/a/a.fix.md":              "# F\n**Owner :** me\n**Infix :** A\n**Status :** OPEN\n**Dernière mise à jour :** 2026-11-28\n",
+		"vanadium/features/a/a.design.md":           "# D\n**Last update :** 2026-11-28\n**Feature :** a\n**Infix :** A\n**Status :** APPROVED (2026-08-08 — validated by the human)\n\n## G\n",
 	}
 	root := project(t, files)
-	code, out, errOut := run(t, root, "migrate", "features")
+	code, out, errOut := run(t, root, "migrate", "vanadium/features")
 	if code != 0 || errOut != "" {
 		t.Fatalf("%d %s", code, errOut)
 	}
-	for _, name := range []string{"features/a/a.story.md", "features/a/__done/d.story.md", "features/a/__future/f.story.md"} {
+	for _, name := range []string{"vanadium/features/a/a.story.md", "vanadium/features/a/__done/d.story.md", "vanadium/features/a/__future/f.story.md"} {
 		if got := read(t, root, name); got != migratedStory {
 			t.Errorf("%s: %q", name, got)
 		}
@@ -158,38 +158,38 @@ func TestMigrateWalksTheTreeAndSkipsTheRest(t *testing.T) {
 			t.Errorf("report misses %s:\n%s", name, out)
 		}
 	}
-	for _, name := range []string{"features/a/_done/x.story.md", "features/__chore/c.story.md", "features/node_modules/n.story.md", "features/dist/n.story.md", "features/.hidden/h.story.md", "features/a/.dot.story.md", "features/a/a.bulk.md", "features/a/a.prd.md"} {
+	for _, name := range []string{"vanadium/features/a/_done/x.story.md", "vanadium/features/__chore/c.story.md", "vanadium/features/node_modules/n.story.md", "vanadium/features/dist/n.story.md", "vanadium/features/.hidden/h.story.md", "vanadium/features/a/.dot.story.md", "vanadium/features/a/a.bulk.md", "vanadium/features/a/a.prd.md"} {
 		if read(t, root, name) != legacyStory {
 			t.Errorf("%s was touched", name)
 		}
 	}
-	if got := read(t, root, "features/a/a.design.md"); !strings.HasPrefix(got, "---\nvanadium: 0.0.0-dev\nfeature: a\ninfix: A\nstatus: APPROVED\nstatusDate: '2026-08-08'\n---\n# D\nStatus note: validated by the human\n") {
+	if got := read(t, root, "vanadium/features/a/a.design.md"); !strings.HasPrefix(got, "---\nvanadium: 0.0.0-dev\nfeature: a\ninfix: A\nstatus: APPROVED\nstatusDate: '2026-08-08'\n---\n# D\nStatus note: validated by the human\n") {
 		t.Errorf("%q", got)
 	}
 	if !strings.Contains(out, "7 written, 0 conflict, 0 unchanged\n") {
 		t.Errorf("summary:\n%s", out)
 	}
-	if code, out, _ := run(t, root, "migrate", "features"); code != 0 || strings.Contains(out, "written features") || !strings.Contains(out, "0 written, 0 conflict, 7 unchanged") {
+	if code, out, _ := run(t, root, "migrate", "vanadium/features"); code != 0 || strings.Contains(out, "written vanadium/features") || !strings.Contains(out, "0 written, 0 conflict, 7 unchanged") {
 		t.Errorf("second run: %d\n%s", code, out)
 	}
-	if code, out, _ := run(t, root, "check", "features"); code != 0 || out != "" {
+	if code, out, _ := run(t, root, "check", "vanadium/features"); code != 0 || out != "" {
 		t.Errorf("check: %d\n%s", code, out)
 	}
 }
 
 func TestMigrateTargetCanBeASubdirectoryGivenFromTheCurrentDirectory(t *testing.T) {
-	root := project(t, map[string]string{"features/a/a.story.md": legacyStory, "features/b/b.story.md": legacyStory})
-	if code, _, _ := run(t, filepath.Join(root, "features"), "migrate", "a"); code != 0 {
+	root := project(t, map[string]string{"vanadium/features/a/a.story.md": legacyStory, "vanadium/features/b/b.story.md": legacyStory})
+	if code, _, _ := run(t, filepath.Join(root, "vanadium", "features"), "migrate", "a"); code != 0 {
 		t.Fatal(code)
 	}
-	if read(t, root, "features/a/a.story.md") != migratedStory || read(t, root, "features/b/b.story.md") != legacyStory {
+	if read(t, root, "vanadium/features/a/a.story.md") != migratedStory || read(t, root, "vanadium/features/b/b.story.md") != legacyStory {
 		t.Error("wrong files written")
 	}
 }
 
 func TestFlagsStandBeforeOrAfterTheTarget(t *testing.T) {
-	root := project(t, map[string]string{"features/a.story.md": legacyStory})
-	if code, out, _ := run(t, root, "migrate", "--dry-run", "features"); code != 0 || !strings.Contains(out, "would write features/a.story.md") {
+	root := project(t, map[string]string{"vanadium/features/a.story.md": legacyStory})
+	if code, out, _ := run(t, root, "migrate", "--dry-run", "vanadium/features"); code != 0 || !strings.Contains(out, "would write vanadium/features/a.story.md") {
 		t.Errorf("%d %s", code, out)
 	}
 }

@@ -30,7 +30,7 @@ vanadium/
 
 Inventory of the plugin, `git grep` outside `features/` and `go/bin/`, 2026-12-29:
 
-- `features/`: 558 occurrences in 110 files. In `go/`, 136 `Design:` header comments, 324 lines of tests and testdata, 32 lines of code and package docs; three hard-coded joins (`harness/stories.go` `featuresDir`, `hook/audit.go` `featureFolders`, the bulker). Outside `go/`: agents 44 in 11 files (wkbot 13, donebot 11, boss 7), skills 7, evals 6, docs 4, commands 2, README 2.
+- `features/`: 558 occurrences in 110 files. In `go/`, 136 `Design:` header comments, 324 lines of tests and testdata, 32 lines of code and package docs; two hard-coded joins (`harness/stories.go` `featuresDir`, `hook/audit.go` `featureFolders`); the bulker reads the target it is given. Outside `go/`: agents 44 in 11 files (wkbot 13, donebot 11, boss 7), skills 7, evals 6, docs 4, commands 2, README 2.
 - `ubiquitous-language.md`: 22 occurrences in 14 files. Most name the plugin glossary `skills/routine/references/ubiquitous-language.md`, which stays; the project UL is read by `/vanadium:start`, written by docman, cited by `docs/CLAUDE.template.md`, the schematic and boundaries skills.
 - `vanadium.yaml`: 57 occurrences in 24 files, 49 of them in `go/` (`config.File`, joined to the project root).
 - Inside `features/` of this repository, 839 lines carry a `features/` path.
@@ -79,20 +79,20 @@ model {
 }
 ```
 
-- CLI API of module `go` — modified: every command reads and writes the project under `vanadium/` (layout-executable); no new command
-- CLI API of app `vanadium` — modified: `/vanadium:start` reads `vanadium/ddd/domains.md` and the `*.ul.md` of `vanadium/ubiquitous-language/` instead of `ubiquitous-language.md` (domain-ul)
+- CLI API of module `go` — modified: every command reads and writes the project under `vanadium/` (layout-executable), except `.harness-state.json` and `.harness-denied.jsonl`, which stay at the root; no new command
+- CLI API of app `vanadium` — modified: `/vanadium:start` reads `vanadium/ddd/domains.md` and the `*.ul.md` of `vanadium/ubiquitous-language/` instead of `ubiquitous-language.md` (domain-ul); `domains.md` is a `# Domains` title and one bullet per domain linking its `.ul.md`; docman writes a `<domain>.ul.md`, never `domains.md`
 
 ## Done
 
+- [layout-docs](layout-docs/layout-docs.story.md) — Agents, skills, routine, glossary, README, docs and CLAUDE template name the paths under `vanadium/` — submitted
+- [layout-executable](layout-executable/layout-executable.story.md) — The executable reads and writes features, bulks and configuration under `vanadium/`; tests and testdata follow — submitted
+- [domain-ul](domain-ul/domain-ul.story.md) — One UL file per domain under `vanadium/ubiquitous-language/`, listed by `ddd/domains.md`, read by start, written by docman — submitted
+- [layout-migrate](layout-migrate/layout-migrate.story.md) — Throwaway deterministic tool outside the plugin: git mv, paths and `rooftop.yaml` keys rewritten, tested on one project — submitted
+- [vanadium-ul](vanadium-ul/vanadium-ul.story.md) — This repository's `vanadium/ubiquitous-language/vanadium.ul.md`, introducing Simplified DDD, listed by `vanadium/ddd/domains.md` — submitted
+
 ## To do
 
-- layout-docs — Agents, skills, routine, glossary, README, docs and CLAUDE template name the paths under `vanadium/` — not-ready
-- layout-executable — The executable reads and writes features, bulks and configuration under `vanadium/`; tests and testdata follow — not-ready
-- domain-ul — One UL file per domain under `vanadium/ubiquitous-language/`, listed by `ddd/domains.md`, read by start, written by docman — not-ready
-- layout-migrate — Throwaway deterministic tool outside the plugin: git mv, paths and `rooftop.yaml` keys rewritten, tested on one project — not-ready
 - projects-migration — The nine projects of `sky.yaml` and their open branches migrated the same day, then the tool deleted — not-ready
-- vanadium-ul — This repository's `vanadium/ubiquitous-language/vanadium.ul.md`, introducing Simplified DDD, listed by `vanadium/ddd/domains.md` — not-ready
-  - Hand-off: the DDD definitions it carries come from the epic `simplified-ddd`; here the file and its place are created. Not in the README.
 
 ## Structuring decisions
 
@@ -109,14 +109,14 @@ model {
 - 2026-12-29 — No SessionStart notice for a project still in the former layout. Decided by Nicolas. Ref: OQ-VANADIUM_FOLDER-6
 - 2026-12-29 — Each branch kept open is migrated in its worktree right after its main branch; an abandoned branch is left as is. Decided by Nicolas. Ref: OQ-VANADIUM_FOLDER-7
 - 2026-12-29 — This repository gets `vanadium/ubiquitous-language/vanadium.ul.md`, which presents Simplified DDD and carries Nicolas's DDD definitions; not the README. The plugin glossary stays in `skills/routine/references/`. Decided by Nicolas. Ref: OQ-VANADIUM_FOLDER-8
-
-## Open Questions & Gaps
-
-- OQ-VANADIUM_FOLDER-9: Where does the throwaway migration tool live while it runs: a Go program under `go/cmd/` that the build skips, or a script under `features/__chore/`?
-- Proposition: `go/cmd/layout-migrate`, run with `go run`, deleted with its tests once projects-migration is done. The build compiles only `./cmd/vanadium` and `./cmd/launch`, so it never reaches `go/bin` nor the distribution.
-- Rationale: Go is the language in place, with tests; the build already leaves out any other command.
-- Rloq: false
-- Answer: lgtm (epicman)
+- 2026-12-29 — layout-migrate lives in `go/cmd/layout-migrate`, run with `go run`, deleted with its tests once projects-migration is done. The build compiles only `./cmd/vanadium` and `./cmd/launch`, so it never reaches `go/bin` nor the distribution. Decided by epicman. Ref: OQ-VANADIUM_FOLDER-9
+- 2026-12-29 — `vanadium/ddd/domains.md` is a `# Domains` title, then one bullet per domain: `- <domain> — <one line> — [<domain>.ul.md](../ubiquitous-language/<domain>.ul.md)`. layout-migrate writes it, `/vanadium:start` reads it, simplified-ddd adds to it later. Decided by boss (atw). Ref: OQ-DOMAIN_UL-1
+- 2026-12-29 — docman writes only `<domain>.ul.md`, never `domains.md`; the list of domains is written by layout-migrate, vanadium-ul and later simplified-ddd. A domain is decided by Nicolas, never added by a documentation run. Decided by boss (atw). Ref: Gap-DOMAIN_UL-1
+- 2026-12-29 — The bulker is not a hard-coded `features` join: it reads only the target it is given, the agents that pass the path move in layout-docs. layout-executable keeps its bulker AC as a regression guard. Decided by boss (atw). Ref: Gap-LAYOUT_EXECUTABLE-1
+- 2026-12-29 — `.harness-state.json` and `.harness-denied.jsonl` stay at the project root, untracked: runtime files, not documents, outside this epic. Decided by boss (atw). Ref: Gap-LAYOUT_EXECUTABLE-2
+- 2026-12-29 — The executable names the `vanadium/` folder once, in Go package `config`, which `harness` and `hook` already import. Decided by boss (atw). Ref: OQ-LAYOUT_EXECUTABLE-5
+- 2026-12-29 — layout-migrate keeps the files already under `vanadium/` byte for byte, writes `domains.md` and the `.ul.md` only when absent, and refuses, writing nothing, only when the destination of a moved file or folder exists. This repository gets vanadium-ul before its own migration. Decided by boss (atw). Ref: Gap-LAYOUT_MIGRATE-1
+- 2026-12-29 — layout-migrate rewrites a bare `features/` in code like any moved path, Skyscraper's in rooftop included, and lists every rewrite outside Markdown and YAML on its own in its report. Decided by boss (atw). Ref: OQ-LAYOUT_MIGRATE-2
 
 ## Out of scope
 

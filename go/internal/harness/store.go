@@ -58,7 +58,7 @@ type StateStore interface {
 	// or a *LaunchRefusal leaves the state file, the tags and info/exclude unchanged, as does a *RunOpenError
 	// when the run key names another target and req.Reset is false. Keeps the run key as found.
 	Launch(req LaunchRequest) (Launch, error)
-	// Sync re-reads the stories of the target from features/ under the lock, writes and returns the state;
+	// Sync re-reads the stories of the target from vanadium/features/ under the lock, writes and returns the state;
 	// ErrAbsent without a state file.
 	Sync() (State, error)
 	// StopStory stops a story of the run on motive 4 or 7 and skips its transitive dependants;

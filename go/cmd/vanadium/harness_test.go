@@ -51,10 +51,10 @@ func seedTarget(dir string, args []string) {
 			continue
 		}
 		target := args[i+1]
-		folder, file := filepath.Join(dir, "features", "seeded", target), target+".story.md"
+		folder, file := filepath.Join(dir, "vanadium", "features", "seeded", target), target+".story.md"
 		body := "---\nlastUpdate: 2026-12-01\nfeature: " + target + "\ninfix: X\nstatus: ACTIVE\n---\n"
 		if target == "e" {
-			folder, file = filepath.Join(dir, "features", "e"), "e.epic.md"
+			folder, file = filepath.Join(dir, "vanadium", "features", "e"), "e.epic.md"
 			body = "---\nlastUpdate: 2026-12-01\nepic: e\ninfix: E\nversion: MVP\n---\n"
 		}
 		if _, err := os.Stat(filepath.Join(folder, file)); err == nil {
@@ -331,9 +331,9 @@ func boundariesRepo(t *testing.T, epic string) string {
 		gitCmd(t, dir, args...)
 	}
 	files := map[string]string{
-		"features/x/x.epic.md": "---\nepic: x\n---\n# E\n\n## Boundaries\n\n" + epic,
-		"go/a.go":              "x\n",
-		"web/w.ts":             "x\n",
+		"vanadium/features/x/x.epic.md": "---\nepic: x\n---\n# E\n\n## Boundaries\n\n" + epic,
+		"go/a.go":                       "x\n",
+		"web/w.ts":                      "x\n",
 	}
 	for name, text := range files {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
@@ -365,7 +365,7 @@ func TestHarnessCheckBoundariesIsAnUnknownCheck(t *testing.T) {
 	dir := boundariesRepo(t, boundariesEpic)
 	for _, args := range [][]string{
 		{"check", "boundaries"},
-		{"check", "boundaries", "--epic", "features/x/x.epic.md", "--base", "main"},
+		{"check", "boundaries", "--epic", "vanadium/features/x/x.epic.md", "--base", "main"},
 		{"check", "boundaries", "extra"},
 	} {
 		code, out, errOut := runHarness(dir, args...)
@@ -383,7 +383,7 @@ func TestHarnessCheckGateAndReportReadNoModeLineOfTheEpic(t *testing.T) {
 	gitCmd(t, dir, "add", "-A")
 	gitCmd(t, dir, "commit", "-q", "-m", "c")
 	for _, check := range []string{"report", "gate"} {
-		_, out, errOut := runHarness(dir, "check", check, "--epic", "features/x/x.epic.md")
+		_, out, errOut := runHarness(dir, "check", check, "--epic", "vanadium/features/x/x.epic.md")
 		if strings.Contains(out, "boundaries:") || strings.Contains(errOut, "epic") {
 			t.Fatalf("%s: %q %q", check, out, errOut)
 		}
@@ -503,8 +503,8 @@ func reviewRepo(t *testing.T) string {
 		}
 	}
 	git("checkout", "-q", "-b", "main")
-	write("features/x/x.epic.md", "---\nepic: x\n---\n# Epic\n")
-	write("features/x/s/s.story.md", "---\ninfix: X\n---\n# S\n\n- AC-X-1 : first\n")
+	write("vanadium/features/x/x.epic.md", "---\nepic: x\n---\n# Epic\n")
+	write("vanadium/features/x/s/s.story.md", "---\ninfix: X\n---\n# S\n\n- AC-X-1 : first\n")
 	git("add", "-A")
 	git("commit", "-q", "-m", "base")
 	git("checkout", "-q", "-b", "epic/x")
@@ -608,7 +608,7 @@ func TestHarnessCheckCleanInvalidUsesExitFive(t *testing.T) {
 
 func TestHarnessCheckCleanTargetToleratesTheVanadiumDocumentsOfTheTarget(t *testing.T) {
 	dir := committedHarnessRepo(t)
-	for _, name := range []string{"features/e/e.epic.md", "features/e/s/s.story.md", "features/e/s/s.design.md", "src.txt"} {
+	for _, name := range []string{"vanadium/features/e/e.epic.md", "vanadium/features/e/s/s.story.md", "vanadium/features/e/s/s.design.md", "src.txt"} {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -618,19 +618,19 @@ func TestHarnessCheckCleanTargetToleratesTheVanadiumDocumentsOfTheTarget(t *test
 	}
 	gitCmd(t, dir, "add", "-A")
 	gitCmd(t, dir, "commit", "-q", "-m", "docs")
-	for _, name := range []string{"features/e/s/s.story.md", "features/e/s/s.design.md", "src.txt"} {
+	for _, name := range []string{"vanadium/features/e/s/s.story.md", "vanadium/features/e/s/s.design.md", "src.txt"} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("changed\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if code, out, errOut := runHarness(dir, "check", "clean", "--target", "features/e/s/s.story.md"); code != 1 || out != "src.txt\n" || errOut != "" {
+	if code, out, errOut := runHarness(dir, "check", "clean", "--target", "vanadium/features/e/s/s.story.md"); code != 1 || out != "src.txt\n" || errOut != "" {
 		t.Fatalf("story: %d %q %q", code, out, errOut)
 	}
-	if code, out, errOut := runHarness(dir, "check", "clean", "--target=features/e,features/e/s/s.story.md"); code != 1 || out != "src.txt\n" || errOut != "" {
+	if code, out, errOut := runHarness(dir, "check", "clean", "--target=vanadium/features/e,vanadium/features/e/s/s.story.md"); code != 1 || out != "src.txt\n" || errOut != "" {
 		t.Fatalf("epic: %d %q %q", code, out, errOut)
 	}
 	gitCmd(t, dir, "checkout", "src.txt")
-	if code, out, errOut := runHarness(dir, "check", "clean", "--target", "features/e"); code != 0 || out != "" || errOut != "" {
+	if code, out, errOut := runHarness(dir, "check", "clean", "--target", "vanadium/features/e"); code != 0 || out != "" || errOut != "" {
 		t.Fatalf("clean: %d %q %q", code, out, errOut)
 	}
 	if code, out, errOut := runHarness(dir, "check", "clean"); code != 1 || strings.Count(out, "\n") != 2 || errOut != "" {
@@ -856,16 +856,16 @@ func TestHarnessCheckGateExitCodes(t *testing.T) {
 	job := func(state harness.CIState) harness.CIReading {
 		return harness.CIReading{Head: head, Jobs: []harness.CIJob{{Name: "ci / test", State: state}}}
 	}
-	if code, out, errOut := runGate(dir, fakeCIReader{reading: job(harness.CIPass)}, "--epic", "features/x/x.epic.md"); code != 0 || out != "" || errOut != "" {
+	if code, out, errOut := runGate(dir, fakeCIReader{reading: job(harness.CIPass)}, "--epic", "vanadium/features/x/x.epic.md"); code != 0 || out != "" || errOut != "" {
 		t.Fatalf("pass: %d %q %q", code, out, errOut)
 	}
-	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIPending)}, "--epic", "features/x/x.epic.md"); code != 2 || out != "ci: pending\n" {
+	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIPending)}, "--epic", "vanadium/features/x/x.epic.md"); code != 2 || out != "ci: pending\n" {
 		t.Fatalf("pending: %d %q", code, out)
 	}
-	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIFail)}, "--epic", "features/x/x.epic.md", "--wait", "0"); code != 1 || out != "ci: failed ci / test\n" {
+	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIFail)}, "--epic", "vanadium/features/x/x.epic.md", "--wait", "0"); code != 1 || out != "ci: failed ci / test\n" {
 		t.Fatalf("fail: %d %q", code, out)
 	}
-	if code, out, _ := runGate(dir, fakeCIReader{err: errors.New("no pull requests found")}, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable no pull requests found\n" {
+	if code, out, _ := runGate(dir, fakeCIReader{err: errors.New("no pull requests found")}, "--epic", "vanadium/features/x/x.epic.md"); code != 1 || out != "ci: unreadable no pull requests found\n" {
 		t.Fatalf("unreadable: %d %q", code, out)
 	}
 }
@@ -873,7 +873,7 @@ func TestHarnessCheckGateExitCodes(t *testing.T) {
 func TestHarnessCheckGateInvalidUses(t *testing.T) {
 	dir, head := gateRepo(t)
 	ci := fakeCIReader{reading: harness.CIReading{Head: head}}
-	for _, args := range [][]string{{"--wait", "abc"}, {"--wait", "-1"}, {"--wait"}, {"--bogus"}, {"extra"}, {"--epic", "features/x/none.epic.md"}} {
+	for _, args := range [][]string{{"--wait", "abc"}, {"--wait", "-1"}, {"--wait"}, {"--bogus"}, {"extra"}, {"--epic", "vanadium/features/x/none.epic.md"}} {
 		if code, out, errOut := runGate(dir, ci, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
 			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
 		}
@@ -891,7 +891,7 @@ func TestHarnessCheckGateWithoutReaderUsesGitHubCI(t *testing.T) {
 		t.Skip("no symlink to git: ", err)
 	}
 	t.Setenv("PATH", bin)
-	if code, out, _ := runGate(dir, nil, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable gh not found\n" {
+	if code, out, _ := runGate(dir, nil, "--epic", "vanadium/features/x/x.epic.md"); code != 1 || out != "ci: unreadable gh not found\n" {
 		t.Fatalf("%d %q", code, out)
 	}
 }
@@ -922,11 +922,11 @@ func TestHarnessCheckGateWithoutReaderUsesTheReaderOfTheForgeOfOrigin(t *testing
 	}
 	t.Setenv("PATH", bin)
 	gitIn(t, dir, "remote", "add", "origin", "https://gitlab.com/o/r.git")
-	if code, out, _ := runGate(dir, nil, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable glab not found\n" {
+	if code, out, _ := runGate(dir, nil, "--epic", "vanadium/features/x/x.epic.md"); code != 1 || out != "ci: unreadable glab not found\n" {
 		t.Fatalf("gitlab: %d %q", code, out)
 	}
 	gitIn(t, dir, "remote", "set-url", "origin", "https://git.example.com/o/r.git")
-	if code, out, _ := runGate(dir, nil, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable unknown forge host git.example.com\n" {
+	if code, out, _ := runGate(dir, nil, "--epic", "vanadium/features/x/x.epic.md"); code != 1 || out != "ci: unreadable unknown forge host git.example.com\n" {
 		t.Fatalf("unknown: %d %q", code, out)
 	}
 }
@@ -1020,15 +1020,15 @@ func TestHarnessCheckForgeWithKindRunsOnAnUnknownHost(t *testing.T) {
 func TestHarnessForgeOpenPrLines(t *testing.T) {
 	dir, head := deliveryRepo(t)
 	f := &fakeForge{created: harness.PullRequest{Number: 12, URL: "https://forge/pull/12"}}
-	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 0 || out != "opened #12 https://forge/pull/12\n" {
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "vanadium/features/x/x.epic.md"); code != 0 || out != "opened #12 https://forge/pull/12\n" {
 		t.Fatalf("opened: %d %q %q", code, out, errOut)
 	}
 	f.open = []harness.PullRequest{{Number: 12, Base: "develop", Head: head, URL: "https://forge/pull/12"}}
-	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 0 || out != "reused #12 https://forge/pull/12\n" {
+	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "vanadium/features/x/x.epic.md"); code != 0 || out != "reused #12 https://forge/pull/12\n" {
 		t.Fatalf("reused: %d %q", code, out)
 	}
 	f.open[0].Base = "main"
-	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 1 || out != "refused: other base main #12\n" || errOut != "" {
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "vanadium/features/x/x.epic.md"); code != 1 || out != "refused: other base main #12\n" || errOut != "" {
 		t.Fatalf("other base: %d %q %q", code, out, errOut)
 	}
 }
@@ -1066,7 +1066,7 @@ func TestHarnessForgeInvalidUses(t *testing.T) {
 	f := &fakeForge{}
 	for _, args := range [][]string{
 		{"forge"}, {"forge", "nope"}, {"forge", "open-pr", "extra"}, {"forge", "open-pr", "--cancel"}, {"forge", "open-pr", "--epic"},
-		{"forge", "auto-merge", "extra"}, {"forge", "auto-merge", "--epic", "x"}, {"forge", "open-pr", "--epic", "features/x/none.epic.md"},
+		{"forge", "auto-merge", "extra"}, {"forge", "auto-merge", "--epic", "x"}, {"forge", "open-pr", "--epic", "vanadium/features/x/none.epic.md"},
 	} {
 		if code, out, errOut := runForgeCmd(dir, f, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
@@ -1096,7 +1096,7 @@ func TestHarnessForgeRefusalsBeforeAnyForgeCall(t *testing.T) {
 	}
 	gitIn(t, dir, "checkout", "-q", "main")
 	deliverTo(t, dir, "epic/x")
-	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 1 || out != "refused: protected branch main\n" {
+	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "vanadium/features/x/x.epic.md"); code != 1 || out != "refused: protected branch main\n" {
 		t.Fatalf("%d %q", code, out)
 	}
 	if len(f.calls) != 0 {
@@ -1150,8 +1150,8 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 	}
 	seedTarget(dir, []string{"write", "--target", "s1"})
 	seedTarget(dir, []string{"write", "--target", "e"})
-	_ = os.MkdirAll(filepath.Join(dir, "features", "a b"), 0o755)
-	_ = os.WriteFile(filepath.Join(dir, "features", "a b", "a b.epic.md"), []byte("---\nlastUpdate: 2026-12-01\nepic: a b\ninfix: E\nversion: MVP\n---\n"), 0o644)
+	_ = os.MkdirAll(filepath.Join(dir, "vanadium", "features", "a b"), 0o755)
+	_ = os.WriteFile(filepath.Join(dir, "vanadium", "features", "a b", "a b.epic.md"), []byte("---\nlastUpdate: 2026-12-01\nepic: a b\ninfix: E\nversion: MVP\n---\n"), 0o644)
 	cases := []struct {
 		args []string
 		want string
@@ -1182,7 +1182,7 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 	}
 }
 
-// Scenario of reference: a source repository holds features/demo/demo.epic.md at HEAD; the plugin
+// Scenario of reference: a source repository holds vanadium/features/demo/demo.epic.md at HEAD; the plugin
 // root is another repository. `replay run` prepares a clone in TMPDIR, `replay report` reads it.
 
 type replayScene struct{ src, plugin string }
@@ -1191,10 +1191,10 @@ func newReplayScene(t *testing.T) replayScene {
 	t.Helper()
 	t.Setenv("TMPDIR", t.TempDir())
 	src := committedHarnessRepo(t)
-	if err := os.MkdirAll(filepath.Join(src, "features", "demo"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(src, "vanadium", "features", "demo"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(src, "features", "demo", "demo.epic.md"), []byte("# epic\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(src, "vanadium", "features", "demo", "demo.epic.md"), []byte("# epic\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{"add", "-A"}, {"-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "epic"}} {
@@ -1215,7 +1215,7 @@ func (s replayScene) run(args ...string) (code int, out, errOut string) {
 
 func (s replayScene) prepare(t *testing.T) map[string]string {
 	t.Helper()
-	code, out, errOut := s.run("run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD")
+	code, out, errOut := s.run("run", "--epic", "vanadium/features/demo/demo.epic.md", "--ref", "HEAD")
 	if code != 0 {
 		t.Fatalf("run exit %d: %s %s", code, out, errOut)
 	}
@@ -1229,7 +1229,7 @@ func (s replayScene) prepare(t *testing.T) map[string]string {
 
 func TestReplayRunPrintsTheSixLabelsInOrder(t *testing.T) {
 	s := newReplayScene(t)
-	code, out, _ := s.run("run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "3.5")
+	code, out, _ := s.run("run", "--epic", "vanadium/features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "3.5")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -1248,7 +1248,7 @@ func TestReplayRunPrintsTheSixLabelsInOrder(t *testing.T) {
 
 func TestReplayRunRefusalsAndUsage(t *testing.T) {
 	s := newReplayScene(t)
-	code, out, _ := s.run("run", "--epic", "features/demo/demo.epic.md", "--ref", "nope")
+	code, out, _ := s.run("run", "--epic", "vanadium/features/demo/demo.epic.md", "--ref", "nope")
 	if code != 1 || strings.TrimSpace(out) != "refused: unknown-ref nope" {
 		t.Fatalf("%d %q", code, out)
 	}
@@ -1257,11 +1257,11 @@ func TestReplayRunRefusalsAndUsage(t *testing.T) {
 	}
 	for _, args := range [][]string{
 		{"run", "--ref", "HEAD"},
-		{"run", "--epic", "features/demo/demo.epic.md"},
+		{"run", "--epic", "vanadium/features/demo/demo.epic.md"},
 		{"run", "--epic", "CLAUDE.md", "--ref", "HEAD"},
-		{"run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "0"},
-		{"run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "abc"},
-		{"run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "1e3"},
+		{"run", "--epic", "vanadium/features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "0"},
+		{"run", "--epic", "vanadium/features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "abc"},
+		{"run", "--epic", "vanadium/features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "1e3"},
 		{"report"},
 		{"compare", "one.json"},
 		{"bogus"},
@@ -1348,9 +1348,9 @@ func fixesRepo(t *testing.T, fixed string) string {
 			t.Fatal(err)
 		}
 	}
-	write("features/x/x.epic.md", "# E\n")
-	write("features/x/x.fix.md", "## FIX-X-1 — a (P2)\n\n- Fixed:"+fixed+"\n")
-	write("features/x/billing/billing.story.md", "---\nstatus: SUBMITTED\n---\n# S\n\n## Decisions\n\n- 2026-12-01 — submitted with fix FIX-X-1. Why: a.\n")
+	write("vanadium/features/x/x.epic.md", "# E\n")
+	write("vanadium/features/x/x.fix.md", "## FIX-X-1 — a (P2)\n\n- Fixed:"+fixed+"\n")
+	write("vanadium/features/x/billing/billing.story.md", "---\nstatus: SUBMITTED\n---\n# S\n\n## Decisions\n\n- 2026-12-01 — submitted with fix FIX-X-1. Why: a.\n")
 	return dir
 }
 
@@ -1363,10 +1363,10 @@ func TestHarnessCheckFixesExitCodes(t *testing.T) {
 		code      int
 		out       string
 	}{
-		{"open key", open, []string{"check", "fixes", "features/x/x.epic.md"}, 1, "billing: submitted with fix FIX-X-1\n"},
-		{"closed key", closed, []string{"check", "fixes", "features/x"}, 0, ""},
+		{"open key", open, []string{"check", "fixes", "vanadium/features/x/x.epic.md"}, 1, "billing: submitted with fix FIX-X-1\n"},
+		{"closed key", closed, []string{"check", "fixes", "vanadium/features/x"}, 0, ""},
 		{"no path", open, []string{"check", "fixes"}, 5, ""},
-		{"not an epic nor a story", open, []string{"check", "fixes", "features/x/x.fix.md"}, 5, ""},
+		{"not an epic nor a story", open, []string{"check", "fixes", "vanadium/features/x/x.fix.md"}, 5, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			code, out, errOut := runHarness(tc.dir, tc.args...)
@@ -1379,10 +1379,10 @@ func TestHarnessCheckFixesExitCodes(t *testing.T) {
 
 func TestHarnessCheckFixesMarksAMissingEntry(t *testing.T) {
 	dir := fixesRepo(t, "")
-	if err := os.Remove(filepath.Join(dir, "features/x/x.fix.md")); err != nil {
+	if err := os.Remove(filepath.Join(dir, "vanadium/features/x/x.fix.md")); err != nil {
 		t.Fatal(err)
 	}
-	code, out, _ := runHarness(dir, "check", "fixes", "features/x/billing/billing.story.md")
+	code, out, _ := runHarness(dir, "check", "fixes", "vanadium/features/x/billing/billing.story.md")
 	if code != 1 || out != "billing: submitted with fix FIX-X-1 (no entry)\n" {
 		t.Fatalf("%d %q", code, out)
 	}
@@ -1392,7 +1392,7 @@ func TestHarnessWriteReadsTheTargetAndItsStories(t *testing.T) {
 	dir := harnessRepo(t)
 	seedTarget(dir, []string{"write", "--target", "e"})
 	for _, c := range []struct{ slug, dependsOn string }{{"a", ""}, {"b", "dependsOn: a\n"}} {
-		folder := filepath.Join(dir, "features", "e", c.slug)
+		folder := filepath.Join(dir, "vanadium", "features", "e", c.slug)
 		_ = os.MkdirAll(folder, 0o755)
 		_ = os.WriteFile(filepath.Join(folder, c.slug+".story.md"), []byte("---\nlastUpdate: 2026-12-01\nfeature: "+c.slug+"\ninfix: X\nstatus: ACTIVE\n"+c.dependsOn+"---\n"), 0o644)
 	}
@@ -1442,7 +1442,7 @@ func TestHarnessStopStory(t *testing.T) {
 	dir := harnessRepo(t)
 	seedTarget(dir, []string{"write", "--target", "e"})
 	for _, c := range []struct{ slug, dependsOn string }{{"a", ""}, {"b", "a"}, {"c", ""}} {
-		folder := filepath.Join(dir, "features", "e", c.slug)
+		folder := filepath.Join(dir, "vanadium", "features", "e", c.slug)
 		_ = os.MkdirAll(folder, 0o755)
 		body := "---\nlastUpdate: 2026-12-01\nfeature: " + c.slug + "\ninfix: X\nstatus: ACTIVE\n"
 		if c.dependsOn != "" {
@@ -1519,7 +1519,7 @@ func TestHarnessCheckDocExitCodes(t *testing.T) {
 
 func TestHarnessCheckCleanClassifyPrintsClassAndPath(t *testing.T) {
 	dir := committedHarnessRepo(t)
-	for _, name := range []string{"features/e/e.epic.md", "features/e/s/s.story.md", "src.txt"} {
+	for _, name := range []string{"vanadium/features/e/e.epic.md", "vanadium/features/e/s/s.story.md", "src.txt"} {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -1532,16 +1532,16 @@ func TestHarnessCheckCleanClassifyPrintsClassAndPath(t *testing.T) {
 	if code, out, errOut := runHarness(dir, "check", "clean", "--classify"); code != 0 || out != "" || errOut != "" {
 		t.Fatalf("clean: %d %q %q", code, out, errOut)
 	}
-	for _, name := range []string{"features/e/s/s.story.md", "src.txt"} {
+	for _, name := range []string{"vanadium/features/e/s/s.story.md", "src.txt"} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("changed\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	want := "target features/e/s/s.story.md\nother src.txt\n"
-	if code, out, errOut := runHarness(dir, "check", "clean", "--classify", "--target", "features/e/s/s.story.md"); code != 1 || out != want || errOut != "" {
+	want := "other src.txt\ntarget vanadium/features/e/s/s.story.md\n"
+	if code, out, errOut := runHarness(dir, "check", "clean", "--classify", "--target", "vanadium/features/e/s/s.story.md"); code != 1 || out != want || errOut != "" {
 		t.Fatalf("target: %d %q %q", code, out, errOut)
 	}
-	want = "epic:e features/e/s/s.story.md\nother src.txt\n"
+	want = "other src.txt\nepic:e vanadium/features/e/s/s.story.md\n"
 	if code, out, _ := runHarness(dir, "check", "clean", "--classify"); code != 1 || out != want {
 		t.Fatalf("no target: %d %q", code, out)
 	}

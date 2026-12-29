@@ -31,7 +31,7 @@ func TestGatherReplaysTheFrozenTypeScriptOutputs(t *testing.T) {
 		feature := filepath.Base(src)
 		t.Run(feature, func(t *testing.T) {
 			root := newProject(t)
-			dir := filepath.Join(root, "features", feature)
+			dir := filepath.Join(root, "vanadium", "features", feature)
 			copyDir(t, src, dir)
 			before := snapshot(t, dir)
 
@@ -75,7 +75,7 @@ func TestResolveReplaysTheFrozenTypeScriptOutputs(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			root := newProject(t)
-			dir := filepath.Join(root, "features", c.dir)
+			dir := filepath.Join(root, "vanadium", "features", c.dir)
 			copyDir(t, c.base+"/in/"+c.dir, dir)
 			sources := snapshot(t, dir)
 
@@ -117,7 +117,7 @@ func TestResolveReplaysTheFrozenTypeScriptOutputs(t *testing.T) {
 
 func TestResolveRefusedByAnUnparsableDocumentWritesNothing(t *testing.T) {
 	root := newProject(t)
-	dir := filepath.Join(root, "features", "multi")
+	dir := filepath.Join(root, "vanadium", "features", "multi")
 	copyDir(t, "testdata/synthetic/in/multi", dir)
 	runCLI(root, dir, "--markdown", "--json")
 	bulkPath := filepath.Join(dir, "multi.bulk.md")
@@ -147,7 +147,7 @@ func TestTheCorpusGatheredInBothFormsKeepsItsMarkdownAndConvertsWithoutChange(t 
 		feature := filepath.Base(src)
 		t.Run(feature, func(t *testing.T) {
 			root := newProject(t)
-			dir := filepath.Join(root, "features", feature)
+			dir := filepath.Join(root, "vanadium", "features", feature)
 			copyDir(t, src, dir)
 
 			if got := runCLI(root, dir, "--yaml", "--markdown", "--json"); got.code != 0 {

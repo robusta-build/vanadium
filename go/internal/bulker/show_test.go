@@ -185,7 +185,7 @@ func TestShowPrintsTheBytesOfTheFileAYamlGatheringWrites(t *testing.T) {
 func TestShowTakesTheTargetsOfAGathering(t *testing.T) {
 	f := cranes(t)
 	want := strings.Replace(craneYAML, "0.1.0-rc.4", "0.0.0-dev", 1)
-	for _, target := range []string{f.dir, "features/feat", "./features/feat/", "features/feat/feat.epic.md", f.path("feat.epic.md"), `features\feat`} {
+	for _, target := range []string{f.dir, "vanadium/features/feat", "./vanadium/features/feat/", "vanadium/features/feat/feat.epic.md", f.path("feat.epic.md"), `vanadium\features\feat`} {
 		got := f.show(target)
 		f.shown(got)
 		eq(t, target, got.out, want)
@@ -404,12 +404,12 @@ func TestShowRefusesATargetWithTheMessageAndTheCodeOfAGathering(t *testing.T) {
 	outside := newProject(t)
 	write(t, f.path("notes.md"), "# Notes\n")
 	for target, code := range map[string]int{
-		"features/nope":                1,
-		"features/feat/feat.bulk.yaml": 1,
-		"features/feat/feat.bulk.md":   1,
-		"features/feat/notes.md":       1,
-		"":                             1,
-		outside:                        2,
+		"vanadium/features/nope":                1,
+		"vanadium/features/feat/feat.bulk.yaml": 1,
+		"vanadium/features/feat/feat.bulk.md":   1,
+		"vanadium/features/feat/notes.md":       1,
+		"":                                      1,
+		outside:                                 2,
 	} {
 		cause := runCLI(f.root, target, "--yaml").err
 		if cause == "" {
@@ -503,7 +503,7 @@ func TestShowOnAFailingStdoutExits4WithTheCauseAndNoReport(t *testing.T) {
 func TestAFailingStderrChangesNothingToTheCodeOfShow(t *testing.T) {
 	f := cranes(t)
 	closed := errors.New("closed")
-	for target, want := range map[string]int{f.dir: 0, "features/nope": 1} {
+	for target, want := range map[string]int{f.dir: 0, "vanadium/features/nope": 1} {
 		var log []string
 		code := bulker.Command{Cwd: f.root}.Run([]string{"show", target}, cli.Stdio{Out: recorder{"out", &log, nil}, Err: recorder{"err", &log, closed}})
 		if code != want || len(log) != 1-want {

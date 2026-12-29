@@ -1,12 +1,12 @@
 # hooks
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-29
 
 `hooks.json` runs `go/bin/vanadium hook` on the events listed in the Hooks section of `docs/boss.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files: see Permissions.
 
 ## Audit
 
-`vanadium hook --audit` is registered `async` on `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure` (`Bash|PowerShell`), `Notification` (`permission_prompt`) and on a second `Stop` entry; the harness `Stop` entry stays synchronous. Without `audit: true` in the `vanadium.yaml` of the project, it returns at once with exit 0.
+`vanadium hook --audit` is registered `async` on `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure` (`Bash|PowerShell`), `Notification` (`permission_prompt`) and on a second `Stop` entry; the harness `Stop` entry stays synchronous. Without `audit: true` in the `vanadium/vanadium.yaml` of the project, it returns at once with exit 0.
 
 The synchronous `vanadium hook` entries also trace the run, after their stdout is written:
 

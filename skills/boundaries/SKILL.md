@@ -202,4 +202,4 @@ A CLI, HTTP or MCP API has no type/interface split. It is written as its signatu
 
 ## In Vanadium
 
-Loaded by epicman, storyman and designman, which write it in a `## Boundaries` section; tddman and codebot implement from it. The terms are registered in `ubiquitous-language.md`, which wins if the two diverge. An undrawable boundary becomes a Gap in the `open-question` format.
+Loaded by epicman, storyman and designman, which write it in a `## Boundaries` section; tddman and codebot implement from it. Its vocabulary (app, module, package, API) is registered in the plugin glossary `skills/routine/references/ubiquitous-language.md`, the domain names of types and interfaces in the domain UL files `vanadium/ubiquitous-language/*.ul.md`; each wins if it diverges from this skill. An undrawable boundary becomes a Gap in the `open-question` format.

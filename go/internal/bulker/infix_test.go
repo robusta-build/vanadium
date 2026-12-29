@@ -56,7 +56,7 @@ func transformTree(t *testing.T, from, to string, change func(name, text string)
 func gatherVariant(t *testing.T, src string, change func(name, text string) string) (root, dir string, out result) {
 	t.Helper()
 	root = newProject(t)
-	dir = filepath.Join(root, "features", filepath.Base(src))
+	dir = filepath.Join(root, "vanadium", "features", filepath.Base(src))
 	transformTree(t, src, dir, change)
 	return root, dir, runCLI(root, dir, "--markdown", "--json")
 }

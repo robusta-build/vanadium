@@ -1,6 +1,6 @@
 ---
 name: schematic
-description: Draw an ASCII schematic in a markdown document — a range as density pieces on the [0,1] strength axis, two ranges facing, a threshold cut into zones, the strategy regions an equilibrium produces, an action tree, a pipeline, a value ladder, or a figure composed from scratch when none of those fit. Use whenever a document needs a monospace drawing of structure rather than a chart of measured data. Enforces 80 columns, English labels and ubiquitous-language.md symbols.
+description: Draw an ASCII schematic in a markdown document — a range as density pieces on the [0,1] strength axis, two ranges facing, a threshold cut into zones, the strategy regions an equilibrium produces, an action tree, a pipeline, a value ladder, or a figure composed from scratch when none of those fit. Use whenever a document needs a monospace drawing of structure rather than a chart of measured data. Enforces 80 columns, English labels and domain UL symbols.
 ---
 
 # schematic
@@ -18,7 +18,7 @@ These are what a schematic is, not a checklist appended at the end. A drawing th
 1. Every line is at most 80 characters. No exception, no "it is only 82".
 2. A figure stays under 25 lines. Over that, it is two figures, or it is prose.
 3. Every label inside a figure is in English, whatever the language of the surrounding document. The corpus documents are French; their figures are not, because figures carry Ubiquitous Language terms and that language is English.
-4. Symbols come from `ubiquitous-language.md`, never from recall and never invented. A figure is not where a term is coined.
+4. Symbols come from the domain UL files `vanadium/ubiquitous-language/*.ul.md`, never from recall and never invented. A figure is not where a term is coined.
 5. The figure lives in a fenced code block with no language tag, so no syntax highlighter touches it.
 
 ## Verify, never estimate
