@@ -26,6 +26,10 @@ By default, the epic is the unit of work for humans, the story the unit of work 
 ```
 vanadium/                <-- every Vanadium file of the project
   vanadium.yaml
+  ddd/
+    domains.md           <-- the domains of the project
+  ubiquitous-language/
+    <domain>.ul.md       <-- one UL file per domain
   features/              <-- folder for Vanadium documents
     benchmark/           <-- first level: epics
       benchmark.epic.md
