@@ -21,11 +21,11 @@ Back to [optimization](README.md). The changes made to Vanadium to cut its cost,
 Windows cut on the changes, in `data/by-change/`:
 
 - 2026-11-16 → 2026-11-29: 78 stories, 1,395 $, 17.88 $ per story. Opus 79 % of the cost. No reviewbot yet.
-- 2026-11-30 → 2026-12-07, after boss-reduction, methods-into-agents, drop-batches and the review loop: 109 stories, 1,620 $, 14.86 $ per story. Opus 72 %. 277 Reviews, 182 refused.
-- 2026-12-08 → 2026-12-11, after the lean stories: 11 stories, 377 $, 34.25 $ per story. Too few stories to read.
-- 2026-12-12 → 2026-12-16, after project-config: 35 stories, 1,685 $, 48.15 $ per story. Opus 92 %. Per story, 726k output tokens instead of 252k, 4.6M cache writes instead of 1.75M.
+- 2026-11-30 → 2026-12-07, after boss-reduction, methods-into-agents, drop-batches and the review loop: 109 stories, 1,620 $, 14.86 $ per story. Opus 72 %. 277 Reviews, 182 refused. 437 objections raised: 369 in round 1, 45 in round 2, 23 later.
+- 2026-12-08 → 2026-12-11, after the lean stories: 11 stories, 377 $, 34.25 $ per story. Too few stories to read. 63 Reviews, 44 refused. 88 objections raised: 73 in round 1, 7 in round 2, 8 later.
+- 2026-12-12 → 2026-12-16, after project-config: 35 stories, 1,685 $, 48.15 $ per story. Opus 92 %. Per story, 726k output tokens instead of 252k, 4.6M cache writes instead of 1.75M. 145 Reviews, 93 refused. 216 objections raised: 177 in round 1, 25 in round 2, 14 later; 64 Reviews of the four-judgement form raise 9 security or performance objections and 20 grave ones.
 
-The week by week series is in `data/weekly/`.
+The objections per round are in `reviews.csv` of each folder. The week by week series is in `data/weekly/`.
 
 ## Reading
 

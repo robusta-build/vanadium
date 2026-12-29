@@ -50,7 +50,13 @@ model {
 - CLI API of package `docs/optimization` in app `vanadium` — modified (review-rounds)
 
 ```
-python3 measure.py <start> <end> --out <dir>   also writes, per window and review round: Reviews, objections by judgement, raised, kept, corrected, argued away, grave
+python3 measure.py <start> <end> [--step <days> | --cut <date> ...] [--out <dir>] [--rows <file.csv.gz>]
+                   [--detail <file.csv>] [--reviews-only]
+  reviews.csv        new: per window and review round, Reviews, objections by judgement, raised, kept, corrected, argued away, left open, grave
+  windows.csv        new column objectionsRaised
+  --cut <date>       new: cuts the period at each date
+  --detail <file>    new: per-story CSV, outside the repository
+  --reviews-only     new: writes reviews.csv only
 ```
 
 - library API of package `agents` in app `vanadium` — modified (linear-epicman, improve-resolve)
@@ -89,9 +95,10 @@ vanadium hook   SessionStart: the context holds the routine and the whole levels
 
 ## Done
 
+- [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — submitted
+
 ## To do
 
-- [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — ready
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — ready
@@ -119,6 +126,7 @@ vanadium hook   SessionStart: the context holds the routine and the whole levels
 - 2026-12-22 — vanadium-rename waits for improve-resolve, which itself waits for linear-epicman: the `dependsOn` of vanadium-rename names improve-resolve. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2, which ordered review-rounds and linear-epicman before the rename. Why: improve-resolve rewrites the same resolve rules of `agents/boss.md` and `agents/epicman.md`, and the rename has not started. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-7
 - 2026-12-24 — boss-fix goes before vanadium-rename, which waits for it after improve-resolve. Applies the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-2. Why: boss-fix rewrites `agents/boss.md`, the rename has not started, and going last it renames the text of boss-fix with the rest.
 - 2026-12-27 — vanadium-rename goes first, before linear-epicman, improve-resolve, boss-fix and the work on harness2; the stories of this epic not started wait for its release, or are rewritten with the new names. Replaces the decisions of 2026-12-22 (OQ-AGENT_ITER_FOUR-2, OQ-IMPROVE_RESOLVE-7) and of 2026-12-24 on the order with vanadium-rename. Why: the chain linear-epicman → improve-resolve → boss-fix holds back a rename wanted today. Decided by Nicolas.
+- 2026-12-29 — review-rounds counts apart, as left open, an objection tddman never answers (no evidence, or still kept after his second reply), by judgement and grave, in the last round that holds it; `measure.py` writes it next to raised, kept, corrected and argued away. Why: such an objection is neither withdrawn nor kept by a reply, and counting it elsewhere would bias the rounds. Ref: OQ-REVIEW_ROUNDS-3
 
 ## Out of scope
 
