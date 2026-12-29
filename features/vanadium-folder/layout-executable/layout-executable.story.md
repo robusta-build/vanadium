@@ -2,6 +2,7 @@
 feature: layout-executable
 infix: LAYOUT_EXECUTABLE
 status: ACTIVE
+resolved: '2026-12-29'
 dependsOn: layout-docs
 ---
 
@@ -59,20 +60,6 @@ vanadium hook …               configuration from <root>/vanadium/vanadium.yaml
 ```
 
 Invocations, exit codes and stdout formats unchanged; no new command, no new flag.
-
-## Open Questions & Gaps
-
-- OQ-LAYOUT_EXECUTABLE-1: Does `vanadium config init` create the missing `vanadium/` folder, or refuse when it is absent?
-- Proposition: it creates the folder, then the file.
-- Rationale: on a new project the folder does not exist yet, and a refusal only adds a manual `mkdir`.
-- Rloq: false
-- Answer: lgtm (storyman)
-
-- OQ-LAYOUT_EXECUTABLE-2: Are the `Design:` header comments and the former-names guard of this repository rewritten here, or by this repository's migration?
-- Proposition: by its migration (layout-migrate, run in projects-migration); this story leaves them on `features/`.
-- Rationale: they name this repository's own documents, which stay under `features/` until it migrates; rewriting them earlier points them at nothing.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 

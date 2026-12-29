@@ -2,6 +2,7 @@
 feature: domain-ul
 infix: DOMAIN_UL
 status: ACTIVE
+resolved: '2026-12-29'
 dependsOn: layout-docs, layout-executable
 ---
 
@@ -16,6 +17,8 @@ As Nicolas, I want the ubiquitous language of a project split into one `vanadium
 Third story of the epic on one branch, after layout-docs and layout-executable. Those two move `features/` and `vanadium.yaml` under `vanadium/`; this one changes the shape of the UL, not only its path: one root file becomes a folder of domain files plus a list of domains.
 
 A project starts with one domain named after it, `vanadium/ubiquitous-language/<project>.ul.md`, listed alone by `vanadium/ddd/domains.md`, no `aggregates.md`. What a domain means and the figure of `domains.md` come with the epic `simplified-ddd`; here the plugin only reads and writes the new places. No compatibility with the root `ubiquitous-language.md`.
+
+This story rewrites every occurrence of the project UL in the agents, skills and docs, wording included; layout-docs leaves them untouched.
 
 ## Where the project UL is named today
 
@@ -63,21 +66,15 @@ stdout   the purpose of the project, at most 3 lines
 writes   nothing
 ```
 
-The files `vanadium/ddd/domains.md` and `<domain>.ul.md` are read by start, written by docman and, at migration, by layout-migrate: their minimal format is OQ-DOMAIN_UL-1.
+The files `vanadium/ddd/domains.md` and `<domain>.ul.md` are read by start, written by docman and, at migration, by layout-migrate. Minimal format of `domains.md`, written by layout-migrate and read by start:
 
-## Open Questions & Gaps
+```
+# Domains
 
-- OQ-DOMAIN_UL-1: What does `vanadium/ddd/domains.md` carry before `simplified-ddd` defines it, given that layout-migrate writes it and start reads it?
-- Proposition: a `# Domains` title and one bullet per domain, `- <domain> — <one line> — [<domain>.ul.md](../ubiquitous-language/<domain>.ul.md)`; `simplified-ddd` adds its figure later without changing the bullets.
-- Rationale: a format another program writes (layout-migrate) and the plugin reads; the lightest list that names each domain and its file.
-- Rloq: true
-- Answer: lgtm (boss atw)
+- <domain> — <one line> — [<domain>.ul.md](../ubiquitous-language/<domain>.ul.md)
+```
 
-- OQ-DOMAIN_UL-2: Which story rewrites the UL occurrences of the agents, skills and docs: layout-docs, which renames paths, or domain-ul?
-- Proposition: domain-ul, every occurrence of the project UL; layout-docs leaves them untouched.
-- Rationale: one file becoming a folder plus a list changes the wording, not only the path; the three stories share one branch, so the split costs nothing to undo.
-- Rloq: false
-- Answer: lgtm (storyman)
+One bullet per domain; `simplified-ddd` adds its figure later without changing the bullets.
 
 ## Documentation updates
 

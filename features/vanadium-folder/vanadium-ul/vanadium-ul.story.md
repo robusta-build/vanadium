@@ -2,6 +2,8 @@
 feature: vanadium-ul
 infix: VANADIUM_UL
 status: ACTIVE
+resolved: '2026-12-29'
+dependsOn: domain-ul
 ---
 
 # Story : This repository's UL file, opening Simplified DDD
@@ -13,6 +15,8 @@ As Nicolas, I want this repository to carry its own `vanadium/ubiquitous-languag
 ## Context & goal
 
 The repository has no project UL today: its only glossary is the plugin glossary `skills/routine/references/ubiquitous-language.md`, which names the pipeline and stays where it is. Following the epic's decision on domains, the project starts with one domain named after it, `vanadium`, listed alone by `domains.md`, with no `aggregates.md`.
+
+This story waits for domain-ul, which owns the reader of `domains.md` in `/vanadium:start`: `domains.md` follows the format domain-ul fixes.
 
 This story creates the two files and their place, nothing more. `vanadium.ul.md` opens with a short presentation of Simplified DDD: the few notions of DDD that steer code, kept by Nicolas after ten years of practice, the rest dropped. The words themselves (domain, aggregate, satellite, entity, transaction, bounded context) are written by the story ddd-definitions of the epic `simplified-ddd`. The README says nothing of it.
 
@@ -26,11 +30,3 @@ This story creates the two files and their place, nothing more. `vanadium.ul.md`
 ## Boundaries
 
 No API touched: two Markdown files of this repository, read through the change domain-ul makes to `/vanadium:start`.
-
-## Open Questions & Gaps
-
-- OQ-VANADIUM_UL-1: Does this story wait for domain-ul, which fixes the format of `domains.md` that start reads, or come first and set that format itself?
-- Proposition: wait for domain-ul: `dependsOn: domain-ul`, and `domains.md` follows the format domain-ul fixes.
-- Rationale: `domains.md` is read by start; two stories fixing its format would diverge, and domain-ul owns the reader.
-- Rloq: true
-- Answer: lgtm (boss atw)

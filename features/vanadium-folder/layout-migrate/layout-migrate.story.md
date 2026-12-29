@@ -2,6 +2,7 @@
 feature: layout-migrate
 infix: LAYOUT_MIGRATE
 status: ACTIVE
+resolved: '2026-12-29'
 ---
 
 # Story : A throwaway tool that moves one project into the `vanadium/` layout
@@ -24,6 +25,9 @@ This story covers the tool and its tests, proved on a fixture project of this re
 - `ubiquitous-language.md` → `vanadium/ubiquitous-language/<project>.ul.md`, the project name given to the tool, and `vanadium/ddd/domains.md` written, listing that single domain in the format of OQ-DOMAIN_UL-1 (`features/vanadium-folder/domain-ul/domain-ul.story.md`)
 - `vanadium.yaml` → `vanadium/vanadium.yaml`, when present
 - in `rooftop.yaml`: `features` and `context.ubiquitousLanguage` rewritten to the new paths
+- in every tracked text file, code included (`Design: features/…` headers): the paths that start at the project root and name a file or folder the move actually moved; binary files are skipped
+
+A working tree with modified or staged tracked files is refused, nothing written; untracked files do not block, those under `features/` (the untracked epic `beta-release`) move with the rest.
 
 ## Acceptance Criteria
 
@@ -60,20 +64,6 @@ go run ./cmd/layout-migrate <project dir> <project name>
 ```
 
 Client code: Nicolas, during projects-migration. No API of the plugin changes.
-
-## Open Questions & Gaps
-
-- OQ-LAYOUT_MIGRATE-1: Does the path rewrite touch every tracked text file of a project, code included, or only the Vanadium documents and `CLAUDE.md`?
-- Proposition: every tracked text file, but only paths that start at the project root and name a file or folder the move actually moved; binary files are skipped.
-- Rationale: code files carry `Design: features/…` headers that would break otherwise; anchoring on what moved leaves `src/features/` and fixture paths alone.
-- Rloq: true
-- Answer: lgtm (boss atw)
-
-- OQ-LAYOUT_MIGRATE-2: What does the tool do on a working tree with modified or staged tracked files?
-- Proposition: refuse and write nothing; untracked files do not block, those under `features/` move with the rest.
-- Rationale: a migration mixed with pending work is hard to review; the untracked epic `beta-release` must move with the rest.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 

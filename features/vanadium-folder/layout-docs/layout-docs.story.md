@@ -2,6 +2,7 @@
 feature: layout-docs
 infix: LAYOUT_DOCS
 status: ACTIVE
+resolved: '2026-12-29'
 ---
 
 # Story : Agents, skills and docs name the paths under `vanadium/`
@@ -16,7 +17,7 @@ The epic moves every Vanadium file of a project under `vanadium/`: `vanadium/fea
 
 Left to the other stories of the epic:
 
-- the executable, its tests, its testdata and every file under `go/`: layout-executable (OQ-LAYOUT_DOCS-1);
+- the executable, its tests, its testdata and every file under `go/`, Markdown docs included (README, archi notes): layout-executable, so the two diffs stay apart;
 - the project UL, `ubiquitous-language.md` at the project root, read by start and written by docman: domain-ul. The plugin glossary `skills/routine/references/ubiquitous-language.md` keeps its path;
 - the citations of this repository's own documents (`Design: features/...` headers, links to an epic): they point to files that move only when this repository is migrated, and layout-migrate rewrites them then.
 
@@ -57,14 +58,6 @@ vanadium/features/<feature>/                              story outside any epic
 vanadium/features/**/__done/ | __cancelled/ | __future/   archives
 vanadium/features/__chore/setup.sh | setup.ps1            worktree init script
 ```
-
-## Open Questions & Gaps
-
-- OQ-LAYOUT_DOCS-1: Do the Markdown files under `go/` (README, archi notes) change with the executable rather than with the other docs?
-- Proposition: yes, every file under `go/` belongs to layout-executable; this story touches none.
-- Rationale: the Go docs describe code that layout-executable changes, and the split keeps the two diffs apart.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 
