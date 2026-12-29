@@ -1,0 +1,5 @@
+# Decisions and questions — vanadium-folder
+
+- D1 — atw OQ-DOMAIN_UL-1 — domain-ul.story.md — decided: Proposition, `# Domains` title and one bullet per domain linking its `.ul.md`. Why: lightest list one program writes and another reads; simplified-ddd can add to it without breaking the bullets. Cost-if-wrong: reversible-in-epic. Confidence: high.
+- D2 — atw OQ-LAYOUT_MIGRATE-1 — layout-migrate.story.md — decided: Proposition, every tracked text file, only root-anchored paths the move actually moved, binaries skipped. Why: code carries `Design: features/...` headers that would otherwise break; anchoring on what moved leaves look-alike paths alone. Cost-if-wrong: reversible-in-epic. Confidence: medium.
+- D3 — atw OQ-VANADIUM_UL-1 — vanadium-ul.story.md — decided: Proposition, vanadium-ul depends on domain-ul and follows its `domains.md` format. Why: one owner for a format the start command reads; layout-migrate must then keep a `vanadium/` file already present in this repository. Cost-if-wrong: reversible-in-story. Confidence: high.
