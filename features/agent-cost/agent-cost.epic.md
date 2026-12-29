@@ -54,13 +54,13 @@ model {
 
 - CLI API of module `go` (`rbc`) — modified
 
-Client code : Nicolas au terminal, la session principale, les agents de l'app `rbc` ; Claude Code au démarrage de session (`rbc hook`).
+Client code : Nicolas au terminal, la session principale, les agents de l'app `rbc` ; Claude Code au démarrage de session (`vanadium hook`).
 
 ```
 rbc cost --from <YYYY-MM-DD> --to <YYYY-MM-DD>   exit 0, stdout: cost per submitted story and quality guard over the period, fixman passes per submitted story first (cost-baseline)
     reads the Claude Code transcripts and the status of the stories
 rbc config show | init                           an agent without a line in rbc.yaml shows its frontmatter level, no longer `session` (agent-levels)
-rbc hook                                         stdin: SessionStart event, exit 0; systemMessage gains the rbc.yaml reminder, the Compound invitation and the KPI week reminder, interactive start only (start-reminders)
+vanadium hook                                    stdin: SessionStart event, exit 0; systemMessage gains the vanadium.yaml reminder, the Compound invitation (no vanadium/features/ at the git root) and the KPI week reminder, interactive start only (start-reminders)
 ```
 
 cost-baseline ajoute un package au module `go` ; agent-levels touche `go/internal/config` (table `agents` des niveaux proposés, source `session`) ; start-reminders touche `go/internal/hook`.
@@ -88,7 +88,7 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 ## À faire
 
 - [cost-baseline](cost-baseline/cost-baseline.story.md) — commande `rbc` qui calcule le coût par story soumise sur une période, depuis les transcripts et le statut des stories — ready
-- [start-reminders](start-reminders/start-reminders.story.md) — rappels au démarrage de session : `rbc.yaml` absent, KPI de la semaine, invitation d'un dépôt à devenir projet Compound — not-ready
+- [start-reminders](start-reminders/start-reminders.story.md) — rappels au démarrage de session : `rbc.yaml` absent, KPI de la semaine, invitation d'un dépôt à devenir projet Compound — ready
 - agent-levels — modèle et effort par défaut dans le frontmatter de chaque agent ; `rbc.yaml` ne porte plus que les surcharges par projet — not-ready
   - Niveaux : boss et designman Opus medium ; reviewbot Opus high ; tddman et codebot Sonnet high ; storyman, epicman, bsman et fixman Sonnet medium ; docman et donebot Haiku medium ; checkbot, bulkman et wkbot Haiku low.
   - La règle « un agent absent de la table prend le modèle de la session » est réécrite : `skills/compound-routine/SKILL.md`, entrée `rbc.yaml` de `ubiquitous-language.md`, table `agents` de `go/internal/config`.
@@ -115,11 +115,5 @@ references/ubiquitous-language.md    `rbc.yaml` entry rewritten the same way (ag
 - 2026-12-22 — Le rappel `rbc.yaml` de start-reminders ne s'affiche que dans un projet Compound, dont la racine du dépôt git a un dossier `features/`. Un autre dépôt git reçoit à la place, à sa première session interactive sur la machine, une ligne qui l'invite à devenir un projet Compound. Réf : OQ-START_REMINDERS-2
 - 2026-12-22 — boss lance un epicman par epic, pour les stories de cette epic ; plusieurs epics, ce sont plusieurs epicmen, l'un après l'autre. Remplace le « un seul epicman par lot (plusieurs stories, voire plusieurs epics) » de la décision du 2026-12-17. Pourquoi : le gain vient des sources que les stories partagent, et deux epics en partagent peu. Décidé dans l'epic [agent-iteration-4](../agent-iteration-4/agent-iteration-4.epic.md). Réf : Gap-LINEAR_EPICMAN-1
 - 2026-12-22 — L'epicman qui crée une epic s'arrête à l'epic : ses stories s'écrivent à un passage suivant d'epicman, une fois que Nicolas a répondu aux questions de l'epic. Pourquoi : ses réponses guident les stories. Décidé dans l'epic agent-iteration-4. Réf : OQ-AGENT_ITER_FOUR-3
-
-## Open Questions & Gaps
-
-- Gap-AGENT_COST-4 : docs/optimization versionne des agrégats par semaine et par changement, alors que les analytics doivent rester hors dépôt : les retirer ou les garder ?
-- Proposition : les garder, figés : `data/weekly/` et `data/by-change/` sont des mesures de measure.py, agrégats par semaine et par agent sans nom de projet ni texte de log, comme la base ; seul l'historique que `rbc cost` sauvegarde chaque semaine reste hors dépôt.
-- Rationale : la raison de Nicolas, les logs que portent les analytics, ne touche pas ces agrégats, et history.md cite les deux dossiers.
-- Rloq : true
-- Answer:
+- 2026-12-29 — docs/optimization garde, figés et versionnés, `data/weekly/` et `data/by-change/` : agrégats de measure.py par semaine et par agent, sans nom de projet ni texte de log. Seul l'historique hebdomadaire de `rbc cost` reste hors dépôt. Pourquoi : ces chiffres donnent une vue un peu publique des coûts. Décidé par Nicolas. Réf : Gap-AGENT_COST-4
+- 2026-12-29 — Un projet Compound a son dossier `vanadium/features/` à la racine du dépôt git ; la configuration est `vanadium/vanadium.yaml`, plus de `rbc.yaml`, et aucune clé `features:` ne règle le nom du dossier : la story features-key est abandonnée. Remplace, pour la détection d'un projet Compound, la décision du 2026-12-22 (Réf : OQ-START_REMINDERS-2) ; le reste de cette décision vaut toujours. start-reminders attend l'epic vanadium-folder, qui livre ce layout (décision du 2026-12-28, sur sa branche non mergée). Réf : Gap-START_REMINDERS-3
