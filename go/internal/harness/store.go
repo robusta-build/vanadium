@@ -61,6 +61,9 @@ type StateStore interface {
 	// Sync re-reads the stories of the target from vanadium/features/ under the lock, writes and returns the state;
 	// ErrAbsent without a state file.
 	Sync() (State, error)
+	// StopFix stops one fix entry of the run on motive 4 or 7; the run goes on;
+	// a *FieldError (stop.fix, stop.motive, stop.detail) leaves the file unchanged.
+	StopFix(key string, stop Stop) error
 	// StopStory stops a story of the run on motive 4 or 7 and skips its transitive dependants;
 	// a *FieldError (stop.story, stop.motive, stop.detail) leaves the file unchanged.
 	StopStory(story string, stop Stop) error
@@ -281,6 +284,10 @@ func (s *store) Sync() (State, error) {
 
 func (s *store) StopStory(story string, stop Stop) error {
 	return s.Update(func(st *State) error { return stopStory(s.root, st, story, stop) })
+}
+
+func (s *store) StopFix(key string, stop Stop) error {
+	return s.Update(func(st *State) error { return stopFix(s.root, st, key, stop) })
 }
 
 func (s *store) Finish() error {

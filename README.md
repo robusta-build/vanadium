@@ -115,6 +115,7 @@ boss runs the agents in your place. It answers the questions a Proposition settl
 - Until the first RLOQ: `boss benchmark`, the default. Each story goes up to its design, assuming the Propositions, and stops before the code while an RLOQ is pending. Answer it, then run the same command again.
 - Up to your stop: `boss benchmark until design`. The steps are story, brainstorm, design, code and submit.
 - All the way: `boss atw benchmark`. boss decides the RLOQs too, signs them `lgtm (boss atw)` and logs each decision with its cost if wrong. Each story runs to SUBMITTED; boss stops only on one of seven motives, such as an irreversible operation or an exhausted retry budget.
+- A fix: `boss atw FIX-BENCH-3`, or the path of a fix document for its open entries. Each entry runs to `Fixed:` and its own commit.
 
 The same epic, two commands instead of seven per story:
 

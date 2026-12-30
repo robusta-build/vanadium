@@ -41,6 +41,9 @@
 //
 // Design: vanadium/features/vanadium-folder/layout-executable/layout-executable.design.md
 // Requirements: R-LAYOUT_EXECUTABLE-41, R-LAYOUT_EXECUTABLE-42, R-LAYOUT_EXECUTABLE-43
+//
+// Design: vanadium/features/agent-iteration-4/boss-fix/boss-fix.design.md
+// Requirements: R-BOSS_FIX-66
 package hook
 
 import (

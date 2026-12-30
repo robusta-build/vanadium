@@ -13,13 +13,14 @@ import (
 )
 
 const atwFile = `{
-  "version": 4,
+  "version": 5,
   "presets": [
     "atw"
   ],
   "target": "B6",
   "owner": "",
   "stories": [],
+  "fixes": [],
   "settings": {
     "rloqAnswer": "boss",
     "stopRight": "stop-list",
@@ -77,7 +78,7 @@ func TestPmfAndAtwShareFieldsAndDifferByValues(t *testing.T) {
 		return out
 	}
 	atw, pmf := newState(ATW, "B6"), newState(PMF, "B6")
-	if len(keys(atw)) != len(keys(pmf)) || len(keys(atw)) != 12 {
+	if len(keys(atw)) != len(keys(pmf)) || len(keys(atw)) != 13 {
 		t.Fatalf("fields differ: %v %v", keys(atw), keys(pmf))
 	}
 	if strings.Join(pmf.Presets, ",") != "atw,pmf" {
@@ -115,7 +116,7 @@ func TestRefusals(t *testing.T) {
 		"negative budget":   {head + `"budgets":{"fixRounds":-1}}`, "budgets.fixRounds"},
 		"negative counter":  {head + `"counters":{"hookRelaunches":-1}}`, "counters.hookRelaunches"},
 		"unknown field":     {head + `"colour":"red"}`, "colour"},
-		"version above 4":   {`{"version":5,"presets":["atw"],"target":"B1"}`, "version"},
+		"version above 5":   {`{"version":6,"presets":["atw"],"target":"B1"}`, "version"},
 		"batch key":         {`{"version":2,"presets":["atw"],"batch":"B1"}`, "batch"},
 		"batch and target":  {`{"version":3,"presets":["atw"],"target":"B1","batch":"B1"}`, "batch"},
 		"unknown story key": {head + `"stories":[{"story":"a","status":"running","colour":"red"}]}`, "colour"},

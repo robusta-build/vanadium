@@ -238,9 +238,14 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 }
 
 func (c harnessCommand) stop(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--story", "--motive", "--detail"}, nil)
+	f, err := flags(args, []string{"--story", "--fix", "--motive", "--detail"}, nil)
 	if err != nil {
 		return harnessFail(stdio, exitUsage, err.Error())
+	}
+	_, storyStop := f["--story"]
+	key, fixStop := f["--fix"]
+	if storyStop && fixStop {
+		return harnessFail(stdio, exitUsage, "--story and --fix together")
 	}
 	motive, err := harness.Parse(f["--motive"])
 	if err != nil {
@@ -254,7 +259,16 @@ func (c harnessCommand) stop(args []string, stdio cli.Stdio) int {
 		return code
 	}
 	stop := harness.Stop{Motive: motive, Detail: f["--detail"]}
-	if story, storyStop := f["--story"]; storyStop {
+	if fixStop {
+		if strings.TrimSpace(key) == "" {
+			return harnessFail(stdio, exitUsage, "stop.fix: must not be empty")
+		}
+		if err := store.StopFix(key, stop); err != nil {
+			return harnessFailure(stdio, err, exitNotRepository)
+		}
+		return 0
+	}
+	if story := f["--story"]; storyStop {
 		if strings.TrimSpace(story) == "" {
 			return harnessFail(stdio, exitUsage, "stop.story: must not be empty")
 		}

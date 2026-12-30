@@ -38,6 +38,7 @@ REJECT: `boss modifie mon site`. ACCEPT: `boss ./vanadium/features/xyz/landing-p
 
 ```
 boss [atw | all the way | rloq] <target> [until <step>]
+boss [atw | all the way | rloq] <fix target>                 # §Fix run
 boss [atw | all the way | rloq] resolve <integration-source>
 boss prepare [<target>] [with <path>, <path>]
 
@@ -45,6 +46,8 @@ boss prepare [<target>] [with <path>, <path>]
            | <epic>                            # a directory holding a *.epic.md, or its path
            | new story <name>
 <step>   ::= story | brainstorm | design | code | submit     # land reads as submit
+<fix target> ::= <fix key>[, <fix key>…]     # FIX-<INFIX>-<n>, run in the order named
+               | <fix document path>         # a path ending in .fix.md: its open entries
 
 <integration-source> ::= <source> | <story> | <epic> | <epics>
 <epics>  ::= <epic>, <epic>[, <epic>…]
@@ -55,6 +58,7 @@ boss prepare [<target>] [with <path>, <path>]
   - good: `boss resolve robusta-v2` (an epic), `boss resolve https://example.org/retro` (a URL), `boss resolve acme-notes` (a tool server read by the main agent, `Source: acme-notes`)
   - too ambiguous: `boss resolve the notes`, `boss resolve latest answers`: `boss refused: <name> is not a story, an epic or a source with content; name an epic or a story, or pass the source with its content.`
 - `boss prepare [<target>] [with <path>, <path>]`: §Prepare. A mode word, `until`, `deliver`, `new story` or `on <branch>` gets `boss refused: prepare takes [<target>] [with <path>, <path>] only.`, nothing written.
+- `boss atw FIX-HARNESSMECH-7`, `boss atw vanadium/features/harness-mechanics/harness-mechanics.fix.md`: §Fix run. A fix target mixed with a story or an epic, or with `until` or `new story`: `boss refused: a fix run takes fix keys or one fix document, without until or new story.`, nothing written. An epic or a story target never runs its fix document.
 - `boss landing-page`, or `boss <path/to/story.md>`: runs the story to submit
 - `boss landing-page until design`: stops once the design is written, DRAFT
 - `boss seo, landing-page and deploy jusqu'au brainstorm`: three brainstorms
@@ -87,11 +91,11 @@ Every run of every mode has a run id, kept in the `run` key of `.harness-state.j
 
 In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium` (`vanadium.exe` on Windows):
 
-- `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after the exit of `run start` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line; exit 5 (the run key names another target) stops the run with nothing written to the state, `harness stop` included, its stderr line in the report. An rloq run neither writes nor reads the state; its file holds the run key alone.
+- `harness write --preset atw --target <target>` (the story or epic slug, or the fix target string of §Fix run; pmf: §pmf): once per run, after the exit of `run start` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line; exit 5 (the run key names another target) stops the run with nothing written to the state, `harness stop` included, its stderr line in the report. An rloq run neither writes nor reads the state; its file holds the run key alone.
 - `harness read` at the start of each phase and after each sub-agent; the file wins over the conversation.
-- `harness stop [--story <story>] --motive <n> --detail "<text>"` before the turn ends, no secret in the detail; `--story` is a story stop (§Stop list).
+- `harness stop [--story <story> | --fix <key>] --motive <n> --detail "<text>"` before the turn ends, no secret in the detail; `--story` is a story stop, `--fix` an entry stop (§Stop list).
 - `harness attempt --bug <fix key> --model <id> --changed "<what differs>"` before each correction of the fix loop; exit 1 is a refusal.
-- `harness finish` when the run ends with every story of the run submitted, or with no story left to pick while every story not submitted waits, directly or through a story of the run, on a `dependsOn` outside the run; in rloq, when the run ends, before the report: it removes the run key and deletes the file that holds only that key. A run that ends with a story stopped keeps its key, for a resume.
+- `harness finish` when the run ends with every story of the run submitted, or with no story left to pick while every story not submitted waits, directly or through a story of the run, on a `dependsOn` outside the run, or, in a fix run, with every entry fixed; in rloq, when the run ends, before the report: it removes the run key and deletes the file that holds only that key. A run that ends with a story or a fix entry stopped keeps its key, for a resume; it reads over, so `run start` of another target closes it without `--reset`.
 
 Each behaviour reads the setting of `harness read` that commands it, never the mode name:
 
@@ -117,6 +121,7 @@ The files are the only state: the same request run twice resumes where the first
 
 Target:
 
+- a fix target is never read as a story or an epic (§Fix run);
 - a name resolves to a story, `vanadium/features/**/<name>/<name>.story.md`, or to an epic, a directory `vanadium/features/**/<name>/` holding a `*.epic.md`; `__done/`, `__cancelled/`, `__future/` and `__chore/` are excluded; a path is read as is;
 - `new story <name>`, in a full run only, is created in Phase 3, inside the epic directory when an epic is named, in `vanadium/features/<name>/` otherwise;
 - an epic target works its stories; several named stories of one epic are not one;
@@ -318,6 +323,33 @@ The boss request is the user validation that submit requires. Submit runs docman
 
 Never `vanadium:storyman done`, never donebot: DONE needs a merge. No report, `Next:` line or hand-off proposes `vanadium:storyman done`.
 
+## Fix run
+
+`boss [atw | rloq] <fix target>` runs the fix cycle of `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/fix-loop.md` on each open entry, up to `Fixed:` and its commit. Phases 1, 2 (Target), 5 to 7 and 8 apply as written; Phases 3 and 4 and the Pick of stories do not.
+
+Target:
+
+- A key resolves to the one `*.fix.md` holding the head line `## <key>` under `vanadium/features/`, `__done/` read, `__cancelled/`, `__future/` and `__chore/` skipped. Refused, nothing written: `boss refused: <key> is in no fix document.`, `boss refused: <key> is in <path> and <path>, pass the fix document path.`, `boss refused: <path> is not a fix document.`
+- An entry already stamped reads `<key>: nothing to do, fixed <date>`; a CLOSED fix document reads `<fix document>: nothing to do, CLOSED`. When no entry of the request is open, the run ends there: no `run start`, no state, no commit.
+- `harness check clean --target` receives the owner file of each fix document (its `owner` key, a `*.epic.md` or `*.story.md` in the fix document's folder), never the fix target. `run start` and, in atw, `harness write` receive the same target string: keys joined by `,` without space, or the document path as written.
+
+Order: keys in the order named; a fix document's open entries P0 first, document order within a priority, entries without priority last. One entry after the other; `harness read` lists them under `fixes`, a fixman entry written during a document run joins in its priority place.
+
+Entry cycle:
+
+1. Settled: the Fix proposal carries a retained bullet (`Retained` / `Retenu`) or an arbitration bullet, or the entry has an Intended fix and no Fix proposal; the retained bullets, else the Intended fix, are its retained direction. Unsettled: in atw, boss retains a path and writes its `D<n>` line; in rloq, the entry stops before the code, `waiting for Nicolas`, and the next entry runs.
+2. Rule change, before any code (below).
+3. Routing, red test and correction per `fix-loop.md` §Rules: in atw the ladder with `harness attempt --bug <key>`; in rloq one correction and two relaunches. The scope is the files the retained fix names, whatever epic owns them: motive 5 never applies.
+4. A red test tddman cannot write, or an entry still red at the end of its attempts, stays open: atw writes `harness stop --fix <key> --motive 7 --detail "<key>: <cause>"`; the report gives the three solutions of `fix-loop.md`, none picked; the next entry runs.
+5. Green: `Fixed:` stamped (tddman, or boss after codebot's green checkbot), the fix document CLOSED when no entry is left open, docman rewrites the `path:line` the agent reported stale, then one commit `fix(<owner slug>): <key> <title>` with code, tests, fix document and doc lines, staged by explicit path.
+
+Rule change: the retained direction cites an `R-<INFIX>-<n>` or `AC-<INFIX>-<n>` key, or a file it changes carries a `Requirements:` header naming a requirement of a design APPROVED or IMPLEMENTED. The story is the one whose `infix` is that INFIX, `__done/` included; its design is the header's `Design:` path.
+
+- Story SUBMITTED, LANDED or DONE: `vanadium:storyman update <story path> : <key> changes <rule key>` with the line `Fix: <key> changes <rule key>: <new rule, one line>` reopens it ACTIVE with a dated Decisions line; a story under `__done/` stays there. Then `vanadium:designman update <story> : story reopened: <key> changes <rule key>` and Phase 5 steps 2 to 5: in atw boss approves the design; in rloq a pending RLOQ stops the entry before the code. The correction launch carries `Design: <design path>`. After the entry's commit, Phase 7 for the story and its closing commit; never `storyman done`.
+- Story ACTIVE: the same storyman call writes the Decisions line without a status change, the design is amended and approved before the code, and the fix run does not submit the story.
+
+Register: the `D<n>` lines go to `decisions-and-questions.md` of the epic owning the fix document (its folder, else the nearest folder above holding a `*.epic.md`), origin `atw <key>`, file the base name of the document the decision concerns.
+
 ## Commits
 
 Invoking boss authorizes the commits of this run, only those. Never push, pmf apart.
@@ -352,6 +384,7 @@ In atw a `Decided by boss atw, most impactful first` block follows, e.g. `OQ-LAN
 - The header names the target and the current branch, `detached HEAD` when there is none, and the mode when atw. In atw, each stop carries `Stopped: motive <n> — <story> — <what happened, one line>` right after it.
 - A `closed <id> <target>` line of `run start` gives `Closed run: <id> — <target>` right after the header.
 - One line per story: step reached, last commit. A stopped story names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`), `red test impossible <fix key>`; in rloq, `stopped at design DRAFT, <n> RLOQ`.
+- A fix run gives one line per entry of the request, in run order: `<key> — fixed — <sha>`, `<key> — stopped motive <n> — <detail>` (rloq: `stopped — <detail>`), `<key> — waiting for Nicolas — <what>` (rloq: unsettled entry, pending RLOQ of the amended design), `<key> — nothing to do`; then, for a rule change, `<story> — reopened for <key> — submitted <sha>` or `design APPROVED, story ACTIVE`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC, with its key, file, signature and the AC.
 - Grave objections, atw only, after Against the story: one line per grave review RLOQ (head line `a grave <judgement> objection`) of a story the run advances, ruled by boss or found answered by a human, `<key> — <design file> — <judgement> <path>:<line> — <decision> — <signature>`; signature `lgtm (boss atw)`, or `user` when a human's Answer is read as the decision (boss writes then no Answer and no `D<n>` line). The entry is not repeated under `Decided by boss atw`. Read from the design entries before any `vanadium:designman resolve` or `update` of that design, which deletes answered entries. The rule targets the channel by its role, not its name: every grave review RLOQ ruled or found answered in the run reaches the human by the run's final message, and by whatever channel replaces it. A line once written is never rewritten by a later run. Outside atw this block does not exist: the review RLOQ waits for the human and the `RLOQs` block copies its head line.
 - Hand-offs: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), from the agents' reports.
@@ -494,6 +527,7 @@ Governs ATW and the RLOQ stops of pmf. rloq keeps the stops of §Pipeline Overvi
 
 - One number per stop; a situation that fits two motives carries the smallest.
 - Story stop, `harness stop --story`: motive 7, or a motive 4 that concerns one story (D40). The run goes on with the stories that do not depend on it. An unruled review RLOQ is a story stop, motive 7, detail `review RLOQ <key>` (D39).
+- Entry stop, `harness stop --fix <key>`, in a fix run: motive 7, or a motive 4 that concerns one entry. The run goes on with the next entry.
 - Run stop, `harness stop`: motives 1, 2, 3, 5, 6, a motive 4 on the epic, the hook budget, a refused `harness write`. Exit 5 of `run start` or of `harness write` stops the run without `harness stop`: the open run of the other target stays as found.
 - The stop is reported below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
 - Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, a red test tddman cannot write on a fix entry, an agent BLOCKED, a failed `harness check doc`, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop only once its budget is exhausted.

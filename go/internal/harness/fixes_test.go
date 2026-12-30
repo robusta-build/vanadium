@@ -47,7 +47,7 @@ func lines(found []SubmittedWithFix) []string {
 
 func TestReadFixDocumentOpenWhenFixedIsEmptyAfterTrim(t *testing.T) {
 	got := ReadFixDocument("# Fix\n\n" + fixEntry(1, "") + fixEntry(2, "   ") + fixEntry(3, " 2026-12-01 — ok"))
-	want := []FixEntry{{"FIX-X-1", true, 3}, {"FIX-X-2", true, 13}, {"FIX-X-3", false, 23}}
+	want := []FixEntry{{"FIX-X-1", true, 3, 2}, {"FIX-X-2", true, 13, 2}, {"FIX-X-3", false, 23, 2}}
 	if len(got) != 3 || got[0].Key != "FIX-X-1" || !got[0].Open || !got[1].Open || got[2].Open || got[0].Line != want[0].Line {
 		t.Fatalf("%+v", got)
 	}

@@ -44,6 +44,15 @@ func checkLaunchRequest(dir string, req LaunchRequest) error {
 	if strings.TrimSpace(req.Target) == "" {
 		return &FieldError{"target", "required"}
 	}
+	if IsFixTarget(req.Target) {
+		if _, err := resolveFixTarget(dir, req.Target); err != nil {
+			return err
+		}
+		if req.Preset == PMF {
+			return &FieldError{"target", "pmf runs an epic"}
+		}
+		return nil
+	}
 	kind, _, err := resolveTarget(dir, req.Target)
 	if err != nil {
 		return err

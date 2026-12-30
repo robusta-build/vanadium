@@ -116,7 +116,7 @@ Captures a bug of a delivered feature into `<owner>.fix.md`: problem, reproducin
 - `fixman <bug>`: captures it.
 - `fixman reopen <target> : <FIX-INFIX-n> : <why>`: reopens a fix that did not hold.
 
-The fix cycle: fixman captures the entry, you arbitrate it in the fix document, tddman implements it behind a red test reproducing the bug, codebot only when no test runner covers the files or when you force it without test; `Fixed:` is stamped once checkbot is green, then docman rewrites the doc lines reported stale.
+The fix cycle: fixman captures the entry, you arbitrate it in the fix document, then `boss <fix key>` or `boss <fix document path>` runs it to the end: tddman behind a red test reproducing the bug, codebot only when no test runner covers the files or when you force it without test, `Fixed:` stamped once checkbot is green, docman on the doc lines reported stale, one commit per entry. See [boss.md](boss.md#fix-run).
 
 ### bulkman
 

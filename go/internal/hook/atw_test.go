@@ -643,3 +643,52 @@ func TestAnEventWithoutSessionIdClaimsNothingAndBindsAsBefore(t *testing.T) {
 		t.Errorf("owner %q, want empty", got)
 	}
 }
+
+// fixRepo is an ATW run on the fix keys FIX-E-1 and FIX-E-2 of vanadium/features/e/e.fix.md, both open, with no story.
+func fixRepo(t *testing.T) (string, harness.StateStore) {
+	t.Helper()
+	dir, store := atwRepo(t)
+	folder := filepath.Join(dir, "vanadium", "features", "e")
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	entry := func(key string) string { return "## " + key + " — a defect (P1)\n\n- Fixed:\n\n" }
+	if err := os.WriteFile(filepath.Join(folder, "e.fix.md"), []byte("# Fix\n\n"+entry("FIX-E-1")+entry("FIX-E-2")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	launchOn(t, store, "FIX-E-1,FIX-E-2")
+	return dir, store
+}
+
+func TestTheRelaunchReasonNamesTheRunningFixKeysAndTheFixStopCommand(t *testing.T) {
+	dir, _ := fixRepo(t)
+	_, out, _ := run(t, dir, turnEnd(nil))
+	reason := blocked(t, out)
+	for _, want := range []string{"Still running: FIX-E-1, FIX-E-2.", "harness stop --fix <key> --motive <n>", "harness stop --story <story> --motive <n>"} {
+		if !strings.Contains(reason, want) {
+			t.Errorf("reason lacks %q: %q", want, reason)
+		}
+	}
+	if got := questionReason("/r"); !strings.Contains(got, "every fix entry fixed or stopped") {
+		t.Errorf("questionReason lacks the fix entries: %s", got)
+	}
+}
+
+func TestAFixRunWithEveryEntrySettledEndsTheTurn(t *testing.T) {
+	dir, store := fixRepo(t)
+	if err := store.StopFix("FIX-E-1", harness.Stop{Motive: harness.EscalationBudgetExhausted, Detail: "FIX-E-1: red test impossible"}); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "vanadium", "features", "e", "e.fix.md")
+	data, _ := os.ReadFile(path)
+	stamped := strings.Replace(string(data), "## FIX-E-2 — a defect (P1)\n\n- Fixed:", "## FIX-E-2 — a defect (P1)\n\n- Fixed: 2026-12-29", 1)
+	if err := os.WriteFile(path, []byte(stamped), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before := relaunches(t, store)
+	assertSilent(t, dir, turnEnd(nil))
+	assertSilent(t, dir, tool("AskUserQuestion", nil))
+	if relaunches(t, store) > before {
+		t.Error("counted")
+	}
+}

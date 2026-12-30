@@ -83,6 +83,9 @@
 //
 // Design: vanadium/features/vanadium-rename/former-names-purge/former-names-purge.design.md
 // Requirements: R-FORMER_NAMES_PURGE-43
+//
+// Design: vanadium/features/agent-iteration-4/boss-fix/boss-fix.design.md
+// Requirements: R-BOSS_FIX-61, R-BOSS_FIX-65
 package main
 
 import (
