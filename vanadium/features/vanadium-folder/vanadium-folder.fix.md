@@ -1,7 +1,7 @@
 ---
 owner: vanadium-folder.epic.md
 infix: VANADIUM_FOLDER
-status: OPEN
+status: CLOSED
 ---
 
 # Fix : Every Vanadium file of a project lives in `./vanadium`
@@ -29,4 +29,5 @@ The test reports the first hit of a file only; lines 255, 265 and 267 come from 
 - Candidate: rename the archived epic `compound-plugins-epic`; touches every link to it under `vanadium/features/__done/`.
 - Candidate: exempt archived slugs in the test; weakens the former-names-purge rule outside `vanadium/features/`.
 
-- Fixed:
+- Retained (Nicolas, 2026-12-29): reword and rename. Line 11 drops the history mention; the archived epic becomes `plugins-epic` (`plugins.epic.md`, `plugins.fix.md`), every path to it rewritten. Commit ab9307d.
+- Fixed: 2026-12-30
