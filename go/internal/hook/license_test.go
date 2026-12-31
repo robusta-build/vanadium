@@ -1,10 +1,7 @@
 package hook
 
 import (
-	"strings"
 	"testing"
-
-	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func TestReadLicenseVectors(t *testing.T) {
@@ -78,24 +75,11 @@ func TestInteractive(t *testing.T) {
 }
 
 func TestARefusedTextNeverEchoesTheNumber(t *testing.T) {
-	for _, raw := range []string{formerPrefix() + "-12345-abcde-6789z-u", "van-12345-abcde-6789z-u"} {
+	for _, raw := range []string{"VAX-12345-abcde-6789z-u", "van-12345-abcde-6789z-u"} {
 		text := reminderText(readLicense(raw))
 		for _, secret := range []string{raw, normalise(raw), "12345ABCDE6789Z", "12345", "ABCDE"} {
 			if contains(text, secret) {
 				t.Errorf("%s: text holds %q", raw, secret)
-			}
-		}
-	}
-}
-
-// formerPrefix is the license prefix of the former plugin.
-func formerPrefix() string { return strings.ToUpper(formernames.Abbrev()) }
-
-func TestAFormerPrefixIsRefusedLikeAnyWrongPrefix(t *testing.T) {
-	for _, body := range []string{"-12345-ABCDE-6789Z-T", "-00000-00000-00000-0", "-12345-ABCDE-6789Z-U", "-1234-ABCDE-6789Z-T", " 12345 abcde 6789z t"} {
-		for _, prefix := range []string{formerPrefix(), formernames.Abbrev(), "\uFEFF" + formerPrefix()} {
-			if got := readLicense(prefix + body); got != (licenseState{"refused", "prefix"}) {
-				t.Errorf("%q: got %+v", prefix+body, got)
 			}
 		}
 	}

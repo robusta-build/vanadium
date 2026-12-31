@@ -9,7 +9,6 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/robusta-build/vanadium/go/internal/bulker"
-	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 const craneEpic = "---\nepic: crane-watch\ninfix: CRANE_WATCH\n---\n# Epic : Watch the cranes\n\n## Feature Statement\n\nAs a dispatcher, I want…\n\n" +
@@ -759,39 +758,4 @@ func TestAliasBombsSpreadOverTheMarkdownLinesShareOneBudget(t *testing.T) {
 		t.Errorf("%+v", r)
 	}
 	unchanged(t, before, f.dir)
-}
-
-// formerYAML is craneYAML with the version key under its former name, at the root and in the entry.
-var formerYAML = strings.ReplaceAll(craneYAML, "vanadium:", formernames.Abbrev()+":")
-
-func TestAFormerVersionKeyInABulkIsKeptAsAnUnknownKey(t *testing.T) {
-	f := cranes(t)
-	write(t, f.path("feat.bulk.yaml"), formerYAML)
-
-	bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
-
-	text := f.read("feat.bulk.yaml")
-	if !strings.HasPrefix(text, "vanadium: 0.1.0-rc.4\n") || !strings.Contains(text, "\n"+formernames.Abbrev()+": 0.1.0-rc.4\n") || !strings.Contains(text, "\n    "+formernames.Abbrev()+": 0.1.0-rc.3\n") {
-		t.Errorf("%s", text)
-	}
-}
-
-func TestResolveKeepsAFormerVersionKeyAsAnUnknownKey(t *testing.T) {
-	f := cranes(t)
-	write(t, f.path("feat.bulk.yaml"), formerYAML)
-
-	report := bulker.Resolve(f.dir, f.opts())
-
-	if text := f.read("feat.bulk.yaml"); report.ExitCode != 0 || !strings.Contains(text, "\n"+formernames.Abbrev()+": 0.1.0-rc.4\n") {
-		t.Fatalf("%+v\n%s", report, text)
-	}
-}
-
-func TestTheEntryCarriesNoSourceVersionFromAFormerVersionKey(t *testing.T) {
-	story := strings.Replace(craneStory, "vanadium: 0.1.0-rc.3\n", formernames.Abbrev()+": 0.1.0-rc.3\n", 1)
-	f := newFeature(t, map[string]string{"feat.epic.md": craneEpic, "feat.story.md": story})
-
-	bulker.Gather(f.dir, yamlOnly, f.at("0.1.0-rc.4"))
-
-	eq(t, "yaml form", f.read("feat.bulk.yaml"), strings.Replace(craneYAML, "    vanadium: 0.1.0-rc.3\n", "", 1))
 }

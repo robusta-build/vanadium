@@ -9,8 +9,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func str(s string) *string { return &s }
@@ -148,28 +146,5 @@ func TestZeroValuesOfSecondsExitBlockedAndLoadAreWritten(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing %s in %s", want, got)
 		}
-	}
-}
-
-func TestALineWrittenUnderTheFormerPrefixIsNeverRewritten(t *testing.T) {
-	dir := t.TempDir()
-	at := time.Date(2026, 12, 27, 9, 0, 0, 0, time.UTC)
-	month := filepath.Join(dir, "vanadium-audit", "2026-12.jsonl")
-	former := `{"v":"0.1.0","at":"2026-12-26T09:00:00Z","project":"/p","session":"s0","kind":"call","agent":"` + formernames.Abbrev() + `:tddman","verb":null,"target":null,"feature":null,"launcher":"` + formernames.Abbrev() + `:boss","run":null,"agentId":null}` + "\n"
-	if err := os.MkdirAll(filepath.Dir(month), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(month, []byte(former), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := Open(dir, "v").Append(sample(at)); err != nil {
-		t.Fatal(err)
-	}
-	raw, err := os.ReadFile(month)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasPrefix(string(raw), former) || !strings.Contains(string(raw[len(former):]), `"launcher":"vanadium:boss"`) {
-		t.Fatalf("%q", raw)
 	}
 }

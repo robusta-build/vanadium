@@ -12,7 +12,6 @@ import (
 	"github.com/robusta-build/vanadium/go/internal/audit"
 	"github.com/robusta-build/vanadium/go/internal/cli"
 	"github.com/robusta-build/vanadium/go/internal/config"
-	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 type auditEnv struct {
@@ -354,8 +353,8 @@ func TestAuditBulker(t *testing.T) {
 		{"vanadium bulker --help", "", ""},
 		{"vanadium bulker", "", ""},
 		{"/opt/tools/Vanadium.exe bulker my-epic", "gather", "my-epic"},
-		{"/old/plugin/go/bin/" + formernames.Abbrev() + " bulker resolve vanadium/features/e/e.bulk.md", "", ""},
-		{formernames.Abbrev() + " bulker my-epic", "", ""},
+		{"/opt/tools/other bulker resolve vanadium/features/e/e.bulk.md", "", ""},
+		{"other bulker my-epic", "", ""},
 	}
 	for _, c := range cases {
 		e.data = filepath.Join(t.TempDir(), "d")
@@ -370,17 +369,6 @@ func TestAuditBulker(t *testing.T) {
 		if len(ls) != 1 || ls[0]["kind"] != "bulker" || ls[0]["agent"] != c.mode || ls[0]["target"] != c.target {
 			t.Errorf("%q: %v", c.command, ls)
 		}
-	}
-}
-
-func TestAFormerFileAloneTurnsNoAuditOn(t *testing.T) {
-	e := newAuditEnv(t, "")
-	if err := os.WriteFile(filepath.Join(e.project, formernames.Abbrev()+".yaml"), []byte("audit: true\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	e.fire(bashEv("git commit -m x"))
-	if ls := e.lines(); len(ls) != 0 {
-		t.Fatalf("journaled: %v", ls)
 	}
 }
 

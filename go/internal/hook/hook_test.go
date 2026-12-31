@@ -267,9 +267,9 @@ func TestDrawIsCalledOnlyWhenEveryOtherConditionHolds(t *testing.T) {
 	if calls != 1 {
 		t.Errorf("draw called %d times", calls)
 	}
-	runHook(root, `{"source":"startup"}`, map[string]string{"CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": formerPrefix() + "-12345-ABCDE-6789Z-T"}, draw)
+	runHook(root, `{"source":"startup"}`, map[string]string{"CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "VAX-12345-ABCDE-6789Z-T"}, draw)
 	if calls != 2 {
-		t.Errorf("a former-prefix number did not draw: %d calls", calls)
+		t.Errorf("a wrong-prefix number did not draw: %d calls", calls)
 	}
 }
 

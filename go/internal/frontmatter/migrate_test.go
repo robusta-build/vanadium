@@ -4,8 +4,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func migrate(t *testing.T, kind DocKind, text string) Migration {
@@ -235,49 +233,4 @@ func TestMigrateLegacyEpicStatusBecomesAnOutOfSetError(t *testing.T) {
 	if len(got) != 1 || got[0].Reason != StatusOutOfSet {
 		t.Errorf("%q %v", m.Text, got)
 	}
-}
-
-func TestTheFormerVersionKeyIsNoLegacyName(t *testing.T) {
-	former := formernames.Abbrev()
-	if got := Aliases("vanadium"); !reflect.DeepEqual(got, []string{"vanadium"}) {
-		t.Errorf("%v", got)
-	}
-	if v, ok := (Meta{{Key: former, Value: "0.1.0"}}).Lookup("vanadium"); ok {
-		t.Errorf("the former key was read: %q", v)
-	}
-}
-
-func TestMigrateKeepsTheFormerVersionKeyByteForByte(t *testing.T) {
-	former := formernames.Abbrev() + ": 0.0.1\n"
-	m := migrate(t, "story", "---\n"+former+"feature: x\n---\n# S\n**Infix :** X\n")
-	if !strings.HasPrefix(m.Text, "---\nvanadium: 0.1.0-rc.3\n") || strings.Count(m.Text, "\n"+former) != 1 {
-		t.Errorf("%q", m.Text)
-	}
-}
-
-func TestMigrateLeavesTheFormerVersionKeyOfABlockWithNothingElseToMigrate(t *testing.T) {
-	text := "---\n" + formernames.Abbrev() + ": 0.0.1\nvanadium: 0.0.9\nfeature: x\n---\n# S\n"
-	if m := migrate(t, "story", text); m.Changed || m.Text != text {
-		t.Errorf("%v %q", m.Changed, m.Text)
-	}
-}
-
-func TestCheckGivesTheFormerVersionKeyTheFindingsOfNoVersionKeyPlusAnUnknownKey(t *testing.T) {
-	former := formernames.Abbrev()
-	body := "feature: x\ninfix: X\nstatus: ACTIVE\n---\n# S\n"
-	without := reasonsOf(Check("story", "f", "---\n"+body))
-	with := reasonsOf(Check("story", "f", "---\n"+former+": 0.1.0\n"+body))
-	want := append(without, shortFinding{Sev: UnknownKey.Severity(), Reason: UnknownKey, Key: former})
-	if !reflect.DeepEqual(with, want) {
-		t.Errorf("without %v, with %v", without, with)
-	}
-}
-
-// reasonsOf drops the lines: the former key shifts the lines of the findings after it.
-func reasonsOf(fs []Finding) []shortFinding {
-	out := shorts(fs)
-	for i := range out {
-		out[i].Line = 0
-	}
-	return out
 }

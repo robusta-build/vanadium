@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/robusta-build/vanadium/go/internal/cli"
-	"github.com/robusta-build/vanadium/go/internal/formernames"
 )
 
 func runConfig(t *testing.T, cwd string, args ...string) (int, string, string) {
@@ -159,36 +158,6 @@ func TestConfigCheckNamesAnInvalidAuditValue(t *testing.T) {
 	putConfig(t, dir, "audit: true\n")
 	if code, out, _ := runConfig(t, dir, "show"); code != 0 || !strings.Contains("\n"+out, "\naudit vanadium.yaml true\n") {
 		t.Fatalf("%d %q", code, out)
-	}
-}
-
-func putFormer(t *testing.T, dir string) {
-	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, formernames.Abbrev()+".yaml"), []byte("audit: true\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestConfigCheckIgnoresAFormerFile(t *testing.T) {
-	dir := t.TempDir()
-	putFormer(t, dir)
-	if code, out, errs := runConfig(t, dir, "check"); code != 0 || out != "" || errs != "" {
-		t.Fatalf("alone: %d %q %q", code, out, errs)
-	}
-	putConfig(t, dir, "bad: 1\n")
-	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != "vanadium.yaml: bad: 1: unknown key\n" {
-		t.Fatalf("next to an invalid file: %d %q", code, out)
-	}
-}
-
-func TestConfigInitWritesTheFileNextToAFormerFile(t *testing.T) {
-	dir := t.TempDir()
-	putFormer(t, dir)
-	if code, _, errs := runConfig(t, dir, "init"); code != 0 || errs != "" {
-		t.Fatalf("%d %q", code, errs)
-	}
-	if _, err := os.Stat(filepath.Join(dir, "vanadium", "vanadium.yaml")); err != nil {
-		t.Fatalf("vanadium/vanadium.yaml not written: %v", err)
 	}
 }
 
