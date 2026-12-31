@@ -104,7 +104,7 @@ In:
 
 Out:
 
-- Module `go`: `rbc bulker resolve`, `rbc harness check clean --classify` and `rbc harness check doc` are used as they are.
+- Module `go`: `vanadium bulker resolve`, `vanadium harness check clean --classify` and `vanadium harness check doc` are used as they are.
 - The relay: its question id is read, never changed; its project is out of reach.
 - Who writes the stories of an epic: linear-epicman.
 - The items left unwritten on 2026-12-22: they need owner updates now, not this code (Next Steps).
@@ -119,7 +119,7 @@ Out:
 
 ### Feature: Every epic of the source in one run
 
-**Capability:** boss reads the epic of each answer (OQ-IMPROVE_RESOLVE-6), groups the answers by epic and resolves the epics one after the other, in the order they first appear in the source, untracked folders included. An answer naming no epic goes to the epic of the `Epic:` line, else of the last commit, else the run is refused. Per epic: `rbc bulker resolve`, the epicman resolve of linear-epicman, designman resolve per design it names, the follow-ups, the bulk resynced, `harness check doc`, the commit. `harness check clean --classify` runs once, every epic of the run as target: an `unsafe` line stops the run, an `other` path is named and never staged.
+**Capability:** boss reads the epic of each answer (OQ-IMPROVE_RESOLVE-6), groups the answers by epic and resolves the epics one after the other, in the order they first appear in the source, untracked folders included. An answer naming no epic goes to the epic of the `Epic:` line, else of the last commit, else the run is refused. Per epic: `vanadium bulker resolve`, the epicman resolve of linear-epicman, designman resolve per design it names, the follow-ups, the bulk resynced, `harness check doc`, the commit. `harness check clean --classify` runs once, every epic of the run as target: an `unsafe` line stops the run, an `other` path is named and never staged.
 
 **Decision (autonomous):** the order of the source, not the `dependsOn` order of the epics.
 
@@ -139,7 +139,7 @@ Out:
 **Acceptance Criteria:** AC-IMPROVE_RESOLVE-2 (from the story)
 - Proposed to storyman: the rewording of the challenge, "the story or the epic that waits"
 
-**Test Approach:** an eval: an epic with a story folder without line, a written story without link, a sub-bullet an answer settles, an answer that decides a wait; graders read the To do and the `dependsOn` of the waiting document, then run `rbc frontmatter check`.
+**Test Approach:** an eval: an epic with a story folder without line, a written story without link, a sub-bullet an answer settles, an answer that decides a wait; graders read the To do and the `dependsOn` of the waiting document, then run `vanadium frontmatter check`.
 
 ---
 
@@ -160,7 +160,7 @@ Out:
 
 ### Feature: Reservations become entries
 
-**Capability:** the `DONE_WITH_CONCERNS` line of every agent loses "A reservation that is not an entry: … the reservation in one line of the body". A reservation is sorted by `rbc:relevant-oq` and written as an entry of the document it concerns; on a document the agent may not write, it is a follow-up line, and its owner writes the entry or the To do line.
+**Capability:** the `DONE_WITH_CONCERNS` line of every agent loses "A reservation that is not an entry: … the reservation in one line of the body". A reservation is sorted by `vanadium:relevant-oq` and written as an entry of the document it concerns; on a document the agent may not write, it is a follow-up line, and its owner writes the entry or the To do line.
 
 **Decision (autonomous):** a hand-back that still carries a reservation as a sentence goes, as an update event, to the owner of the document it concerns, which sorts and writes it. It replaces the keyless `atw` line of §Sub-agent contract.
 
@@ -168,7 +168,7 @@ Out:
 
 **Acceptance Criteria:** AC-IMPROVE_RESOLVE-4 (from the story)
 
-**Test Approach:** a grep on `agents/*.md`: no hand-back keeps a reservation in the body. An eval on the start-reminders case: an answer relying on a `rbc.yaml` key that does not exist ends as a Gap of the story, its key cited by the report.
+**Test Approach:** a grep on `agents/*.md`: no hand-back keeps a reservation in the body. An eval on the start-reminders case: an answer relying on a `vanadium.yaml` key that does not exist ends as a Gap of the story, its key cited by the report.
 
 ---
 
@@ -244,7 +244,7 @@ Out:
 
 ## 11. Boundaries
 
-Command names are sketches, set by designman. Real names, read in the code: `agents/boss.md` §Resolve and §Sub-agent contract, `agents/epicman.md` Mode 3 and §The index, the `DONE_WITH_CONCERNS` line of `agents/storyman.md`, `agents/bsman.md`, `agents/designman.md` and `agents/tddman.md`, `skills/compound-routine/SKILL.md` §boss, `references/ubiquitous-language.md` (`current epic`, `integration source`).
+Command names are sketches, set by designman. Real names, read in the code: `agents/boss.md` §Resolve and §Sub-agent contract, `agents/epicman.md` Mode 3 and §The index, the `DONE_WITH_CONCERNS` line of `agents/storyman.md`, `agents/bsman.md`, `agents/designman.md` and `agents/tddman.md`, `skills/routine/SKILL.md` §boss, `references/ubiquitous-language.md` (`current epic`, `integration source`).
 
 ```likec4
 specification {
@@ -254,7 +254,7 @@ specification {
 }
 model {
   session = external 'Nicolas, main session'
-  routine = package 'skills/compound-routine' {
+  routine = package 'skills/routine' {
     #modified
   }
   agents = package {
@@ -266,7 +266,7 @@ model {
 }
 ```
 
-- library API of package `agents` in app `rbc` — modified
+- library API of package `agents` in app `vanadium` — modified
 
 Client code: Nicolas and the main session for boss, boss for epicman, storyman and designman.
 
@@ -284,7 +284,7 @@ resolving agent, hand-back                 Follow-up: <document> : <event>, per 
 agent hand-back                            a reservation is an entry of the document it concerns, never a sentence alone
 ```
 
-- library API of package `skills/compound-routine` in app `rbc` — modified
+- library API of package `skills/routine` in app `vanadium` — modified
 
 Client code: the main session.
 
@@ -293,7 +293,7 @@ SKILL.md §boss              the source passed verbatim, answer ids included; Ep
 ubiquitous-language.md      current epic, integration source: a source integrates into every epic its answers name
 ```
 
-Read only, unchanged: the CLI API of module `go` (`rbc bulker resolve`, `rbc harness check clean --classify`, `rbc harness check doc`) and the question id of the relay. Dependencies go one way: the main session to the routine and the agents, the agents to the routine.
+Read only, unchanged: the CLI API of module `go` (`vanadium bulker resolve`, `vanadium harness check clean --classify`, `vanadium harness check doc`) and the question id of the relay. Dependencies go one way: the main session to the routine and the agents, the agents to the routine.
 
 ---
 
@@ -312,7 +312,7 @@ Read only, unchanged: the CLI API of module `go` (`rbc bulker resolve`, `rbc har
 
 ## Next Steps
 
-- `rbc:storyman update improve-resolve with brainstorm`: carries the challenge, the eight edge cases and the entries into the story (boss, Phase 4 step 3).
-- The items of "Left unwritten on 2026-12-22" are still unwritten: vanadium-rename has no `dependsOn`, the agent-cost decision of 2026-12-17 still names several epics, start-reminders has no To do line. Their answers are resolved, so no later resolve carries them: one owner update each, now (`rbc:epicman update agent-cost : …`, `rbc:epicman update plugin-directory : …`, `rbc:epicman update vanadium-rename : dependsOn …` per OQ-IMPROVE_RESOLVE-7, `rbc:storyman update start-reminders : …`).
+- `vanadium:storyman update improve-resolve with brainstorm`: carries the challenge, the eight edge cases and the entries into the story (boss, Phase 4 step 3).
+- The items of "Left unwritten on 2026-12-22" are still unwritten: vanadium-rename has no `dependsOn`, the agent-cost decision of 2026-12-17 still names several epics, start-reminders has no To do line. Their answers are resolved, so no later resolve carries them: one owner update each, now (`vanadium:epicman update agent-cost : …`, `vanadium:epicman update plugin-directory : …`, `vanadium:epicman update vanadium-rename : dependsOn …` per OQ-IMPROVE_RESOLVE-7, `vanadium:storyman update start-reminders : …`).
 - Design once linear-epicman's design exists, reusing the names of its chain; designman sets the follow-up line and the report.
 - Proposed to storyman: if `agents/boss.md` defines follow-up as a term, a Documentation updates line for `ubiquitous-language.md`.

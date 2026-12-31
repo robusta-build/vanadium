@@ -35,7 +35,7 @@ Texts that say the opposite today, besides the documentation below:
 - `agents/storyman.md`: `resolve <epic>`
 - `agents/boss.md`: documents advancing in parallel, Phases 3 and 4, §Resolve, §Decision protocol, and epicman launched without the atw line
 - `agents/bulkman.md` and `references/designman/bulk.md`: the command proposed after a bulk is resolved
-- `skills/compound-routine/SKILL.md`: 98 characters are left before nothing is injected at session start, so the rule replaces text
+- `skills/routine/SKILL.md`: 98 characters are left before nothing is injected at session start, so the rule replaces text
 
 ## Acceptance Criteria
 
@@ -59,7 +59,7 @@ specification {
 }
 model {
   session = external 'main session'
-  routine = package 'skills/compound-routine' {
+  routine = package 'skills/routine' {
     #modified
   }
   agents = package {
@@ -71,7 +71,7 @@ model {
 }
 ```
 
-- library API of package `agents` in app `rbc` — modified
+- library API of package `agents` in app `vanadium` — modified
 
 Client code: the main session, and boss for epicman and storyman.
 
@@ -86,7 +86,7 @@ storyman <story> | update | resolve <story> | submit | done | cancel    unchange
 storyman resolve <epic>                  writes nothing, names `epicman resolve <epic>`
 ```
 
-- library API of package `skills/compound-routine` in app `rbc` — modified
+- library API of package `skills/routine` in app `vanadium` — modified
 
 Client code: the main session for the routine, epicman and storyman for the reference.
 
@@ -100,8 +100,8 @@ references/story-rules.md   new: how a story is written and resolved, and the hi
 - change §epicman, §storyman and §bulkman in `docs/agents.md` — why: who writes and resolves the stories of an epic
 - change §Pipeline and §resolve in `docs/boss.md` — why: the stories are no longer written in parallel, and the resolve chain loses its storyman step for an epic
 - change the paragraph on `bulkman` in `README.md` — why: it sends to `storyman resolve <epic>`
-- change the verbs create and resolve in `skills/compound-routine/references/ubiquitous-language.md` — why: epicman creates and resolves stories too
-- change the commands and the launches of storyman in `rb-compound.archi.md` — why: `storyman resolve <epic>` launches nobody any more
+- change the verbs create and resolve in `skills/routine/references/ubiquitous-language.md` — why: epicman creates and resolves stories too
+- change the commands and the launches of storyman in `vanadium.archi.md` — why: `storyman resolve <epic>` launches nobody any more
 - change §Changes in `docs/optimization/history.md` — why: the measured windows are cut on the dated changes; the starting point of 2026-12-21 goes with it
 
 ## Dependencies

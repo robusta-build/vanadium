@@ -13,16 +13,16 @@ En tant que Nicolas, je veux qu'un bot sur Haiku relise chaque entrée triée RL
 
 ## Contexte & objectif
 
-Trop d'entrées partent à l'arbitrage. Mesure grossière du 2026-12-19 sur les historiques git des projets Compound de la machine, depuis le 2026-11-16 : 619 lignes `Rloq: true` ajoutées pour 202 `Rloq: false`, environ 75 % de RLOQ. Une entrée réécrite ou recopiée dans un bulk y compte plusieurs fois ; l'issue `nothing` de `relevant-oq` n'écrit rien et n'y entre pas. Objectif : au plus une entrée sur cinq (20 %). Garde-fou : ne pas perdre de vraies RLOQ ; une entrée décidée par un agent alors que Nicolas aurait voulu l'arbitrer est un faux négatif, compté à côté du taux. Le garde-fou prime : si les étiquettes de Nicolas montrent plus de 20 % de vraies RLOQ, l'analyse le dit et l'objectif se relit.
+Trop d'entrées partent à l'arbitrage. Mesure grossière du 2026-12-19 sur les historiques git des projets Vanadium de la machine, depuis le 2026-11-16 : 619 lignes `Rloq: true` ajoutées pour 202 `Rloq: false`, environ 75 % de RLOQ. Une entrée réécrite ou recopiée dans un bulk y compte plusieurs fois ; l'issue `nothing` de `relevant-oq` n'écrit rien et n'y entre pas. Objectif : au plus une entrée sur cinq (20 %). Garde-fou : ne pas perdre de vraies RLOQ ; une entrée décidée par un agent alors que Nicolas aurait voulu l'arbitrer est un faux négatif, compté à côté du taux. Le garde-fou prime : si les étiquettes de Nicolas montrent plus de 20 % de vraies RLOQ, l'analyse le dit et l'objectif se relit.
 
-Le tri vit dans le skill `rbc:relevant-oq`, chargé par storyman, bsman, le skill brainstorm, designman et epicman avant d'écrire une entrée, et par boss qui retrie les nouvelles entrées après chaque agent. rloqbot relit chaque nouvelle entrée triée RLOQ. Aucun agent écrivain ne le lance : chacun rend `Launch: rbc:rloqbot <document>` à son appelant, boss ou la session principale (bsman, designman et epicman n'ont pas l'outil Agent, storyman ne lance pas d'agent en update).
+Le tri vit dans le skill `vanadium:relevant-oq`, chargé par storyman, bsman, le skill brainstorm, designman et epicman avant d'écrire une entrée, et par boss qui retrie les nouvelles entrées après chaque agent. rloqbot relit chaque nouvelle entrée triée RLOQ. Aucun agent écrivain ne le lance : chacun rend `Launch: vanadium:rloqbot <document>` à son appelant, boss ou la session principale (bsman, designman et epicman n'ont pas l'outil Agent, storyman ne lance pas d'agent en update).
 
-Ordre : l'analyse d'abord, avant tout changement ; puis la recherche du prompt engineer et l'étiquetage ; puis le design, le bot et son éval. Analyse, recherche et étiquetage se font en session principale avec Nicolas : aucun agent Compound n'a la recherche web, et l'étiquetage revient à Nicolas. La story est livrée quand rloqbot tient ses seuils d'éval et que la mesure tourne ; l'objectif se suit ensuite semaine après semaine. Les critères de `relevant-oq` ne changent pas ici : une cause que l'analyse attribue au skill devient une itération suivante.
+Ordre : l'analyse d'abord, avant tout changement ; puis la recherche du prompt engineer et l'étiquetage ; puis le design, le bot et son éval. Analyse, recherche et étiquetage se font en session principale avec Nicolas : aucun agent Vanadium n'a la recherche web, et l'étiquetage revient à Nicolas. La story est livrée quand rloqbot tient ses seuils d'éval et que la mesure tourne ; l'objectif se suit ensuite semaine après semaine. Les critères de `relevant-oq` ne changent pas ici : une cause que l'analyse attribue au skill devient une itération suivante.
 
 ## Acceptance Criteria
 
-- AC-RLOQBOT-1 : Given un échantillon d'entrées réelles des projets Compound de la machine, tous agents écrivains, When l'analyse est rendue, avant tout changement d'agent ou de skill, Then chaque cause d'un classement en RLOQ y figure avec sa part de l'échantillon, le critère de `relevant-oq` invoqué et un exemple, et la part de vraies RLOQ selon les étiquettes de Nicolas y est comparée à l'objectif de 20 %.
-- AC-RLOQBOT-2 : Given les historiques git des projets Compound, When Nicolas lit les KPI de la semaine, Then il y lit le taux de RLOQ, entrées laissées à l'arbitrage sur entrées écrites, global et par agent écrivain, et le nombre de faux négatifs à côté ; les semaines depuis le 2026-11-16 y sont, base d'avant rloqbot (OQ-RLOQBOT-5).
+- AC-RLOQBOT-1 : Given un échantillon d'entrées réelles des projets Vanadium de la machine, tous agents écrivains, When l'analyse est rendue, avant tout changement d'agent ou de skill, Then chaque cause d'un classement en RLOQ y figure avec sa part de l'échantillon, le critère de `relevant-oq` invoqué et un exemple, et la part de vraies RLOQ selon les étiquettes de Nicolas y est comparée à l'objectif de 20 %.
+- AC-RLOQBOT-2 : Given les historiques git des projets Vanadium, When Nicolas lit les KPI de la semaine, Then il y lit le taux de RLOQ, entrées laissées à l'arbitrage sur entrées écrites, global et par agent écrivain, et le nombre de faux négatifs à côté ; les semaines depuis le 2026-11-16 y sont, base d'avant rloqbot (OQ-RLOQBOT-5).
 - AC-RLOQBOT-3 : Given une entrée triée à décider et signée par un agent ou par rloqbot, When Nicolas remplace sa réponse signée, Then elle compte un faux négatif dans la semaine, pour le signataire.
 - AC-RLOQBOT-4 : Given le prompt engineer, en session principale, When il rend sa recherche, avant le design, Then une note du dossier de la feature liste les techniques de classifieur par LLM retenues et écartées, chacune avec une source datée de moins de 3 mois à la date de la recherche, et le prompt de rloqbot applique les techniques retenues.
 - AC-RLOQBOT-5 : Given le jeu d'entrées réelles étiquetées par Nicolas, dont une part jamais montrée pendant la construction du bot (OQ-RLOQBOT-2), When la suite d'evals de rloqbot tourne sur Haiku, Then elle rend pour chaque entrée le verdict du bot et l'étiquette de Nicolas, et rloqbot n'est livré qu'aux seuils de OQ-RLOQBOT-4 ; toute nouvelle version de son prompt rejoue la suite avant d'être livrée.
@@ -42,26 +42,26 @@ specification {
 }
 model {
   nicolas = external 'Nicolas (terminal)'
-  rbc = app {
+  vanadium = app {
     #modified
   }
-  go = module 'go (rbc)' {
+  go = module 'go (vanadium)' {
     #modified
   }
   nicolas -> go 'CLI'
 }
 ```
 
-- CLI API of module `go` (`rbc`) — modified
+- CLI API of module `go` (`vanadium`) — modified
 
 Client code : Nicolas au terminal.
 
 ```
-rbc cost, KPI of the week (cost-baseline)   + RLOQ rate, overall and per writing agent; + false negatives (OQ-RLOQBOT-5)
-                                            reads the git history of the Compound documents
+vanadium cost, KPI of the week (cost-baseline)   + RLOQ rate, overall and per writing agent; + false negatives (OQ-RLOQBOT-5)
+                                            reads the git history of the Vanadium documents
 ```
 
-- library API of package `agents` in app `rbc` — modified
+- library API of package `agents` in app `vanadium` — modified
 
 Client code : boss et la session principale, qui lancent rloqbot ; Claude Code, qui lit son frontmatter.
 
@@ -69,15 +69,15 @@ Client code : boss et la session principale, qui lancent rloqbot ; Claude Code, 
 agents/rloqbot.md                     new, model: haiku (OQ-RLOQBOT-6)
                                       in: a document path; reads its new entries with Rloq: true and an empty Answer
                                       out: RLOQ | decide per entry; decide writes Answer: lgtm (rloqbot), Rloq line kept (OQ-RLOQBOT-1)
-storyman, bsman, designman, epicman   final message + Launch: rbc:rloqbot <document> when they wrote an entry sorted RLOQ
+storyman, bsman, designman, epicman   final message + Launch: vanadium:rloqbot <document> when they wrote an entry sorted RLOQ
 boss                                  launches it after each writing agent
 ```
 
-- library API of package `open-question` in app `rbc` — modified : `lgtm (rloqbot)` rejoint les signataires d'une réponse (OQ-RLOQBOT-1).
-- library API of package `relevant-oq` in app `rbc` — modified : les entrées triées RLOQ passent ensuite par rloqbot ; les quatre critères ne changent pas.
-- library API of package `brainstorm` in app `rbc` — modified : la session principale qui le joue lance rloqbot après avoir écrit ses entrées.
-- library API of package `compound-routine` in app `rbc` — modified : rloqbot parmi les bots, lancé sans le modèle de la session (OQ-RLOQBOT-6).
-- library API of package `evals` in app `rbc` — modified
+- library API of package `open-question` in app `vanadium` — modified : `lgtm (rloqbot)` rejoint les signataires d'une réponse (OQ-RLOQBOT-1).
+- library API of package `relevant-oq` in app `vanadium` — modified : les entrées triées RLOQ passent ensuite par rloqbot ; les quatre critères ne changent pas.
+- library API of package `brainstorm` in app `vanadium` — modified : la session principale qui le joue lance rloqbot après avoir écrit ses entrées.
+- library API of package `routine` in app `vanadium` — modified : rloqbot parmi les bots, lancé sans le modèle de la session (OQ-RLOQBOT-6).
+- library API of package `evals` in app `vanadium` — modified
 
 Client code : `claude plugin eval`.
 
@@ -94,14 +94,14 @@ evals/rloqbot/   new suite: one case per held-out labelled entry, a grader compa
 - Answer:
 
 - OQ-RLOQBOT-2: Combien d'entrées réelles Nicolas étiquette-t-il, RLOQ ou à décider, pour construire puis évaluer le bot de tri ?
-- Proposition : 80 entrées de rb-compound triées RLOQ par leur auteur, réparties entre agents écrivains : 40 pour construire le bot, 40 jamais montrées pendant sa construction pour l'évaluer.
+- Proposition : 80 entrées de vanadium triées RLOQ par leur auteur, réparties entre agents écrivains : 40 pour construire le bot, 40 jamais montrées pendant sa construction pour l'évaluer.
 - Rationale : environ une heure d'étiquetage ; le bot ne relit que des entrées triées RLOQ, et la moitié réservée le note sur des entrées qu'il n'a pas vues.
 - Rloq : true
 - Answer:
 
-- OQ-RLOQBOT-3: Quelles entrées entrent dans le jeu d'évaluation commité dans ce dépôt public : celles de rb-compound seules, ou celles de tous les projets Compound ?
-- Proposition : celles de rb-compound seules ; les entrées des autres projets servent à l'analyse sur la machine et ne sont jamais commitées.
-- Rationale : le code du plugin est public, une entrée d'un projet client y exposerait son métier ; rb-compound a des entrées de chaque agent écrivain.
+- OQ-RLOQBOT-3: Quelles entrées entrent dans le jeu d'évaluation commité dans ce dépôt public : celles de vanadium seules, ou celles de tous les projets Vanadium ?
+- Proposition : celles de vanadium seules ; les entrées des autres projets servent à l'analyse sur la machine et ne sont jamais commitées.
+- Rationale : le code du plugin est public, une entrée d'un projet client y exposerait son métier ; vanadium a des entrées de chaque agent écrivain.
 - Rloq : false
 - Answer: lgtm (storyman)
 
@@ -127,7 +127,7 @@ evals/rloqbot/   new suite: one case per held-out labelled entry, a grader compa
 
 - create la fiche de rloqbot dans `docs/agents.md` — why: nouveau bot, lancé par boss et la session principale
 - change le tri des entrées dans `docs/boss.md` — why: boss lance rloqbot après chaque agent écrivain
-- change l'entrée RLOQ et create les termes taux de RLOQ et faux négatif dans `skills/compound-routine/references/ubiquitous-language.md` — why: la signature de rloqbot et la mesure
+- change l'entrée RLOQ et create les termes taux de RLOQ et faux négatif dans `skills/routine/references/ubiquitous-language.md` — why: la signature de rloqbot et la mesure
 - change la doc des KPI de la semaine livrée par cost-baseline — why: deux lignes de plus et leur méthode
 
 ## Dependencies

@@ -107,7 +107,7 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [skill-evals](skill-evals/skill-evals.story.md) — Each skill is linted at every commit, and commit, relevant-oq, routine and deslop are tested with and without the skill — not-ready
 - levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
-  - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `rbc.yaml` on 2026-12-17.
+  - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `vanadium.yaml` on 2026-12-17.
   - plugin-names (vanadium-rename) is submitted and merged (bd236e8): the routine is shortened, room for the largest table included.
   - Left to do: check in a real session that the levels set in `vanadium.yaml` reach the main session and are followed, at SessionStart and at SubagentStart (covered by a unit test only). If it holds, this line is cancelled.
 

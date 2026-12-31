@@ -46,7 +46,7 @@ Official pages. A story that relies on a limit cites its page and reads it again
 
 The CLI of module `go` stays as it is: only its size and its place in the repository change.
 
-- CLI API of app `vanadium` (the plugin, `rbc` today) — modified by listing-manifest, support-pages and plugin-folder: the folder the directory scans and the user installs
+- CLI API of app `vanadium` (the plugin) — modified by listing-manifest, support-pages and plugin-folder: the folder the directory scans and the user installs
 
 ```
 <plugin folder>/                 its own folder of the repository; vanadium/features/ stays outside

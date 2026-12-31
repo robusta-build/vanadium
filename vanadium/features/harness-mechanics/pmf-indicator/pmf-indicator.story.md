@@ -14,9 +14,9 @@ En tant que Nicolas, je veux que `pmf on` et `pmf off` soient écrits par le hoo
 
 ## Contexte & objectif
 
-Aujourd'hui `pmf on` ne vaut que pour l'agent principal et n'écrit rien (`agents/boss.md` §pmf, `skills/compound-routine/SKILL.md` §pmf). Boss tourne en sous-agent, en arrière-plan: il ne reçoit que son prompt de lancement. `pmf on` puis `boss` répond « I need a feature name »; `pmf on` puis `boss <epic>` se déroule hors pmf et ne pousse pas. Le seul état durable, le preset `pmf` de `.harness-state.json`, n'est écrit que par un boss qui sait déjà que pmf est actif. Transmettre `pmf on` dans le prompt de boss est fragile: l'agent principal peut l'oublier après une compaction, ou l'écrire sans que je l'aie tapé.
+Aujourd'hui `pmf on` ne vaut que pour l'agent principal et n'écrit rien (`agents/boss.md` §pmf, `skills/routine/SKILL.md` §pmf). Boss tourne en sous-agent, en arrière-plan: il ne reçoit que son prompt de lancement. `pmf on` puis `boss` répond « I need a feature name »; `pmf on` puis `boss <epic>` se déroule hors pmf et ne pousse pas. Le seul état durable, le preset `pmf` de `.harness-state.json`, n'est écrit que par un boss qui sait déjà que pmf est actif. Transmettre `pmf on` dans le prompt de boss est fragile: l'agent principal peut l'oublier après une compaction, ou l'écrire sans que je l'aie tapé.
 
-Le but: un indicateur `.harness-pmf.json` à la racine du worktree, écrit seulement par `rbc hook` sur un nouvel événement `UserPromptSubmit` synchrone, lu par les gardes. Aucun modèle n'est dans la boucle d'écriture. Les fichiers du harnais sont déjà exclus de git par `.git/info/exclude`; celui-ci s'y ajoute.
+Le but: un indicateur `.harness-pmf.json` à la racine du worktree, écrit seulement par `vanadium hook` sur un nouvel événement `UserPromptSubmit` synchrone, lu par les gardes. Aucun modèle n'est dans la boucle d'écriture. Les fichiers du harnais sont déjà exclus de git par `.git/info/exclude`; celui-ci s'y ajoute.
 
 Le hook ne reconnaît que le message entier `pmf on` ou `pmf off`, après un trim (espaces et casse tolérés), jamais la première ligne d'un message plus long. Il reconnaît aussi tout champ de la charge utile qui distingue un message tapé, si la documentation en donne un (elle n'en montre aucun): la garantie qu'aucun modèle n'active pmf n'est pas promise absolue, un compte rendu de sous-agent identique au message entier étant seulement improbable, à confirmer au design. Réf : Gap-PMFINDICATOR-1, OQ-PMFINDICATOR-2.
 
@@ -28,7 +28,7 @@ Pourquoi `harness-mechanics`: la story ajoute un événement de hook, un fichier
 
 ## Qui lit l'indicateur
 
-- `SubagentStart` pour `rbc:boss`: quand l'indicateur est actif, ajoute « pmf: on » au contexte de départ, comme la consigne de rapport (`Verdict.Context`). `boss.md` §pmf lit pmf dans ce contexte seulement; « le message de lancement compris » disparaît. Un `pmf on` écrit dans le prompt de boss ne compte pour rien: l'indicateur est la seule source. Réf : OQ-PMFINDICATOR-5.
+- `SubagentStart` pour `vanadium:boss`: quand l'indicateur est actif, ajoute « pmf: on » au contexte de départ, comme la consigne de rapport (`Verdict.Context`). `boss.md` §pmf lit pmf dans ce contexte seulement; « le message de lancement compris » disparaît. Un `pmf on` écrit dans le prompt de boss ne compte pour rien: l'indicateur est la seule source. Réf : OQ-PMFINDICATOR-5.
 - `PreToolUse` sur `Bash|PowerShell`: refuse `harness write --preset pmf` quand l'indicateur est coupé; `pushGuardBinds` exige l'indicateur, en plus du preset, pour laisser pousser un run pmf.
 - `SessionStart` (`startup|clear|compact|resume`): nettoyage des sessions absentes; à la reprise (`--resume`, `--continue`, `/resume`) la session est retirée, pmf est coupé et je retape `pmf on` (l'identifiant ne change pas, pmf resterait actif des jours sans que je le sache); après une compaction, rappel « pmf: on » à l'agent principal. Réf : OQ-PMFINDICATOR-3.
 - La statusline (« PMF » tant que l'indicateur est actif) reste optionnelle; aucun AC ne la couvre.
@@ -47,7 +47,7 @@ Faits de la documentation de Claude Code (hooks), relus le 2026-12-11. Chaque po
 
 - AC-PMFINDICATOR-1 : Given une session sans pmf, When je tape le message `pmf on`, Then le hook ajoute la session à `.harness-pmf.json`, fichier créé à la racine du worktree et exclu de git; When je tape `pmf off`, Then la session en est retirée et le fichier est supprimé s'il ne reste personne; tout autre message rend la main aussitôt, sans lecture ni écriture.
 - AC-PMFINDICATOR-2 : Given deux sessions dans le même worktree, When l'une tape `pmf on` ou `pmf off`, Then l'autre garde son état: pmf n'est actif que pour la session inscrite.
-- AC-PMFINDICATOR-3 : Given une session pmf qui lance `rbc:boss` en arrière-plan, When `SubagentStart` se déclenche, Then le contexte de départ de boss porte « pmf: on » et boss lit pmf là seulement; sans indicateur actif la ligne est absente, et un `pmf on` écrit dans le prompt de boss ne compte pour rien.
+- AC-PMFINDICATOR-3 : Given une session pmf qui lance `vanadium:boss` en arrière-plan, When `SubagentStart` se déclenche, Then le contexte de départ de boss porte « pmf: on » et boss lit pmf là seulement; sans indicateur actif la ligne est absente, et un `pmf on` écrit dans le prompt de boss ne compte pour rien.
 - AC-PMFINDICATOR-4 : Given l'indicateur coupé pour la session, When un agent lance `harness write --preset pmf`, Then `PreToolUse` refuse; Given un run au preset `pmf`, When un push est tenté, Then il passe seulement si l'indicateur est actif pour la session.
 - AC-PMFINDICATOR-5 : Given pmf actif, When une session démarre, est effacée (`/clear`), est reprise (`resume`) ou est compactée, Then les sessions absentes sont retirées au démarrage et au `/clear`, la session reprise est retirée à son tour (pmf coupé, je retape `pmf on`), et après la compaction l'agent principal reçoit le rappel « pmf: on »; rien n'est rappelé si pmf est coupé.
 - AC-PMFINDICATOR-6 : Given `pmf off` dont l'écriture échoue (binaire absent, délai dépassé, disque), When je tape le message, Then le hook le bloque avec « pmf off a échoué : <cause> », jamais en silence, et la sortie de secours `rm .harness-pmf.json` est documentée.
@@ -64,7 +64,7 @@ specification {
 model {
   claudeCode = external 'Claude Code (hooks)'
   user = external 'Nicolas (messages pmf on|off)'
-  go = module 'go (rbc)' {
+  go = module 'go (vanadium)' {
     #modified
     description 'pmf-indicator'
   }
@@ -73,30 +73,30 @@ model {
 }
 ```
 
-- CLI API of module `go` (`rbc`) — modified
+- CLI API of module `go` (`vanadium`) — modified
 
-Client code: Claude Code, qui appelle `rbc hook` sur chaque événement enregistré.
+Client code: Claude Code, qui appelle `vanadium hook` sur chaque événement enregistré.
 
 ```
-rbc hook   +1 event: UserPromptSubmit (sync, own entry in hooks/hooks.json)
+vanadium hook   +1 event: UserPromptSubmit (sync, own entry in hooks/hooks.json)
            message "pmf on"  (whole message, trimmed, case-insensitive) -> add session to .harness-pmf.json
            message "pmf off" -> remove session, delete file when empty
            other message     -> exit 0 at once, no read, no write
-           SubagentStart rbc:boss -> context "pmf: on" when the session is active
+           SubagentStart vanadium:boss -> context "pmf: on" when the session is active
            PreToolUse Bash|PowerShell -> refuse `harness write --preset pmf`, gate pmf pushes
            SessionStart       -> clean absent sessions, remind "pmf: on" after compact
 .harness-pmf.json  { "version": 1, "sessions": { "<session_id>": "<UTC time>" } }
 ```
 
-Le nom des fichiers Go, le découpage interne et la lecture de `session_id` par `Event` sont arrêtés par designman. `rbc harness` n'écrit pas l'indicateur.
+Le nom des fichiers Go, le découpage interne et la lecture de `session_id` par `Event` sont arrêtés par designman. `vanadium harness` n'écrit pas l'indicateur.
 
 ## Documentation updates
 
-- change §pmf, `pmf on` et `pmf off` écrivent l'indicateur in `skills/compound-routine/SKILL.md` — why: la section dit aujourd'hui que pmf n'écrit rien
+- change §pmf, `pmf on` et `pmf off` écrivent l'indicateur in `skills/routine/SKILL.md` — why: la section dit aujourd'hui que pmf n'écrit rien
 - change §pmf, pmf lu dans le contexte de départ, « le message de lancement compris » retiré in `agents/boss.md` — why: boss lit l'indicateur, plus le prompt
 - change l'événement `UserPromptSubmit` synchrone et le matcher de `SessionStart` in `hooks/README.md` — why: nouvelle entrée de `hooks.json`
 - change le fichier `.harness-pmf.json`, ses lecteurs et la sortie de secours in `go/internal/hook/README.md` et `go/go.archi.md` — why: nouveau fichier du harnais et nouveaux lecteurs
-- create le terme indicateur pmf in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
+- create le terme indicateur pmf in `skills/routine/references/ubiquitous-language.md` — why: terme nouveau
 
 ## Dependencies
 
