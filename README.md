@@ -124,7 +124,7 @@ epicman benchmark : compare todo-list algorithms
 boss atw benchmark
 ```
 
-`boss resolve <integration-source>` integrates the answers of an epic, a story or a source the main agent read (a tool server, a URL, a document path) into every epic they name, in one run, one commit per epic. What an answer changes in another epic is written too. Content that is not an answer goes to the owner of its landing document.
+`boss resolve <integration-source>` integrates the answers of an epic, a story or a source the main agent read (a tool server, a URL, a document path) into every epic they name, in one run, one commit per epic. What an answer changes in another epic is written too. `boss resolve` alone takes the current epic. Content that is not an answer goes to the owner of its landing document.
 
 The merge, `storyman done`, `storyman cancel`, `epicman done` and `epicman cancel` stay yours. boss ships with Vanadium, same version, same license. Modes, stops, commits and report: [docs/boss.md](docs/boss.md).
 

@@ -54,7 +54,7 @@ type EpicSlug = string;   // the `epic` key of an epic, else the slug of its fil
 
 type SourceAnswer = {
   key: EntryKey;
-  epic?: EpicSlug;        // the <epic> of its relay id <epic>/<…>#<key>; absent: Epic:, else last commit
+  epic?: EpicSlug;        // the <epic> of its question id <epic>/<…>#<key>; absent: Epic:, else last commit
   text: string;           // written verbatim, unsigned, into the empty Answer:
 };
 
@@ -217,7 +217,7 @@ Client code: every agent that resolves a document.
 ### Epics and answers — `agents/boss.md` §Input, Phase 2, §Resolve
 
 - R-IMPROVE_RESOLVE-01: `boss resolve <source>` resolves every epic its answers name in one run, one pass per epic, in the order of each epic's first answer in the source; an untracked epic folder is resolved like a tracked one. An epic gets its pass on an answer placed or carried by a stopped run (R-IMPROVE_RESOLVE-04), or on a `Landing:` document: one whose answers are all already resolved or not carried gets none, and its other answered entries wait for the next resolve that names it.
-- R-IMPROVE_RESOLVE-02: The epic of an answer is the `<epic>` of its relay id `<epic>/<…>#<key>`, the rest of the id not read: a question may have moved from a story to its epic under the same key. An answer naming no epic goes to the epic of the `Epic:` line, else to the epic of the last commit touching an epic folder (rule 1 of §Resolve, unchanged), else it is not carried.
+- R-IMPROVE_RESOLVE-02: The epic of an answer is the `<epic>` of its question id `<epic>/<…>#<key>`, the rest of the id not read: a question may have moved from a story to its epic under the same key. An answer naming no epic goes to the epic of the `Epic:` line, else to the epic of the last commit touching an epic folder (rule 1 of §Resolve, unchanged), else it is not carried.
 - R-IMPROVE_RESOLVE-03: An answer is not carried, and named, when its epic is not found (Phase 2 Target lookup), when its key heads no entry among the documents of its epic, or several with no base name to tell which, when its entry is in a document R-IMPROVE_RESOLVE-24 protects, or when its entry is already answered, but for the same text in a document not committed, left by a run cut short; the other answers are carried. A source carrying answers, none placed, carried by a stopped run nor already resolved, and no non-answer content is refused, nothing written.
 - R-IMPROVE_RESOLVE-04: An answer whose key heads no entry of its epic is looked up in this order; found, it is listed on `Already resolved:`, never written, never named as not carried:
   - carried by a stopped run: HEAD still holds the entry in a document of the epic (`git grep`, the bulk not read), or an uncommitted `- Resolve stopped — carried:` line of the epic's `decisions-and-questions.md` names its key (R-IMPROVE_RESOLVE-15). The epic gets its pass, which commits the documents left in the tree;
@@ -288,7 +288,7 @@ Client code: every agent that resolves a document.
 
 ### Replay fixture — `evals/`
 
-- R-IMPROVE_RESOLVE-71: `evals/improve-resolve-replay/relay-2026-12-22.md` holds the 14 answers of 2026-12-22, one per line, `<relay id> — <text>`, each text rebuilt from the dated decision ending `Ref: <key>` in 3ea7ef2, 7ca2bd8 or 6702b59.
+- R-IMPROVE_RESOLVE-71: `evals/improve-resolve-replay/relay-2026-12-22.md` holds the 14 answers of 2026-12-22, one per line, `<question id> — <text>`, each text rebuilt from the dated decision ending `Ref: <key>` in 3ea7ef2, 7ca2bd8 or 6702b59.
 - R-IMPROVE_RESOLVE-72: The replay tree is a disposable clone with the epics under `vanadium/features/`, where the installed agents look for them: on the parent of e93920d, one commit moves `features/` to `vanadium/features/`, then e93920d is cherry-picked, so that the last commit still touches the frontmatter epic alone. The files of 8538e0b, 41cc996, d075ed0, a92ffca and 8473ab7 are laid over uncommitted, moved the same way: the agent-cost and frontmatter epics modified; `rooftop.yaml` and the vanadium-rename, agent-iteration-4 and plugin-directory folders untracked. The plugin run is the installed one carrying this story, never the `agents/` of the clone.
 
 ## Acceptance Criteria
@@ -304,7 +304,7 @@ Client code: every agent that resolves a document.
 Edge cases to test:
 
 - A source mixing answers that name their epic and answers that name none, with and without an `Epic:` line.
-- A relay id naming a story whose question has since moved to the epic under the same key: the answer lands in the epic.
+- A question id naming a story whose question has since moved to the epic under the same key: the answer lands in the epic.
 - A single story of an epic carries the answers: epicman resolves the epic, no storyman is launched, the index is up to date.
 - A follow-up on an epic the run already committed: in the commit of the epic that caused it, no second commit for the first.
 - A follow-up on an epic of the source whose pass is still to come: written in that pass, in its commit.

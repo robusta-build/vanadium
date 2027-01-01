@@ -75,7 +75,7 @@ storyman resolve <epic>   writes nothing, names `epicman resolve <epic>`
 bulkman resolve <epic>    names `epicman resolve <epic>` once a story or a brainstorm received an answer
 boss                      launches one epicman for two stories or more of an epic to write or update, and for the resolve of an epic, one storyman for a single story
 boss [atw] resolve <source>   every epic the answers of the source name or change, one pass and one commit per epic, in one run
-    epic of an answer     the <epic> of its relay id <epic>/<…>#<key>, the source passed verbatim; else the `Epic:` line, else the last commit
+    epic of an answer     the <epic> of its question id <epic>/<…>#<key>, the source passed verbatim; else the `Epic:` line, else the last commit
     commit                docs(<epic>): resolve answers, then a paragraph Resolved: <key>, <key>
     register              Resolve stopped — carried: <key>, <key>   in decisions-and-questions.md of the epic of a stopped pass
     report                Resolved, Already resolved, Decided by boss atw, then Needs you

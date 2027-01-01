@@ -21,7 +21,7 @@ boss launches only storyman, bsman, designman, tddman, codebot, checkbot, epicma
 ```
 boss [atw | all the way | rloq] <target> [until <step>]
 boss [atw | all the way | rloq] <fix target>
-boss [atw | all the way | rloq] resolve <integration-source>
+boss [atw | all the way | rloq] resolve [<integration-source>]
 boss prepare [<target>] [with <path>, <path>]
 
 <target>     ::= <feature>[, <feature>…] | <story path> | <epic> | new story <name>
@@ -147,8 +147,9 @@ The report gives one line per entry: `<key> — fixed — <sha>`, `<key> — sto
 
 ## resolve
 
-`boss resolve <integration-source>` carries the answers into their documents, in one run over every epic they name, and commits them. It starts no story phase.
+`boss resolve [<integration-source>]` carries the answers into their documents, in one run over every epic they name, and commits them. It starts no story phase.
 
+- Alone, `boss resolve`: the current epic, the one of the conversation, else the one of the last commit. Its bulk when there is one, and the answers written in its documents; the empty entries stay empty. Without a current epic, boss refuses.
 - An epic, several epics, a story: the answers written in their documents and, for an epic, in its bulk.
 - A source: the main agent reads it and passes its content to boss, see `skills/routine/SKILL.md` §boss. An answer goes to the epic of its question id, `<epic>/<…>#<key>`; one that names no epic goes to the epic the main agent passes, else to the epic of the last commit. Content that is not an answer goes to the owner of the document it lands in.
 
@@ -164,7 +165,7 @@ When the request names an epic or a story, boss first answers the empty entries 
 An agent BLOCKED or a failed check stops its epic alone: nothing is committed for it, its changes stay in the tree, its follow-ups are not launched, and the next epics run. Once the cause is removed, the same request resumes it. In a full run, that stop ends the run, on motive 7 in atw and pmf.
 
 ```
-boss resolve relay — epic/billing-v2
+boss resolve acme-notes — epic/billing-v2
 Resolved:
     - billing: commit 4f2a9c1 — reservations: Gap-INVOICES-6
     - search: commit 9b3e1f0 — also wrote vanadium/features/catalog/catalog.epic.md
@@ -174,7 +175,7 @@ Needs you:
     - Not carried: OQ-INVOICES-3 — invoices — contradicts AC-INVOICES-2
     - Not written: vanadium/features/catalog/tags/tags.story.md — SUBMITTED — the invoice tag is a decision
     - Stopped: payments — epicman BLOCKED: no story could be written — nothing committed
-    - Not staged: rooftop.yaml
+    - Not staged: config.yaml
 ```
 
 - Resolved: per epic, its commit, the documents written outside it, and the doubts its agents kept, each an entry or a To do line.
