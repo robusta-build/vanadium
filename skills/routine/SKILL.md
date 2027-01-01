@@ -18,7 +18,7 @@ This skill applies only to calls to Vanadium. Outside such a call none of its ru
 
 A story is one feature, `vanadium/features/<feature>/<feature>.story.md`:
 
-1. Story: `vanadium:storyman` writes it ACTIVE; it carries the AC.
+1. Story: `vanadium:storyman` writes it ACTIVE; it carries the AC. Several stories of an epic, to write, update or resolve, go to one `vanadium:epicman` (`<epic> : stories`, `update <epic> with brainstorms`, `resolve <epic>`), never to several storymen; on `Left for another run:`, the next epicman starts once the first has ended.
 2. Brainstorm: `vanadium:bsman`, or the skill `vanadium:brainstorm` run by the user; then `vanadium:storyman update <feature>`.
 3. Design: `vanadium:designman` writes `<feature>.design.md` DRAFT. Code starts on APPROVED only, written by the user or `vanadium:boss`.
 4. Code: `vanadium:tddman` (it launches `vanadium:checkbot` then `vanadium:reviewbot` on its story, and answers the objections of the review in a loop) or `vanadium:codebot` (it returns the `vanadium:checkbot` call to its caller). The main agent keeps the design's `## Progress` block (§Files).
@@ -29,7 +29,7 @@ A story is one feature, `vanadium/features/<feature>/<feature>.story.md`:
 
 Every document is optional. Brainstorm and bulk are throwable.
 
-Epic: optional, an index. Its Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, `[<slug>](<path>) — <goal, 20 words at most> — <status>`, a story to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted`, `done` or `cancelled` (never `landed`): Done holds the last three, To do the others in run order. Delivery history and hand-offs live in the stories' `## Décisions` / `## Decisions`. A story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `vanadium:bulkman <epic>` gathers the open entries into the Markdown form of the bulk, `<epic>.bulk.md`, `vanadium:bulkman resolve <epic>` copies the filled Answers back, then `vanadium:storyman resolve <epic>`. `vanadium:boss resolve <epic>` does both, answers the empty entries, and `vanadium:boss` resolves the bulk at the start of every run (`vanadium bulker resolve <epic> --if-exists`), then carries the answers into their documents and commits them.
+Epic: optional, an index. Its Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, `[<slug>](<path>) — <goal, 20 words at most> — <status>`, a story to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted`, `done` or `cancelled` (never `landed`): Done holds the last three, To do the others in run order. Delivery history and hand-offs live in the stories' `## Décisions` / `## Decisions`. A story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `vanadium:bulkman <epic>` gathers the open entries into the Markdown form of the bulk, `<epic>.bulk.md`, `vanadium:bulkman resolve <epic>` copies the filled Answers back, then `vanadium:epicman resolve <epic>`. `vanadium:boss resolve <epic>` does both, answers the empty entries, and `vanadium:boss` resolves the bulk at the start of every run (`vanadium bulker resolve <epic> --if-exists`), then carries the answers into their documents and commits them.
 
 Fix cycle, for a delivered bug: `vanadium:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; then the main agent launches `vanadium:boss` on `<fix key>[, <fix key>…]` or on the fix document path, which runs each open entry to `Fixed:`, its stale doc lines and its commit (`agents/boss.md` §Fix run, `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/fix-loop.md` §Rules).
 
@@ -39,7 +39,7 @@ Three levels, read from the name:
 
 - boss: runs the whole pipeline, launches the others.
 - `*man`: one step of the pipeline, with judgement, launched by boss or by the developer: epicman, storyman, bsman, designman, tddman, docman, fixman, bulkman.
-- `*bot`: a mechanical task or an independent check in a fresh context, no question to anyone: codebot, donebot, checkbot, reviewbot, wkbot. An agent whose `tools` lack Agent returns the bot call (`Launch: vanadium:<bot> …`) to its caller, never runs the bot itself.
+- `*bot`: a mechanical task or an independent check in a fresh context, no question to anyone: codebot, donebot, checkbot, reviewbot, wkbot. An agent whose `tools` do not allow a bot returns the bot call (`Launch: vanadium:<bot> …`) to its caller, never runs the bot itself.
 
 `wk <name>`, `wk open <name>` and `wk close <name>` launch `vanadium:wkbot`; the grammar is in the agent.
 

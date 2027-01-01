@@ -210,6 +210,8 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 		{"vanadium:storyman", "Mode: atw\nvanadium:storyman submit login", "submit", "login"},
 		{"vanadium:storyman", "vanadium:storyman land login", "submit", "login"},
 		{"vanadium:epicman", "vanadium:epicman refresh e-1", "create", "e-1"},
+		{"vanadium:epicman", "Mode: atw\nvanadium:epicman e-1 : stories login", "create", "e-1"},
+		{"vanadium:epicman", "Mode: atw\nvanadium:epicman update e-1 with brainstorms", "update", "e-1"},
 		{"vanadium:designman", "vanadium:designman vanadium/features/login/login.story.md", "create", "vanadium/features/login/login.story.md"},
 		{"Explore", "look around", nil, nil},
 		{"Explore", "Explore the auth module", nil, nil},

@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -103,6 +104,70 @@ func TestNoGenreIsOwnedTwice(t *testing.T) {
 	for genre, agent := range want {
 		if owner[genre] != agent {
 			t.Errorf("genre %q: want owner %s, got %q", genre, agent, owner[genre])
+		}
+	}
+}
+
+var pluginRoot = filepath.Join("..", "..", "..")
+
+func methodText(t *testing.T, path string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(pluginRoot, filepath.FromSlash(path)))
+	if err != nil {
+		t.Error(err)
+	}
+	return string(raw)
+}
+
+func methodFiles(t *testing.T) []string {
+	t.Helper()
+	var files []string
+	for _, dir := range []string{"agents", "skills", "references"} {
+		err := fs.WalkDir(os.DirFS(pluginRoot), dir, func(path string, entry fs.DirEntry, err error) error {
+			if err == nil && !entry.IsDir() {
+				files = append(files, path)
+			}
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	return files
+}
+
+// TestTheStoryRulesHaveOneSource checks that the writing rules of a story live in story-rules.md alone, cited by storyman and epicman.
+func TestTheStoryRulesHaveOneSource(t *testing.T) {
+	rules := methodText(t, "skills/routine/references/story-rules.md")
+	for _, title := range []string{"Hierarchy", "Writing", "Open questions", "Brainstorm", "Resolve", "Resolved key", "Check"} {
+		if strings.Count(rules, "\n## "+title+"\n") != 1 {
+			t.Errorf("story-rules.md: want the section %q once", title)
+		}
+	}
+	for _, agent := range []string{"agents/storyman.md", "agents/epicman.md"} {
+		if !strings.Contains(methodText(t, agent), "story-rules.md") {
+			t.Errorf("%s does not cite story-rules.md", agent)
+		}
+	}
+	gone := map[string][]string{
+		"agents/storyman.md": {
+			"\n## Concision goal\n", "\n## Formatting\n", "\n## Discovery of the project context (before writing)\n",
+			"\n## Acceptance Criteria\n", "\n## Open Questions\n", "\n## Boundaries\n", "\n## Ticket\n", "\n## Dependencies\n",
+			"\n## Documentation updates\n", "\n### Template\n", "\n### Check before handing back\n", "\n#### resolve an epic\n",
+			"corrects that AC", "contradicts an AC",
+		},
+		"skills/open-question/SKILL.md": {"contradicts an AC"},
+	}
+	for path, phrases := range gone {
+		for _, phrase := range phrases {
+			if strings.Contains(methodText(t, path), phrase) {
+				t.Errorf("%s still holds %q", path, phrase)
+			}
+		}
+	}
+	for _, path := range methodFiles(t) {
+		if path != "agents/storyman.md" && strings.Contains(methodText(t, path), "storyman resolve <epic>") {
+			t.Errorf("%s still names storyman resolve <epic>", path)
 		}
 	}
 }

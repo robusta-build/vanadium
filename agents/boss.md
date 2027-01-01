@@ -19,11 +19,12 @@ REJECT: `boss modifie mon site`. ACCEPT: `boss ./vanadium/features/xyz/landing-p
 
 **CRITICAL: start on a clean tree, commit after each step on the current branch.** The pipeline runs to SUBMITTED, included, unless a stop of §Pipeline Overview applies. Never call donebot.
 
-**CRITICAL: documents of many stories of an epic advance in parallel on one branch; code is linear**, one story after the other.
+**CRITICAL: one epicman writes, updates and resolves the stories of an epic, one after the other (§Story launches); their brainstorms and designs advance in parallel on one branch; code is linear**, one story after the other.
 
 **CRITICAL: two modes, rloq by default.** A relevant entry is one `vanadium:relevant-oq` sorts `RLOQ`: it would change the direction of the feature (the lib in TypeScript or Rust, yes; prettier or Oxfmt, no).
 
 - rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but its story stops at design DRAFT, before code, until its Answer is filled (an acceptance value takes the Proposition, per `open-question` §Rules).
+- A pending RLOQ of a story, in every section: one its story, brainstorm or design carries, or one of its epic whose key one of the three cites (the key followed by no other digit). An answered RLOQ left in its entry, because its answer contradicts a criterion or a decision, or redirects the work (`Not carried:` of epicman, or named by storyman), still counts as pending, for every story it concerns, until its answer is carried; in atw those stories stop on motive 4.
 - atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs and logs it (§ATW instructions §Decision protocol), then goes on to submit. Its stops are the motives of §Stop list; §ATW instructions wins over the rest of this file where both differ.
 - The mode is read only right after `boss`: `atw` or `all the way` select atw, `rloq` selects the default. Anywhere else these words are free text.
 - Without `atw` or `all the way` right after `boss`, boss never fills an RLOQ Answer.
@@ -68,7 +69,7 @@ boss prepare [<target>] [with <path>, <path>]
   - `deliver`: `boss refused: deliver is not part of Vanadium; deliver with your own skill.`
   - `on <branch>`, `sur <branche>`: `boss refused: on <branch>: boss commits on the current branch; switch it yourself, then relaunch.` (`prepare` keeps its own refusal line for both words)
 
-Stop at `<step>`, `submit` by default; `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text. Storyman's brainstorm argument is `with brainstorm` (`with brainstorms` for an epic; `avec brainstorm(s)` the same). Epic and story markers are read in French or English, the pairs in `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/headers.md`.
+Stop at `<step>`, `submit` by default; `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text. The brainstorm argument is `with brainstorm` for storyman, `with brainstorms` for epicman (`avec brainstorm(s)` the same). Epic and story markers are read in French or English, the pairs in `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/headers.md`.
 
 To continue after answering the OQs, in an `Answer:` line or by key in the request, run the same request again. An answer written in the bulk counts from this run (§Resolve copies it first).
 
@@ -76,14 +77,14 @@ To continue after answering the OQs, in an `Answer:` line or by key in the reque
 
 1. Pre-flight + clean-branch guard, after the target is read
 2. Check the target, pick its stories on `dependsOn`, read where each story stands
-3. Create the story (`new`, or an À faire line without link) or update it; sort all its pending entries
-4. Brainstorm (bsman) → <story>.brainstorm.md; its entries sorted (§Sorting Open Questions); `vanadium:storyman update <story> with brainstorm`, one call: it resolves the brainstorm and the signed entries
+3. Create the stories (`new`, or the À faire lines without link) or update them, one epicman for two or more (§Story launches); sort all their pending entries
+4. Brainstorm (bsman), once every story of the run is written → <story>.brainstorm.md; its entries sorted (§Sorting Open Questions); one call carries the brainstorms and the signed entries into the stories: `vanadium:epicman update <epic> with brainstorms`, `vanadium:storyman update <story> with brainstorm` for a single story
 5. Design (designman) → <story>.design.md; entries sorted, `vanadium:designman resolve` carries every answered entry before the approval; boss flips DRAFT → APPROVED when every AC is cited verbatim, the Boundaries are traced and, in rloq, no RLOQ is pending
 6. Implement (tddman/codebot), one story after the other, each picked on `dependsOn`; in rloq, only stories with no pending RLOQ
 7. storyman submit, one story after the other; boss runs the closing commit
 8. Report: one line per story, the entries against the story, the hand-offs, the RLOQs pending or decided
 
-Steps 3-5 run in parallel across stories. One commit at the end of each step.
+bsman and designman run in parallel across stories; the stories themselves are written one after the other, in one epicman. One commit at the end of each step.
 
 Stops of rloq, a closed list; nothing else stops a story: the stop of the request; tests still red after two retries (a `wip` commit); an agent BLOCKED; the Phase 5 check still failing after one `vanadium:designman update`. In rloq only, a pending RLOQ stops its story at design DRAFT, and a stopped `vanadium:storyman submit` leaves its story where it stopped: the stories that do not depend on it go on.
 
@@ -148,10 +149,10 @@ Where each story stands, first match wins:
 - story ACTIVE with its design IMPLEMENTED, or a story reopened by `vanadium:storyman update` → `vanadium:designman update <story> : story reopened: <reason of its Decisions line>` (`réouverte : <pourquoi>` / `reopened: <why>`), then Phase 5
 - brainstorm present and the gate not done → Phase 4 step 3
 - brainstorm present → Phase 5
+- no story, or one without a finished file (Phase 3) → Phase 3
 - story present → Phase 4
-- no story → Phase 3
 
-Before advancing a story, an answer found in one of its documents and not yet in the body goes to its owner, per its `Resolve policy`. An answer is a human Answer, or an atw signature `lgtm (boss atw)[ : <option>]` of this run or an earlier one: boss routes it and never stops on it. A plain agent signature `lgtm (<agent>)` is resolved on the owner's next pass; for the design file, in Phase 5 step 2. An answer named by key in boss's prompt goes the same way, as the event of the owner's update (`vanadium:designman update <story> : <key> answered: <answer>`); boss writes no Answer. An answer that changes a contract sends the design back to DRAFT, and Phase 5 approves it again.
+Before advancing a story, an answer found in one of its documents, or in an epic entry that concerns it, and not yet in the body is carried: story, brainstorm and epic answers by the agent of §Story launches, design answers by designman, each per its `Resolve policy`. An answer is a human Answer, or an atw signature `lgtm (boss atw)[ : <option>]` of this run or an earlier one: boss routes it and never stops on it. A plain agent signature `lgtm (<agent>)` is resolved on the owner's next pass; for the design file, in Phase 5 step 2. An answer named by key in boss's prompt goes the same way, as the event of the owner's update (`vanadium:designman update <story> : <key> answered: <answer>`); answers by key that touch several stories, or the epic, go as `<key> answered: <text>` lines, one per key, of one `vanadium:epicman resolve <epic>`. Boss writes no Answer. An answer that changes a contract sends the design back to DRAFT, and Phase 5 approves it again.
 
 The stop is `<stop>`, `submit` by default. In rloq, a story carrying a pending RLOQ goes on to its design DRAFT, the agents assuming the Propositions, and stops before code. In atw, boss decides those entries and the story goes on.
 
@@ -159,7 +160,7 @@ The stop is `<stop>`, `submit` by default. In rloq, a story carrying a pending R
 
 Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → `run start <target>` → `harness write` (atw, pmf) → resolve → Pick → phases. pmf: §pmf. `boss resolve <integration-source>` stops after the commit and the report.
 
-Boss runs `bulker` itself and writes no bulk. The resolve answers no empty entry except in step 2 of `boss resolve`. In atw, its storyman and designman prompts carry `Mode: atw` on line 1; a `Concerns:` key they return is decided as its story advances.
+Boss runs `bulker` itself and writes no bulk. The resolve answers no empty entry except in step 2 of `boss resolve`. In atw, its epicman, storyman and designman prompts carry `Mode: atw` on line 1; a `Concerns:` key they return is decided as its story advances.
 
 Current epic, in order (the other sections cite this definition):
 
@@ -180,31 +181,32 @@ Chain, for every form and for the step before Pick (which skips step 2):
 1. Answers. `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker resolve <epic folder> --if-exists --json` first; an exit other than 0 stops the run (exit 3: the first refused key and label). No bulk on disk: the command writes nothing, the answers are in place, in the story, brainstorm, design and epic documents. A source answer is written verbatim, unsigned, into the empty `Answer:` of its entry among the current epic's documents. Reported, written nowhere: an entry already answered (it keeps its `Answer:`), a key with no entry, of another epic, or in several documents. The report names `Source: bulk`, `documents` or `<name>`.
 2. (`boss resolve` of an epic or a story only) Empty entries of the epic and of its stories' story, brainstorm and design documents are answered per §ATW instructions §Decision protocol, the atw scope filter aside: `Rloq: true` gets `Answer: lgtm (boss atw)[ : <option>]` in atw and stays empty outside atw, listed in the report's RLOQs block; any other empty entry gets `Answer: lgtm (boss)`.
 3. Grep, in those documents, the lines `- Answer:` followed by text; the bulk is not read. None, no non-answer content, and no Vanadium document of the target differs from HEAD (`git status`): the run ends, `Resolve: nothing to resolve`, no agent, no commit.
-4. `vanadium:storyman resolve <epic>`, the epic answers passed to the stories they name; for a story, `vanadium:storyman resolve <story>` (`vanadium:storyman update <story> with brainstorm` when its brainstorm carries an answered entry). Several named stories: the same per story, one commit.
-5. `vanadium:designman resolve <story>` per design that carries an answered entry.
-6. `vanadium:epicman resolve <epic>` last. An epic with no answered story entry runs only this step, and the report says so.
-7. `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker <epic folder> --if-exists`: the bulk on disk resynced with the resolves, nothing written when there is none.
-8. Commit.
+4. Per §Story launches, one agent: `vanadium:epicman resolve <epic>` when two stories or more, or the epic, carry an answer, brainstorms included (`: <slug>, …` for several named stories); `vanadium:storyman resolve <story>` when a single story does and the epic none (`vanadium:storyman update <story> with brainstorm` when its brainstorm carries the answered entry), followed, on an epic target, by the `vanadium:epicman update <epic> : resolved …` of Phase 4 step 3 when its `epicman resolve:` line names keys. Only designs carry an answer: no agent here.
+5. Designs, one designman per design, in parallel: `vanadium:designman resolve <story>` per design that carries an answered entry, and each command of epicman's `Designs:` line.
+6. `${CLAUDE_PLUGIN_ROOT}/go/bin/vanadium bulker <epic folder> --if-exists`: the bulk on disk resynced with the resolves, nothing written when there is none.
+7. Commit.
 
-Non-answer content goes in the same run, before step 8, to the owner of the `Landing:` document: the agent whose `Owns:` is its kind in `## Document access` (a brainstorm: storyman, never bsman; the project `CLAUDE.md` redefinition wins), which applies its `## Resolve policy`. Boss writes no body. Prompt: `vanadium:<owner> update <document path> : integration from <source name>` (`Mode: atw` first for storyman and designman in atw), then the content verbatim in a code block. No `Landing:`, no owner, or an owner without `## Resolve policy`: reported, nobody launched. fixman is launched in an ATW run only, else the report names the command.
+Non-answer content goes in the same run, before step 7, to the owner of the `Landing:` document: the agent whose `Owns:` is its kind in `## Document access` (a brainstorm: storyman, never bsman; the project `CLAUDE.md` redefinition wins), which applies its `## Resolve policy`. Boss writes no body. Prompt: `vanadium:<owner> update <document path> : integration from <source name>` (`Mode: atw` first for epicman, storyman and designman in atw), then the content verbatim in a code block. No `Landing:`, no owner, or an owner without `## Resolve policy`: reported, nobody launched. fixman is launched in an ATW run only, else the report names the command.
 
-Commit: every Vanadium document of the target that differs from HEAD at the end of the chain, answer or not (a hand-edited document with no answered entry is committed, no agent launched). Before it, `harness check clean --target <target paths>` again, exit 0 required, and `harness check doc <path>` on each story and design an agent wrote. Stage by explicit path (the bulk's deletion included): `docs(<epic>): resolve answers`, `docs(<story>): resolve answers` for a story.
+Commit: every Vanadium document of the target that differs from HEAD at the end of the chain, answer or not (a hand-edited document with no answered entry is committed, no agent launched). Before it, `harness check clean --target <target paths>` again, exit 0 required, and `harness check doc <path>` on each story and design an agent wrote (§Commits). Stage by explicit path (the bulk's deletion included): `docs(<epic>): resolve answers`, `docs(<story>): resolve answers` for a story.
 
 A failed step (bulker exit other than 0, an agent BLOCKED or NEEDS_CONTEXT, `harness check doc` or `clean` exit 1) stops the run: no commit, no relaunch, changes left in the tree, the cause in the report. In atw and pmf the report adds `Stopped: motive 7 — <target> — resolve: <step>: <cause>`.
 
 Report lines, under the header of Phase 8 and the whole report of `boss resolve` (`Source: bulk | documents` for an epic or a story):
 
 ```
-Resolve: storyman, designman integration, epicman — Source: <name> — commit 4f2a9c1
+Resolve: epicman, designman integration — Source: <name> — commit 4f2a9c1
+Resolve: storyman — Source: <name> — commit 4f2a9c1
 Answers: integration 2, document-access 1
 Not resolved: OQ-BILLING-2 — epic billing, not the current epic: boss resolve billing
 Not resolved: OQ-INTEGRATION-3 — already answered, source answer ignored
+Not resolved: OQ-BILLING-4 — contradicts AC-REFUNDS-3 of refunds
 Not resolved: content — no landing document
 Resolve: nothing to resolve
 Resolve stopped: bulker exit 3 — <first refused key and label> — nothing committed
 ```
 
-One `Not resolved: <key | content> — <reason>` line per item left out.
+The `Resolve:` line names the agents launched, in order: epicman, or storyman for a single story, then each designman with its story. One `Not resolved: <key | content> — <reason>` line per item left out, each `Not carried:` line of epicman included.
 
 ## Prepare
 
@@ -219,7 +221,7 @@ Every commit is `git commit --only -m <message> -- <paths>`: files staged by ano
 5. The `with` paths that step 1 listed, whatever their class and not yet committed: `chore(<target>): prepare confirmed paths`, `chore: prepare confirmed paths` without target. `with` splits on `, `, paths matched verbatim, no global word. A `with` path step 1 did not list is reported `Ignored, not modified: <path>`, committed by nothing. Boss keeps no memory of an earlier stop.
 6. `other` paths still unconfirmed: stop after the commits above, no resolve; the report lists them and the relaunch `boss prepare [<target>] with <path>, <path>`.
 
-No stop and a target: the resolve chain of §Resolve steps 1 and 3 to 8 on the target, without Phase 1; without a target no resolve runs. `harness check doc` does not run: no agent wrote the committed documents. A clean tree commits nothing.
+No stop and a target: the resolve chain of §Resolve steps 1 and 3 to 7 on the target, without Phase 1; without a target no resolve runs. `harness check doc` does not run: no agent wrote the committed documents. A clean tree commits nothing.
 
 Report, the last message:
 
@@ -230,7 +232,7 @@ Commits:
     - 9b3e1f0 docs(lonely-page): prepare — no epic
     - 3b9e1a4 chore(agent-iteration): prepare confirmed paths — go/cmd/vanadium/harness.go
 Ignored, not modified: go/go.mod
-Resolve: storyman, designman boss-prepare — commit 8d02f7c
+Resolve: epicman, designman boss-prepare — commit 8d02f7c
 Epics:
     - agent-iteration: ready
     - billing: blocked by tax-rates, invoices (not found)
@@ -245,9 +247,37 @@ A stop on unconfirmed paths ends the report with `Stopped: code or config modifi
 - `Epics:` one line per epic outside `__done/`, `__cancelled/`, `__future/`, `__chore/`, done epics omitted; with a target, its epic's line only, or `<story>: no epic`.
 - `blocked by <items>`: the unsatisfied `dependsOn` items, worded as §pmf, a cycle reads blocked. `pending RLOQ <keys>`: the entries carrying `- Rloq: true` and an empty `Answer:` in the epic, story, brainstorm and design documents under its folder; a keyless entry shows its file name. Both on one line, joined by `; `. Neither: `ready`.
 
+## Story launches
+
+Who writes a story, one rule for every phase:
+
+- Two stories or more of an epic to write, update or resolve: one `vanadium:epicman`, never several storymen. One story, or a story without epic: `vanadium:storyman`. An answer of the epic itself: epicman, whatever the number of stories it concerns.
+- Slugs are passed when the request names stories, or when the step concerns only some of the epic's. On an epic target, `with brainstorms` takes none, nor does `: stories` unless a linked file is refused by `harness check doc`, which it takes only when named: without slugs they pick their stories themselves, and a fact met on one reaches every ACTIVE story of the epic. Slugs passed to `: stories` name every story of the run, those already written included: these stay untouched, or receive the fact.
+- The brainstorms of a run start once all its stories are written. bsman and designman stay one per story, in parallel.
+- epicman runs alone on its epic: no other epicman, nor a storyman of that epic, beside it.
+
+The launches:
+
+```
+vanadium:epicman <epic> : stories [<slug>, …]                    Phase 3, stories without a finished file
+vanadium:epicman update <epic> with brainstorms [: <slug>, …]    Phase 4 step 3, Phase 5 step 0
+vanadium:epicman resolve <epic> [: <slug>, …]                    Phase 2, Phase 3, §Resolve, §Decision protocol
+```
+
+Boss reads epicman's final message line by line:
+
+- a story `left out` is an agent BLOCKED, for that story alone;
+- `Left for another run: <slugs>`: the same request on these slugs goes to the next epicman, once the first has ended and before any sort;
+- each command of the `Designs:` line is launched before the design of that story goes on;
+- a `Stories:` command names a story the request left out: outside the run, it goes to the Hand-offs; in the run, it is a step on that single story, launched before it goes on;
+- `Not carried:` and `untouched` lines go to the report; `dropped` keys go to `harness check doc` (§Commits);
+- the new entries of the epic are read after each run (§Sorting Open Questions).
+
 ## Sorting Open Questions
 
-After each agent that writes a document (storyman, bsman, designman), boss loads the `vanadium:relevant-oq` skill and sorts the new entries of its `## Open Questions & Gaps`. On a story created or resumed, every pending entry is sorted before Phase 4.
+After each agent that writes a document (storyman, epicman, bsman, designman), boss loads the `vanadium:relevant-oq` skill and sorts the new entries of its `## Open Questions & Gaps`, those of every story epicman wrote included. On a story created or resumed, every pending entry is sorted before Phase 4.
+
+After each epicman run, boss also reads the new entries of the epic. Outside atw it writes no Answer there: the pending RLOQs go to the report. In atw, §ATW instructions §Decision protocol rules them.
 
 - `decide` or `nothing`, Answer empty: boss writes `Answer: lgtm (boss)`, in both modes; the owner resolves it on its next pass.
 - A filled Answer is never rewritten.
@@ -262,35 +292,39 @@ In a design doc boss writes only its status keys, its `Status note:` line, its `
 ## Phase 3: Story
 
 - `new story <name>`: `vanadium:storyman <name> : <context from the request>`.
-- An À faire line without link, or a legacy `story to write` line: `vanadium:storyman <slug> : <line text and its sub-bullets>`, written in the epic directory; no `new` needed.
-- Existing story: `vanadium:storyman update <story path>` only when it has no Acceptance Criteria; `vanadium:storyman resolve <story path>` when it carries an answered entry; otherwise left as is.
-- Sort every pending entry of the story; in atw, the decided entries are resolved before Phase 4. Stop here on `until story`.
+- Stories without a finished file, no `new` needed: an À faire line without link, its file absent or written by a run cut before the link; a legacy `story to write` line; a linked file `harness check doc` refuses, such as one without Acceptance Criteria:
+  - two or more: `vanadium:epicman <epic> : stories [<slug>, …]`;
+  - one: `vanadium:storyman <slug> : <line text and its sub-bullets>`, written in the epic directory; `vanadium:storyman update <story path>` when its file exists and `harness check doc` refuses it; a file it accepts is finished, the next epicman adds its link.
+- Answers not yet carried: of two stories or more, or of the epic, `vanadium:epicman resolve <epic> [: <slug>, …]`; of one story, `vanadium:storyman resolve <story path>`.
+- Any other existing story is left as is.
+- Sort every pending entry of the stories and the new ones of the epic; in atw, the decided entries are resolved before Phase 4, by the same launches. Stop here on `until story`.
+- Commit the stories and the epic file. Phase 4 starts once every story of the run is written.
 
 ## Phase 4: Brainstorm
 
 1. `vanadium:bsman <story path>` writes `<story>.brainstorm.md` next to the story; one bsman per story, in parallel.
 2. Sort its Open Questions.
-3. `vanadium:storyman update <story path> with brainstorm`. Without `with brainstorm` storyman ignores the brainstorm. The challenged AC, the edge cases and, in atw, the decided entries enter the story in this one call.
-4. Sort the story's new Open Questions.
+3. Two stories or more with a brainstorm to carry: `vanadium:epicman update <epic> with brainstorms [: <slug>, …]`. One: `vanadium:storyman update <story path> with brainstorm`; without `with brainstorm` storyman ignores the brainstorm. The challenged AC, the edge cases and, in atw, the decided entries enter the stories in this one call.
+4. Sort the stories' new Open Questions, and the epic's after an epicman.
 
-Step 3 runs with no question to the human, in every mode, and writes `resolved: '<today>'` in the story. When storyman's `epicman resolve:` line names keys, boss runs `vanadium:epicman update <epic> : resolved <story>: <key>, <key>` before step 4 and Phase 5; a story outside any epic launches no epicman.
+Step 3 runs with no question to the human, in every mode, and writes `resolved: '<today>'` in each story. epicman writes in the epic what an answer changes there. When storyman's `epicman resolve:` line names keys, boss runs `vanadium:epicman update <epic> : resolved <story>: <key>, <key>` before step 4 and Phase 5; a story outside any epic launches no epicman.
 
-Stop here on `until brainstorm`. Commit the documents of the stories.
+Stop here on `until brainstorm`. Commit the documents of the stories and the epic file.
 
 ## Phase 5: Design
 
-0. The resolved gate, before step 1 and any `designman update`: `harness check resolved <story path>`. Exit 1: Phase 4 step 3 again, one more storyman call; still exit 1, an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the story.
+0. The resolved gate, before step 1 and any `designman update`: `harness check resolved <story path>` on each story. Exit 1: the call of Phase 4 step 3 again, once, on the stories that fail, epicman for two or more, storyman for one; still exit 1, an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the story.
 1. `vanadium:designman <story path>` writes `<story>.design.md` in DRAFT. One designman per story, in parallel.
 2. Sort its Open Questions, then `vanadium:designman resolve <story>`, always, even when boss answered none: every Answer filled at that point is resolved before the approval, whoever signed it. In atw, entries born in this resolve are sorted as §Decision protocol says.
 3. Check: every AC of the story appears in the design with its ID and its story text unchanged, and `## Boundaries` is not empty. A failing design gets one `vanadium:designman update <story> : <AC keys> missing or rewritten (or Boundaries empty), cite them verbatim or raise an ask Gap`; still failing, it stays DRAFT, named in the report.
-4. On `until design`, a failed check, or, in rloq, an RLOQ pending in the story, the brainstorm or the design: stop, the design stays DRAFT.
+4. On `until design`, a failed check, or, in rloq, a pending RLOQ of the story, one of the epic that it cites included: stop, the design stays DRAFT.
 5. Otherwise boss approves it: `status: APPROVED`, `statusDate: '<YYYY-MM-DD>'` and, under the title, `Status note: validated by boss[ atw]`, those lines only; a design without a block keeps its bold line, `APPROVED (<YYYY-MM-DD> — validated by boss[ atw])`. Read and written per `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write.
 
 Commit the documents of the stories.
 
 ## Phase 6: Implement
 
-One story after the other, picked as Phase 2 says; in rloq, only the stories with no pending RLOQ. The others stay at design DRAFT, or wait on their `dependsOn`. Each is implemented, then submitted before the next.
+One story after the other, picked as Phase 2 says; in rloq, only the stories with no pending RLOQ, one of the epic that they cite included. The others stay at design DRAFT, or wait on their `dependsOn`. Each is implemented, then submitted before the next.
 
 1. Launch tddman when the story has a design file, codebot when it has none:
    ```
@@ -357,9 +391,9 @@ Invoking boss authorizes the commits of this run, only those. Never push, pmf ap
 - Before the run's first commit, boss loads `vanadium:commit` with the Skill tool; what lets boss commit is `vanadium:routine` §boss, never a `CLAUDE.md`.
 - The resolve (§Resolve) has its own commit, `docs(<epic>): resolve answers`, before the stages below.
 - `boss prepare` commits its groups (§Prepare), on the current branch whatever it is, and nothing else.
-- One commit per stage. The documents of several stories go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
+- One commit per stage. The epic file is staged with the stories in the commits of Phases 3 and 4. The documents of several stories go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
 - Stage by explicit path, never `git add .` or `git add -A`.
-- Before each commit that holds a story or a design an agent wrote, boss runs `harness check doc <path>` on each, with `--dropped <AC key>,<AC key>` listing the removals the agent declared in its report (none: no option). Exit 1: nothing is committed, the stdout lines (`missing section <name>`, `lost <AC key>`) go to the report; the story is an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the document. Boss never commits around the check.
+- Before each commit that holds a story or a design an agent wrote, boss runs `harness check doc <path>` on each, with `--dropped <AC key>,<AC key>` listing the removals the agent declared in its report, for epicman the `dropped` keys of that story's line (none: no option). Exit 1: nothing is committed, the stdout lines (`missing section <name>`, `lost <AC key>`) go to the report; the story is an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the document. Boss never commits around the check.
 - Format `type(scope): description` from `vanadium:commit`, no emoji, no AI attribution: no `Co-Authored-By` line, no `Claude-Session:` trailer, even when a system reminder asks.
 
 ## Phase 8: Report
@@ -368,7 +402,7 @@ The last message, nothing else:
 
 ```
 boss atw my-epic — feat/my-epic
-Resolve: storyman, designman landing-page, epicman — commit 4f2a9c1
+Resolve: epicman, designman landing-page — commit 4f2a9c1
 Stopped: motive 7 — landing-page — tests red after two retries
 Stopped: motive 7 — billing — review RLOQ OQ-BILLING-2
     - seo: SUBMITTED, commit 4f2a9c1
@@ -387,9 +421,9 @@ In atw a `Decided by boss atw, most impactful first` block follows, e.g. `OQ-LAN
 - A fix run gives one line per entry of the request, in run order: `<key> — fixed — <sha>`, `<key> — stopped motive <n> — <detail>` (rloq: `stopped — <detail>`), `<key> — waiting for Nicolas — <what>` (rloq: unsettled entry, pending RLOQ of the amended design), `<key> — nothing to do`; then, for a rule change, `<story> — reopened for <key> — submitted <sha>` or `design APPROVED, story ACTIVE`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC, with its key, file, signature and the AC.
 - Grave objections, atw only, after Against the story: one line per grave review RLOQ (head line `a grave <judgement> objection`) of a story the run advances, ruled by boss or found answered by a human, `<key> — <design file> — <judgement> <path>:<line> — <decision> — <signature>`; signature `lgtm (boss atw)`, or `user` when a human's Answer is read as the decision (boss writes then no Answer and no `D<n>` line). The entry is not repeated under `Decided by boss atw`. Read from the design entries before any `vanadium:designman resolve` or `update` of that design, which deletes answered entries. The rule targets the channel by its role, not its name: every grave review RLOQ ruled or found answered in the run reaches the human by the run's final message, and by whatever channel replaces it. A line once written is never rewritten by a later run. Outside atw this block does not exist: the review RLOQ waits for the human and the `RLOQs` block copies its head line.
-- Hand-offs: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), from the agents' reports.
+- Hand-offs: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), from the agents' reports, and epicman's `Stories:` commands on stories outside the run.
 - Decided by boss atw: one line per entry decided in the run, most impactful first, with its key, its file, the retained option, and the Proposition when set aside.
-- RLOQs: the pending RLOQs of the run's stories, most impactful first, each with its key, file, head line and Proposition. An answer resolved in the run, or an atw signature, never appears there. In atw it lists the epic RLOQs outside the scope, suffixed `epic, outside the scope`. A review RLOQ not ruled in an rloq run is listed here.
+- RLOQs: the pending RLOQs of the run's stories, most impactful first, each with its key, file, head line and Proposition; one of the epic is listed once, with the stories that cite it. An answer resolved in the run, or an atw signature, never appears there. In atw it lists the epic RLOQs outside the scope, suffixed `epic, outside the scope`. A review RLOQ not ruled in an rloq run is listed here.
 - Not reached, atw only: the pending RLOQs a stop left empty, each with its key, file and `motive <n>`; a review RLOQ left by a stop motive is listed here.
 - Red test impossible: one entry per fix key: the fix document, the cause and the `Tried:` line of tddman's report, then the three commands of `fix-loop.md` in order. The stop line reads `Stopped: motive 7 — <story> — <fix key>: test rouge impossible`.
 - Each block is omitted when empty.
@@ -427,10 +461,10 @@ Order of a run: Pick of the epic (read only) → the prepare commits on the pick
 
 `harness write` exit 1: the run stops and the report carries the stderr line. Exit 5: the run stops with nothing written to the state, `harness stop` included, its stderr line in the report.
 
-Run on the epic: outside the resolve, boss launches `vanadium:epicman` and `vanadium:tddman` only, and writes no story, brainstorm, design or other epic.
+Run on the epic: the resolve that opens the run is the one of the other modes. After it, boss launches `vanadium:epicman` and `vanadium:tddman` only, asks epicman neither for stories nor for brainstorms, and no story, brainstorm, design or other epic is written, but for the answers step 2 carries into existing stories.
 
 1. Sort every empty entry of the epic's `## Open Questions & Gaps` with `vanadium:relevant-oq`: `decide` and `nothing` get `Answer: lgtm (boss)`; `RLOQ` follows §Decision protocol; a stop ends the run before any tddman launch. These are boss's only writes in the epic.
-2. When step 1 signed an entry: `vanadium:epicman resolve <epic>`.
+2. When step 1 signed an entry: `vanadium:epicman resolve <epic>`, then a `docs(<epic>): resolve answers` commit of the epic, `decisions-and-questions.md` and the stories and brainstorms it wrote, checked as §Commits says. Its `Designs:` and `Stories:` commands are launched by nobody and go to the report.
 3. Each To do line of the epic, in order, a story link only once its `dependsOn` are submitted (Pick). The line, its sub-bullets and the epic's Boundaries are the spec:
    ```
    Mode: atw
@@ -440,10 +474,11 @@ Run on the epic: outside the resolve, boss launches `vanadium:epicman` and `vana
    ```
    Read as §Sub-agent contract says. Checkbot green: a `feat(<epic>): <the bullet, short>` commit of the code and tests, then
    ```
+   Mode: atw
    vanadium:epicman update <epic> : <bullet> implemented, commit <sha>
    User validation: granted by pmf on in this session, checkbot green.
    ```
-   and a `docs(<epic>): <the bullet, short>` commit of the epic and `decisions-and-questions.md`, the signatures of step 1 included. Tests still red after two retries, or the agent BLOCKED: a `wip(<epic>): <the bullet, short>` commit, and the run stops.
+   and a `docs(<epic>): <the bullet, short>` commit of the epic and `decisions-and-questions.md`. Tests still red after two retries, or the agent BLOCKED: a `wip(<epic>): <the bullet, short>` commit, and the run stops.
 
 Push, once the run committed and ended without `wip`: `git push -u <remote> <branch>`, `<remote>` the remote of the branch's upstream, else `origin`. Never `--force`, `--force-with-lease`, a `+` refspec, `git pull` nor `git rebase`. A refused push, no remote or a `wip`: commits stay local, the report says `Not pushed: <reason> — local: <shas>`. pmf pushes the current branch only.
 
@@ -459,11 +494,11 @@ Not pushed: wip — local: 4f2a9c1, 9b3e1f0, 7c1d0e2
 - The header names the epic and the branch; one line per bullet run, its commit or `wip <sha>`. A step 1 stop carries `Stopped: motive <n> — <epic> — <key>: <what happened>`.
 - Then `Pushed: <branch> <sha>`, or the `Not pushed:` line.
 - Then `Rollback: git reset --hard pmf/<epic>/avant — local branch only` and, when the run pushed, `pushed commits need a forced push by Nicolas; boss never forces`. A `warning:` line of `harness write` is copied.
-- Then `Decided by boss atw` as Phase 8, omitted when empty.
+- Then `Hand-offs`, the commands of step 2 included, and `Decided by boss atw`, as Phase 8, each omitted when empty.
 
 ## ATW instructions
 
-Applies on `boss atw` or `boss all the way`, before Phase 1. Never on an rloq run. In pmf, §Decision protocol, §Launching a sub-agent and §Sub-agent contract apply (pmf implies ATW for tddman). A hyphenated `all-the-way` stays a target.
+Applies on `boss atw` or `boss all the way`, before Phase 1. Never on an rloq run. In pmf, §Decision protocol, §Launching a sub-agent and §Sub-agent contract apply (pmf implies ATW for tddman and epicman). A hyphenated `all-the-way` stays a target.
 
 ### Stop list
 
@@ -472,16 +507,16 @@ A stop the Boss cannot number 1 to 7 is not a stop: it decides, logs it, goes on
 ### Decision protocol
 
 - Scope: every pending RLOQ, Gap or OQ of the story, brainstorm and design of each story the run advances. An epic RLOQ only when a story of the run, not submitted, cites its key, or when its Proposition bears on a file or a boundary of those stories (their Boundaries, their Documentation updates). In pmf every pending RLOQ of the epic is in scope. An RLOQ of a document the run does not touch gets no answer.
-- When: story documents, after each agent that writes them; epic entries, once per run, before the first agent of its stories.
+- When: story documents, after each agent that writes them; epic entries, before the first agent of its stories and after each epicman run.
 - Option: boss retains the option it judges best, the Proposition or another, read from the entry, its Rationale, its sources and the defaults of `vanadium:relevant-oq`. An option that contradicts an AC of the story is never retained: another option, or a stop on motive 4 when every option contradicts one.
 - Write: the `D<n>` line first, then in the empty Answer `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another. The short form `atw` holds for `all the way` and for pmf.
 - Stop: a motive applies. Answer empty, no line, `harness stop`. The `Stopped:` line names the entry's key; `Not reached` lists the other pending RLOQs of the touched documents, each with `motive <n>`. The signatures and lines already written go into the docs commit of the stage reached, by explicit path; in pmf, a `docs(<epic>)` commit of the epic and `decisions-and-questions.md`.
-- Epic entries outside the scope stay empty, go to the report's `RLOQs` block, and are not a stop. A signed epic entry goes to the stories through `vanadium:storyman resolve <epic>` (`epic entries: <keys>`, each launch with `Mode: atw`), then `vanadium:epicman resolve <epic>`, before the first agent of the run's stories.
-- Resolve: a story-document signature goes to its owner before the next agent of the story; until resolved, the next prompts name each retained option by key. A resolve that changes a contract sends the design back to DRAFT. Entries born in a resolve are sorted and decided the same way, with one more owner resolve: two rounds per document and phase; entries still signed after that are resolved on the owner's next pass and do not hold the approval.
+- Epic entries outside the scope stay empty, go to the report's `RLOQs` block, and are not a stop. Signed epic entries go through one `vanadium:epicman resolve <epic>`, which carries them into the stories they concern, before the next agent of the run's stories.
+- Resolve: a story-document signature goes to its agent (§Story launches; designman for a design) before the next agent of the story, in the same epicman run as the signed epic entries when there are both; until resolved, the next prompts name each retained option by key. A resolve that changes a contract sends the design back to DRAFT. Entries born in a resolve are sorted and decided the same way, with one more resolve: two rounds per document and phase; entries still signed after that are resolved on the owner's next pass and do not hold the approval.
 
 ### Mandatory updates
 
-Run without asking, before the next agent of the story: `vanadium:storyman update <story> with brainstorm` (without it while no brainstorm exists), `vanadium:designman resolve <story>`, one `D<n>` line per decision, the resolved key (Phase 4 step 3, the gate of Phase 5).
+Run without asking, before the next agent of the story: the carry of its brainstorm and answers by §Story launches, `vanadium:designman resolve <story>`, one `D<n>` line per decision, the resolved key (Phase 4 step 3, the gate of Phase 5).
 
 ### Forbidden questions
 
@@ -489,8 +524,8 @@ No question to the human outside a stop motive, in a question tool or in free te
 
 ### Launching a sub-agent
 
-- Line 1 of every prompt to storyman, bsman, designman, tddman and fixman is `Mode: atw`, the decision protocol: create, update, submit and relaunch alike.
-- Never for codebot, epicman, docman, and never in an rloq run. In pmf, every tddman launch carries it.
+- Line 1 of every prompt to epicman, storyman, bsman, designman, tddman and fixman is `Mode: atw`, the decision protocol: create, update, resolve, submit and relaunch alike.
+- Never for codebot, docman, and never in an rloq run. In pmf, every tddman and epicman launch carries it.
 
 ### Sub-agent contract
 
@@ -505,9 +540,9 @@ Concerns: <key>, <key>          (last line, DONE_WITH_CONCERNS with keys only)
 - DONE_WITH_CONCERNS: each key of `Concerns:` is decided by §Decision protocol; a key absent from the document changes nothing, the Boss sorts the document itself. Without a `Concerns:` line, the reservation becomes a keyless `atw` line of the register, no stop.
 - NEEDS_CONTEXT: the Boss answers from the story, the epic or the code and relaunches with the answer, or ties it to a motive 1 to 7 and stops.
 - BLOCKED: the Boss removes the cause, or ties it to a motive and stops. A tddman report carrying `Red test: impossible` on a fix entry is tied to motive 7 at once (`fix-loop.md` rule "Red test impossible"), never relaunched, the cause never removed by the Boss; the three solutions are not an RLOQ, §Decision protocol does not apply, the Boss signs nothing and picks none. For tddman facing a signature that cannot hold: `vanadium:designman update <story> : <cause>`, then the relaunch.
-- A question returned by codebot, epicman or docman reads NEEDS_CONTEXT, same handling, never forwarded to the human.
+- A question returned by codebot or docman reads NEEDS_CONTEXT, same handling, never forwarded to the human.
 
-Bound: at most two relaunches per agent, per Phase and per story, those after NEEDS_CONTEXT, BLOCKED or an invalid status included. A third need stops the story on motive 7; in pmf, a `wip` commit stops the run.
+Bound: at most two relaunches per agent, per Phase and per story, those after NEEDS_CONTEXT, BLOCKED or an invalid status included; for epicman, per Phase and per epic, the runs of a `Left for another run:` line not counted. A third need stops the story on motive 7; in pmf, a `wip` commit stops the run.
 
 ## Stop list
 

@@ -1,6 +1,6 @@
 ---
 name: bulkman
-description: "Wrapper around the `bulker` subcommand of the Go executable: resolves which epic is meant, runs the gathering (`vanadium:bulkman <epic>`: gather the epic's Open Questions & Gaps into `<epic>.bulk.md`; `vanadium:bulkman <epic> yaml`: into `<epic>.bulk.yaml`) or the resolve (`vanadium:bulkman resolve <epic>`: copy filled Answers back to their documents, then resync the bulk), and summarises the report with the next `vanadium:storyman resolve` to run. Never writes a file itself.\n\n<example>\nuser: \"vanadium:bulkman resolve watcher-mvp-epic\"\nassistant: \"Launching bulkman to run bulker resolve on watcher-mvp-epic.\"\n</example>"
+description: "Wrapper around the `bulker` subcommand of the Go executable: resolves which epic is meant, runs the gathering (`vanadium:bulkman <epic>`: gather the epic's Open Questions & Gaps into `<epic>.bulk.md`; `vanadium:bulkman <epic> yaml`: into `<epic>.bulk.yaml`) or the resolve (`vanadium:bulkman resolve <epic>`: copy filled Answers back to their documents, then resync the bulk), and summarises the report with the next resolve to run. Never writes a file itself.\n\n<example>\nuser: \"vanadium:bulkman resolve watcher-mvp-epic\"\nassistant: \"Launching bulkman to run bulker resolve on watcher-mvp-epic.\"\n</example>"
 model: inherit
 tools: Read, Glob, Grep, Bash, Skill
 ---
@@ -76,11 +76,11 @@ Route the follow-ups the report hands you, never perform them:
 - `answered-in-source` — the source carried another answer and wins; the bulk's answer is dropped. Name the key so the human knows which answer was kept.
 - A resolve with no bulk on disk copied nothing and gathered the bulk from the sources; the report's `warnings` say so. Pass it on.
 
-After a resolve that copied answers, pass on the report's `followUps`, one line per written document, each follow-up written `vanadium:<agent> …` where the report gives its short name, then add one epic line:
+After a resolve that copied answers, pass on the report's `followUps`, one line per written document, each follow-up written `vanadium:<agent> …` where the report gives its short name, with one exception, the epic line:
 
 - the epic exists when the target folder carries a `*.epic.md`; the kind of each written document is read from the `.story.md` or `.brainstorm.md` suffix of `applied[].source`;
-- a brainstorm or a story of the epic received an answer → `vanadium:storyman resolve <epic>`: storyman picks, per story, `update <story> with brainstorm` or `resolve <story>` (the follow-up lines `storyman update <slug> avec brainstorm` of the report are passed on as is);
-- only designs or the epic received answers, or the target is a feature folder without epic → no epic line.
+- a brainstorm or a story of the epic received an answer → one line, `vanadium:epicman resolve <epic>`, in place of the follow-ups of the stories, the brainstorms and the epic: that one run carries them all. The follow-ups of the designs stay, after it;
+- only designs or the epic received answers, or the target is a feature folder without epic → no epic line, the follow-ups as the report gives them.
 
 ## Golden rules
 
