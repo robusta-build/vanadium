@@ -1,11 +1,14 @@
 ---
 feature: improve-resolve
 infix: IMPROVE_RESOLVE
-status: DRAFT
+status: APPROVED
+statusDate: '2027-01-01'
 sources: '[story](improve-resolve.story.md), [brainstorm](improve-resolve.brainstorm.md), [epic](../agent-iteration-4.epic.md)'
 ---
 
 # Design: one boss resolve writes every consequence of its answers, across epics
+
+Status note: validated by boss atw
 
 ## Goal
 
