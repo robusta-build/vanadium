@@ -64,9 +64,9 @@ python3 measure.py <start> <end> [--step <days> | --cut <date> ...] [--out <dir>
 Client code: the main session and boss.
 
 ```
-epicman <epic>            creates the epic and stops there
-                          later request: writes its stories, one after the other, at most 8 per run
-epicman resolve <epic>    carries the answers of the epic, of its stories and of their brainstorms, one after the other
+epicman <epic>            creates the epic or puts it back in shape, writes no story
+epicman <epic> : stories  writes its stories, one after the other, at most 8 per run
+epicman resolve <epic>    carries the answers of the epic, of its stories and of their brainstorms, one after the other, all in one run
 storyman resolve <epic>   writes nothing, names `epicman resolve <epic>`
 boss                      launches one epicman per epic for its stories, no longer one storyman per story
 boss resolve <source>     every epic the answers of the source name or change, one after the other, in one run
@@ -103,7 +103,7 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 
 ## To do
 
-- [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — ready
+- [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — brainstorm
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [skill-evals](skill-evals/skill-evals.story.md) — Each skill is linted at every commit, and commit, relevant-oq, routine and deslop are tested with and without the skill — not-ready
 - levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
@@ -131,6 +131,9 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 - 2026-12-27 — vanadium-rename goes first, before linear-epicman, improve-resolve, boss-fix and the work on harness2; the stories of this epic not started wait for its release, or are rewritten with the new names. Replaces the decisions of 2026-12-22 (OQ-AGENT_ITER_FOUR-2, OQ-IMPROVE_RESOLVE-7) and of 2026-12-24 on the order with vanadium-rename. Why: the chain linear-epicman → improve-resolve → boss-fix holds back a rename wanted today. Decided by Nicolas.
 - 2026-12-29 — review-rounds counts apart, as left open, an objection tddman never answers (no evidence, or still kept after his second reply), by judgement and grave, in the last round that holds it; `measure.py` writes it next to raised, kept, corrected and argued away. Why: such an objection is neither withdrawn nor kept by a reply, and counting it elsewhere would bias the rounds. Ref: OQ-REVIEW_ROUNDS-3
 - 2026-12-29 — In boss-fix, the open entries of a fix run become run units of the harness state, beside the stories: `RunOver` counts them, and `vanadium harness stop --fix <key>` stops one entry while the run goes on. Why: without them a run with no story never reads as over, and the ATW Stop hook would relaunch a fix run until its budget runs out. Decided by boss atw. Ref: Gap-BOSS_FIX-1
+- 2027-01-01 — A story that cites a pending `Rloq: true` entry of its epic is treated as if it carried it: its line reads `not-ready`, and boss outside atw stops it at design DRAFT. Why: a question asked once in the epic must hold the code as it did in the story. Decided by boss atw. Ref: Gap-LINEAR_EPICMAN-2
+- 2027-01-01 — The stories have a request of their own, `epicman <epic> : stories`; `epicman <epic>` alone creates the epic or puts it back in shape. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-3. Why: a tidy-up of an epic must not write files nobody asked for. Decided by boss atw. Ref: OQ-LINEAR_EPICMAN-4
+- 2027-01-01 — The limit of 8 stories per run covers writing stories and carrying brainstorms, never a resolve, which carries every answer of the epic in one run. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-6. Decided by bsman. Ref: OQ-LINEAR_EPICMAN-5
 
 ## Out of scope
 
