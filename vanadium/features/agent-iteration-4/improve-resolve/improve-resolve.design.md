@@ -12,7 +12,7 @@ Status note: validated by boss atw
 
 ## Goal
 
-`boss resolve <integration-source>` runs one pass per epic its answers name, each with its chain, its follow-ups and its commit, in a single run. A consequence on a document the resolving agent may not write comes back as a `Follow-up:` line and is written in the same run, by the document's owner or by epicman for several stories of an epic. A reservation becomes an entry or a To do line, and the report keeps only the written epics, then what needs Nicolas. Everything is text of the method files, on the chain linear-epicman delivered: `agents/boss.md`, `agents/epicman.md`, the ATW line of the other agents, and the rule on contradicting answers in `story-rules.md` and `open-question`. Why: [story](improve-resolve.story.md).
+`boss resolve <integration-source>` runs one pass per epic its answers go to, each with its chain, its follow-ups and its commit, in a single run. A consequence on a document the resolving agent may not write comes back as a `Follow-up:` line and is written in the same run, by the document's owner or by epicman for several stories of an epic. A reservation becomes an entry or a To do line, and the report keeps only the written epics, then what needs Nicolas. Everything is text of the method files, on the chain linear-epicman delivered: `agents/boss.md`, `agents/epicman.md`, the ATW line of the other agents, and the rule on contradicting answers in `story-rules.md` and `open-question`. Why: [story](improve-resolve.story.md).
 
 ## Boundaries
 
@@ -59,7 +59,7 @@ type SourceAnswer = {
 
 type FollowUp = {         // hand-back line: Follow-up: <document> : <key>: <event>
   document: string;       // path from the project root
-  key: EntryKey;          // the answer that causes it
+  key: EntryKey | string; // the answer that causes it; no answer causes it: "reservation of <agent>"
   event: string;          // one line: the statement made false, or the line required
   ancestry: string[];     // kept by boss: the document that held the entry, then the target of each follow-up that led here
 };
@@ -78,7 +78,8 @@ Signatures, boss:
 ```
 boss [atw | all the way] resolve <integration-source>
     <integration-source> ::= <source> | <story> | <epic> | <epics>
-    passes      <source>: one per epic its answers name, in order of each epic's first answer
+    passes      <source>: one per epic with an answer placed or carried by a stopped run, in order of each epic's
+                first answer, then one per epic that holds a Landing: document and that no answer names
                 <epics>: in the order given; <epic>, <story>: one
                 the resolve before Pick, and the one of boss prepare <target>: one, same pass
     pass        bulker resolve (epic) → answers → step 2 (named epic or story only)
@@ -86,9 +87,13 @@ boss [atw | all the way] resolve <integration-source>
                   story: storyman resolve <story> | storyman update <story> with brainstorm,
                          then epicman update <epic> : resolved <story>: <key>, <key> when its output names keys
                 → designman resolve | update <story>, as the Designs: line says, one per design, in parallel
-                → follow-up rounds → bulker <epic folder> --if-exists → harness check doc
+                → non-answer content, to the owner of its Landing: document
+                → harness check doc, the documents written so far
+                → follow-up rounds → bulker <epic folder> --if-exists → harness check doc, the documents of the follow-ups
                 → harness check clean --target <target paths> → commit
-    commit      docs(<epic>): resolve answers — git add -- <untracked paths>; git commit --only -m … -- <paths>
+    commit      git add -- <untracked paths>
+                git commit --only -m "docs(<epic>): resolve answers" -m "Resolved: <key>, <key>" -- <paths>
+    register    decisions-and-questions.md of the epic of a stopped pass: - Resolve stopped — carried: <key>, <key>
     launches    follow-ups of one epic, round n, `Mode: atw` on line 1 of each in atw:
                   epic file or several stories   vanadium:epicman update <epic> : follow-ups      + code block of FollowUp lines
                   one story alone                vanadium:storyman update <story path> : follow-up <key>: <event>
@@ -111,7 +116,7 @@ epicman update <epic> : follow-ups       an event of Mode 2, the only one that w
     output      §Final message, as Modes 3, 6 and 7
 ```
 
-Hand-back lines, own lines of the final message; in atw the status block that ends a message stays last, so they come before it:
+Hand-back lines, own lines of the final message; in atw the status block ends the message of epicman, storyman, designman, bsman and tddman, so they come before it:
 
 ```
 Designs: <designman command> ; …                    epicman, unchanged: the designs of its epic's stories
@@ -119,6 +124,7 @@ Stories: <storyman command> ; …                     epicman, unchanged: the st
 designman resolve: … | epicman resolve: …           storyman, unchanged: its own design, its own epic
 Follow-up: <document path> : <key>: <event>         epicman, storyman, designman, resolve and update modes: one per consequence
                                                     on a document the agent may not write and none of the lines above names
+Follow-up: <document path> : reservation of <agent>: <what>   the same and bsman, tddman, every mode: a reservation on such a document
 Reservations: <key | To do "<line head>">, …        every agent that wrote an entry or a To do line for a reservation
 ```
 
@@ -146,7 +152,10 @@ boss refused: <reason>, finish or abort it, then relaunch.                   an 
 boss stopped: harness check clean: <stderr reason>.                         exit 5
 Stopped: <epic> — <step>: <cause> — nothing committed                        a failed step; the next passes run
 Stopped: run — unsafe <reason> before the commit of <epic>                   the passes before it committed
+Stopped: <epic> — not run                                                    an epic the stopped run did not reach
 Not written: <document> — <owner> BLOCKED | harness check doc: <cause>       a failed follow-up; left in the tree, the pass commits the rest
+Not written: <document> — <epic> stopped — <event or command>                returned in a stopped pass, or waiting for it, completed by nobody
+Not written: <document> — <epic> not run — <event>                           a follow-up that waited for an epic not reached
 ```
 
 Guarantees:
@@ -154,7 +163,8 @@ Guarantees:
 - Boss writes no body: a source answer verbatim in an empty `Answer:`, its atw signatures, its register lines; every other write is an owner's, or epicman's for the stories of its epic.
 - One commit per pass, made before the next pass starts; never two commits for one epic in a run.
 - A path enters a commit only by explicit path; a path staged before the run never does.
-- A pass launches its follow-ups only once its chain has succeeded; a stopped pass launches none.
+- A pass launches its follow-ups only once its chain has succeeded, `harness check doc` included; a pass stopped in its chain launches none.
+- What a stopped pass or run leaves undone is named in the report: no later run finds it again.
 - A consequence is named on one line only, and a follow-up never targets a document of its own ancestry, so the rounds end.
 - No final message of an agent carries a reservation as a sentence alone.
 
@@ -205,22 +215,27 @@ Client code: every agent that resolves a document.
 
 ### Epics and answers — `agents/boss.md` §Input, Phase 2, §Resolve
 
-- R-IMPROVE_RESOLVE-01: `boss resolve <source>` resolves every epic its answers name in one run, one pass per epic, in the order of each epic's first answer in the source; an untracked epic folder is resolved like a tracked one.
+- R-IMPROVE_RESOLVE-01: `boss resolve <source>` resolves every epic its answers name in one run, one pass per epic, in the order of each epic's first answer in the source; an untracked epic folder is resolved like a tracked one. An epic gets its pass on an answer placed or carried by a stopped run (R-IMPROVE_RESOLVE-04), or on a `Landing:` document: one whose answers are all already resolved or not carried gets none, and its other answered entries wait for the next resolve that names it.
 - R-IMPROVE_RESOLVE-02: The epic of an answer is the `<epic>` of its relay id `<epic>/<…>#<key>`, the rest of the id not read: a question may have moved from a story to its epic under the same key. An answer naming no epic goes to the epic of the `Epic:` line, else to the epic of the last commit touching an epic folder (rule 1 of §Resolve, unchanged), else it is not carried.
-- R-IMPROVE_RESOLVE-03: An answer is not carried, and named, when its epic is not found (Phase 2 Target lookup), when its key heads no entry or several entries among the documents of its epic, or when its entry is already answered; the other answers are carried. A source carrying answers, none placed, and no non-answer content is refused, nothing written.
-- R-IMPROVE_RESOLVE-04: An answer whose key heads no entry of its epic while the history of the epic folder holds one is already resolved: listed on `Already resolved:`, never written, never named as not carried. The lookup is `git log -S '<key>:' -- ':(glob)**/<epic>/**'`, not empty: it reads the folder wherever it was, before `vanadium/features/` and under `__done/`.
+- R-IMPROVE_RESOLVE-03: An answer is not carried, and named, when its epic is not found (Phase 2 Target lookup), when its key heads no entry among the documents of its epic, or several with no base name to tell which, when its entry is in a document R-IMPROVE_RESOLVE-24 protects, or when its entry is already answered, but for the same text in a document not committed, left by a run cut short; the other answers are carried. A source carrying answers, none placed, carried by a stopped run nor already resolved, and no non-answer content is refused, nothing written.
+- R-IMPROVE_RESOLVE-04: An answer whose key heads no entry of its epic is looked up in this order; found, it is listed on `Already resolved:`, never written, never named as not carried:
+  - carried by a stopped run: HEAD still holds the entry in a document of the epic (`git grep`, the bulk not read), or an uncommitted `- Resolve stopped — carried:` line of the epic's `decisions-and-questions.md` names its key (R-IMPROVE_RESOLVE-15). The epic gets its pass, which commits the documents left in the tree;
+  - already resolved: one of two lookups in the history of the epic folder prints a commit, `git log -S '<key>:' -- ':(glob)**/<epic>/**'`, or `git log -E --grep '^Resolved: (.*, )?<key>(,|$)'` on the same path, for an entry no commit ever held (R-IMPROVE_RESOLVE-12). Both read the folder wherever it was, before `vanadium/features/` and under `__done/`. HEAD and the register line come first: the history also holds the commit that added the question.
 - R-IMPROVE_RESOLVE-05: `boss resolve <epic>`, `boss resolve <epics>`, `boss resolve <story>`, the resolve before Pick (pmf included) and the resolve of `boss prepare <target>` run the same pass, follow-ups included. Step 2, the answers to empty entries, runs in `boss resolve` alone and touches only the epics and stories the request names, never an epic reached by a source answer or a follow-up.
-- R-IMPROVE_RESOLVE-06: Non-answer content goes to the owner of its `Landing:` document in the pass of the epic that holds it; that epic gets a pass even when no answer names it.
+- R-IMPROVE_RESOLVE-06: Non-answer content goes to the owner of its `Landing:` document in the pass of the epic that holds it; that epic gets a pass even when no answer names it, after those the answers name.
 
 ### Pass, commit, stop — `agents/boss.md` Phase 1, §Resolve, §Story launches, §Commits
 
-- R-IMPROVE_RESOLVE-11: A pass, in order: `vanadium bulker resolve <epic folder> --if-exists --json`, but for a story; the source answers of the epic written verbatim, unsigned, into their empty `Answer:`; step 2 where R-IMPROVE_RESOLVE-05 allows it; the chain of R-IMPROVE_RESOLVE-18; the follow-up rounds; `vanadium bulker <epic folder> --if-exists`; `harness check doc` on each story and design an agent wrote, with the `dropped` keys it declared; `harness check clean --target <target paths>`; the commit.
-- R-IMPROVE_RESOLVE-12: The commit, `docs(<epic>): resolve answers`, holds the Vanadium documents of the epic folder that differ from HEAD or are untracked, its `decisions-and-questions.md` when the run wrote a line there, and the documents the follow-ups of the pass wrote, whole, even when modified before the run, marked `(modified before the run)` on `also wrote`. For a story, `docs(<story>): resolve answers`, the documents of its folder take the place of the epic folder's, with the epic file when the pass wrote it. Untracked paths get `git add -- <path>`, then `git commit --only -m <message> -- <paths>`.
-- R-IMPROVE_RESOLVE-13: No other path is staged. A modified tracked path outside the commits of the run is listed on `Not staged:` and stops nothing; a path staged before the run stays staged and out of every commit.
+- R-IMPROVE_RESOLVE-11: A pass, in order: `vanadium bulker resolve <epic folder> --if-exists --json`, but for a story; the source answers of the epic written verbatim, unsigned, into their empty `Answer:`; step 2 where R-IMPROVE_RESOLVE-05 allows it; the chain of R-IMPROVE_RESOLVE-18, then the non-answer content; `harness check doc` on each story and design they wrote, with the `dropped` keys their agents declared; the follow-up rounds; `vanadium bulker <epic folder> --if-exists`, but for a story; `harness check doc` on each story and design a follow-up wrote; `harness check clean --target <target paths>`; the commit.
+- R-IMPROVE_RESOLVE-12: The commit, `docs(<epic>): resolve answers`, holds the Vanadium documents of the epic folder that differ from HEAD or are untracked, its `decisions-and-questions.md` when the run wrote a line there, or a stopped run whose answers the pass commits, and the documents the follow-ups of the pass wrote, whole, even when modified before the run, marked `(modified before the run)` on `also wrote`. For a story, `docs(<story>): resolve answers`, the documents of its folder take the place of the epic folder's, with the epic file when the pass wrote it. A second paragraph, `Resolved: <key>, <key>`, lists the keys whose answers the commit holds, those carried by a stopped run included; none: no second paragraph. Untracked paths get `git add -- <path>`, then `git commit --only -m <message> -m <second paragraph> -- <paths>`.
+- R-IMPROVE_RESOLVE-13: No other path is staged. A modified tracked path outside the commits of the run is listed on `Not staged:`, unless a `Stopped:` or `Not written:` line names it, and stops nothing; a path staged before the run stays staged and out of every commit.
 - R-IMPROVE_RESOLVE-14: `boss resolve` reads `harness check clean --target <epic folders of the source, or the story path>` in place of the Phase 1 guard: an `unsafe` line refuses the run, path lines refuse nothing, exit 5 stops it. A full run keeps its Phase 1 guard. Before the commit of every pass the same check is read the same way, in place of "exit 0 required": an `unsafe` line stops the run there, the passes before it committed.
-- R-IMPROVE_RESOLVE-15: A failed step of a pass (bulker exit other than 0, an agent of the chain BLOCKED or NEEDS_CONTEXT once its relaunches are used, `harness check doc` exit 1 on a document of the chain) stops that pass: nothing committed for it, its changes left in the tree, none of its follow-ups launched, a `Stopped:` line; the next passes run. A full run has a single resolve pass: once stopped, it stops the run as today, motive 7 in atw and pmf.
+- R-IMPROVE_RESOLVE-15: A failed step of a pass (bulker exit other than 0, an agent of the chain BLOCKED or NEEDS_CONTEXT once its relaunches are used, `harness check doc` exit 1 on a document of the chain) stops that pass: nothing committed for it, its changes left in the tree, none of its follow-ups launched when the chain failed, a `Stopped:` line; the next passes run. A full run has a single resolve pass: once stopped, it stops the run as today, motive 7 in atw and pmf. With the stop:
+  - `- Resolve stopped — carried: <key>, <key>` is appended to the `decisions-and-questions.md` of the epic, the keys whose answered entry has already left its document, design included; the relaunch reads it (R-IMPROVE_RESOLVE-04);
+  - what the agents of the pass returned and nobody completed is listed, `Not written: <document> — <epic> stopped — <event or command>`: each `Follow-up:` line, those that waited for this pass included, and each command of a `Designs:`, `Stories:`, `designman resolve:` or `epicman resolve:` line, the blocked one included. A stop from the last `bulker` on comes after the follow-ups: the documents they wrote stay in the tree and are named there too;
+  - a run stopped before a commit (R-IMPROVE_RESOLVE-14) ends the pass in hand the same way; each epic whose pass has not run gets `Stopped: <epic> — not run`, and each follow-up that waited for it `Not written: <document> — <epic> not run — <event>`.
 - R-IMPROVE_RESOLVE-16: A follow-up owner BLOCKED, or a follow-up document failing `harness check doc`, leaves that document out of the commit, left in the tree and listed on `Not written:` with the cause; the pass commits the rest.
-- R-IMPROVE_RESOLVE-17: A pass with no answer to write, no answered entry, no non-answer content, no waiting follow-up and no Vanadium document of its epic differing from HEAD launches no agent and makes no commit; a run made only of such passes reports `Resolve: nothing to resolve`.
+- R-IMPROVE_RESOLVE-17: A pass with no answer to write, no answered entry, no non-answer content, no waiting follow-up and no Vanadium document of its epic that differs from HEAD or is untracked launches no agent and makes no commit; a run that launched nobody and committed nothing, one without any pass included (R-IMPROVE_RESOLVE-01), reports `Resolve: nothing to resolve`.
 - R-IMPROVE_RESOLVE-18: The chain of a pass, launched only on an answered entry:
   - epic: `vanadium:epicman resolve <epic>` when the epic, a story or a brainstorm carries one, `: <slug>, …` when the run names several stories of the epic. A single story goes to epicman too, in place of storyman then `epicman update`: the pass also writes the index. storyman keeps `boss resolve <story>` and every step on one story outside the chain of an epic;
   - story: `vanadium:storyman update <story> with brainstorm` when its brainstorm carries one, else `vanadium:storyman resolve <story>`; then `vanadium:epicman update <epic> : resolved <story>: <key>, <key>` when its `epicman resolve:` line names keys;
@@ -228,14 +243,14 @@ Client code: every agent that resolves a document.
 
 ### Follow-ups — hand-back of epicman, storyman, designman; `agents/boss.md` §Resolve, §Story launches
 
-- R-IMPROVE_RESOLVE-21: epicman, storyman and designman, in resolve and update modes, return one `Follow-up: <document path> : <key>: <event>` line per consequence of an answer on a document they may not write: a statement the answer makes false, or a line it requires (a To do line, a `dependsOn`, a decision). Never a suggestion. The line stands beside `Designs:`, `Stories:`, `designman resolve:` and `epicman resolve:`, which keep their meaning, and names only what none of them names.
+- R-IMPROVE_RESOLVE-21: epicman, storyman and designman, in resolve and update modes, return one `Follow-up: <document path> : <key>: <event>` line per consequence of an answer on a document they may not write: a statement the answer makes false, or a line it requires (a To do line, a `dependsOn`, a decision). Never a suggestion. The line stands beside `Designs:`, `Stories:`, `designman resolve:` and `epicman resolve:`, which keep their meaning, and names only what none of them names. A line no answer causes reads `reservation of <agent>` in place of `<key>` (R-IMPROVE_RESOLVE-41).
 - R-IMPROVE_RESOLVE-22: Boss launches the follow-ups of a pass after its chain, in rounds, until a round returns none it may launch:
   - round 1: the `Follow-up:` lines and the `Stories:` commands the chain returned, and the command of an `untouched` line on an ACTIVE story linked outside the epic folder; round n+1: every `Follow-up:` line and every command round n returned, those of `Designs:`, `designman resolve:` and `epicman resolve:` included;
   - the follow-ups of one epic in a round go to one `vanadium:epicman update <epic> : follow-ups` when they touch its epic file or several of its stories (decision of 2026-12-22, Ref: OQ-AGENT_ITER_FOUR-5), one story alone to `vanadium:storyman update`, each design to `vanadium:designman update`; a command is launched as written;
   - in atw, `Mode: atw` opens each of these prompts, epicman's included (§Launching a sub-agent).
 - R-IMPROVE_RESOLVE-23: A follow-up on an epic of the source whose pass is still to come waits for that pass and is launched in its round 1, in its commit. Any other follow-up goes in the commit of the pass that launched it, its epic committed earlier in the run or named by no answer.
 - R-IMPROVE_RESOLVE-24: Not launched, listed on `Not written:` with its document and event: a follow-up on a story SUBMITTED, LANDED, DONE or `cancelled`, on a document under `__done/` or `__cancelled/`, on an epic stopped in the run, or on a document of its own ancestry (the document that held the entry, and the target of each follow-up that led to it).
-- R-IMPROVE_RESOLVE-25: What an answer corrects is the rule linear-epicman delivered, in `story-rules.md` §Resolve and Mode 3 step 1 (R-LINEAR_EPICMAN-44): a criterion its entry puts in question, and, for an answer of a story or of its brainstorm, a structuring decision of its own epic, which gets a new dated decision. An answer that contradicts any other criterion or decision stays in its entry and is listed on `Not carried:` with the story and the criterion or the decision. One exception joins that rule: an entry that names the decision of another epic it overrules, by that epic's slug and the date of one of its structuring decisions, is resolved, and its agent returns a follow-up on that epic, whose epicman writes a new dated decision naming the one it replaces and for what scope, the old line kept as written.
+- R-IMPROVE_RESOLVE-25: What an answer corrects is the rule linear-epicman delivered, in `story-rules.md` §Resolve and Mode 3 step 1 (R-LINEAR_EPICMAN-44): a criterion its entry puts in question, and, for an answer of a story or of its brainstorm, a structuring decision of its own epic, which gets a new dated decision. An answer that contradicts any other criterion or decision stays in its entry and is listed on `Not carried:` with the story and the criterion or the decision. One exception joins that rule: an entry, its `Answer:` included, that names the decision of another epic it overrules, by that epic's slug and the date of one of its structuring decisions, is resolved, and its agent returns a follow-up on that epic, whose epicman writes a new dated decision naming the one it replaces and for what scope, the old line kept as written.
 - R-IMPROVE_RESOLVE-26: `vanadium:epicman update` never refuses a follow-up event as an implementation not yet validated; a decision it writes from one ends `Ref: <key>`. The event names the criterion or the decision it makes false; the agent that writes it corrects no other, and a line that contradicts another one is not written and is listed on `Not written:` with it.
 - R-IMPROVE_RESOLVE-27: `follow-ups` is the only event of Mode 2 that writes stories: those its lines name, per `story-rules.md` and the story template, read then, each at exit 0 of §Check and its status rewritten in the epic. It ends on §Final message, its `Follow-up:` and `Reservations:` lines after `Stories:`.
 - R-IMPROVE_RESOLVE-28: Outside a pass (Phases 3 to 6, §Decision protocol), a `Follow-up:` line on a story or a design the run advances, or on its epic file, is launched before the commit of its phase; any other goes to the Hand-offs, like a `Stories:` command outside the run. In pmf, only one on the epic file is launched, the others go to the report.
@@ -248,15 +263,16 @@ Client code: every agent that resolves a document.
 
 ### Reservations — ATW line of epicman, storyman, bsman, designman, tddman; `agents/boss.md` §Sub-agent contract
 
-- R-IMPROVE_RESOLVE-41: A reservation of an agent on what it wrote is sorted by `vanadium:relevant-oq`: `RLOQ` or `decide`, an entry of the document it concerns when the agent may write it, else a `Follow-up:` line whose owner writes the entry or the To do line; `nothing`, asserted or dropped.
+- R-IMPROVE_RESOLVE-41: A reservation of an agent on what it wrote is sorted by `vanadium:relevant-oq`: `RLOQ` or `decide`, an entry of the document it concerns when the agent may write it, else, for tddman always, `Follow-up: <document path> : reservation of <agent>: <what>`, and the owner of that document writes the entry or the To do line; `nothing`, asserted or dropped.
 - R-IMPROVE_RESOLVE-42: An agent that wrote an entry or a To do line for a reservation returns the `Reservations:` line; the report cites its keys and lines on the epic's `Resolved:` line.
 - R-IMPROVE_RESOLVE-43: A final message that still carries a reservation as a sentence: boss sends it to the owner of the document it concerns, `update <document> : reservation of <agent>: <sentence>`, as a follow-up of the pass, or per R-IMPROVE_RESOLVE-28 outside one. This replaces the keyless `atw` register line of §Sub-agent contract.
+- R-IMPROVE_RESOLVE-44: In atw, the status block (`Status:`, then `Concerns:` on DONE_WITH_CONCERNS) ends the final message of storyman, designman, bsman and tddman, as it does for epicman; the hand-back lines, and what a mode of storyman puts on its last line, come right before it.
 
 ### Report — `agents/boss.md` §Resolve, §Prepare, Phase 8
 
-- R-IMPROVE_RESOLVE-51: The final message of `boss resolve` is the header `boss [atw] resolve <name> — <branch>`; `Resolved:`, one line per committed pass; `Already resolved:`; in atw, `Decided by boss atw` as Phase 8; `Needs you:` with `Pending:` (each entry with an empty Answer in the documents the run wrote: key, file, head line, Proposition), `Not carried:`, `Not written:`, `Stopped:`, `Not staged:`. Each block omitted when empty.
+- R-IMPROVE_RESOLVE-51: The final message of `boss resolve` is the header `boss [atw] resolve <name> — <branch>`; `Resolved:`, one line per committed pass; `Already resolved:`; in atw, `Decided by boss atw` as Phase 8; `Needs you:` with `Pending:` (each entry with an empty Answer in the documents the run wrote: key, file, head line, Proposition), `Not carried:`, `Not written:`, `Stopped:`, `Not staged:`. What a stopped pass or run left undone is on `Not written:`, each epic not reached on `Stopped: <epic> — not run` (R-IMPROVE_RESOLVE-15). Each block omitted when empty.
 - R-IMPROVE_RESOLVE-52: No line names work the run could have written: `Not resolved: <key> — epic <x>, not the current epic: boss resolve <x>` and every owner command for a document the run may write go.
-- R-IMPROVE_RESOLVE-53: In a full run and in `boss prepare`, the pass reports its `Resolved:` and `Needs you:` lines under the header of that run, in place of the `Resolve:` line; in a full run the pending entries stay in the Phase 8 `RLOQs` block.
+- R-IMPROVE_RESOLVE-53: In a full run and in `boss prepare`, the pass reports its `Resolved:`, `Already resolved:` and `Needs you:` lines under the header of that run, in place of the `Resolve:` line; in a full run the pending entries stay in the Phase 8 `RLOQs` block.
 - R-IMPROVE_RESOLVE-54: In a pass, boss reads the message of epicman thus: a `Not carried:` line is copied; an `untouched` line on a story R-IMPROVE_RESOLVE-24 protects, a story `left out` and a story file left without link go to `Not written:` with their cause, and stop nothing. An entry storyman or designman names as not absorbed goes to `Not carried:`.
 
 ### Texts replaced
@@ -266,7 +282,7 @@ Client code: every agent that resolves a document.
   - `agents/boss.md` §Resolve: the order of the current epic (git before `Epic:`) and its refusal; "several epics: only the current epic is resolved"; "no epicman" for a story; the key "of another epic" of step 1; the storyman branch of step 4 on an epic target; "exit 0 required" before the commit; "A failed step … stops the run: no commit, no relaunch"; the report lines `Resolve:`, `Answers:` and `Not resolved:`;
   - `agents/boss.md` §Story launches, in a pass: `Stories:` commands to the Hand-offs, `Not carried:` and `untouched` lines to the report, one story to storyman on an epic target; §Prepare ("steps 1 and 3 to 7", its `Resolve:` line), the `Resolve:` line of Phase 8, §pmf step 2 (`Follow-up:` beside `Designs:` and `Stories:`);
   - `agents/epicman.md`: in §The seven modes, `story-rules.md` read only in Modes 3, 6 and 7; in §The index, "nothing else of that line", and, there and in §Facts and hand-offs, "by Modes 1 and 2", the follow-ups event apart; golden rule 2 and §Document access, stories written in Modes 3, 6 and 7 only; §Resolve policy, which gains the index and the `dependsOn`;
-  - the ATW line of epicman, storyman, bsman, designman and tddman: "A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body";
+  - the ATW line of epicman, storyman, bsman, designman and tddman: "A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body"; that of storyman, bsman, designman and tddman, "The final message starts with `Status:` … on line 1" and "line 2 is `Concerns:`";
   - `story-rules.md` §Resolve, "or another decision, cannot be absorbed", and `skills/open-question/SKILL.md` §Lifecycle, "it contradicts another decision": the exception of R-IMPROVE_RESOLVE-25.
 
 ### Replay fixture — `evals/`
