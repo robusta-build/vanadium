@@ -1,8 +1,9 @@
 ---
 feature: improve-resolve
 infix: IMPROVE_RESOLVE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2027-01-01'
+commit: 'b39ffe6'
 sources: '[story](improve-resolve.story.md), [brainstorm](improve-resolve.brainstorm.md), [epic](../agent-iteration-4.epic.md)'
 ---
 

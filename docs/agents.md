@@ -53,18 +53,18 @@ Writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuri
 - `epicman <epic>`: creates the epic, or puts an existing one back in shape. Writes no story.
 - `epicman <epic> : stories [<slug>, …]`: writes the stories without a finished file, at most 8 per run, each after those it waits for, otherwise in the order of To do. A story is finished and linked in the epic before the next one starts.
 - `epicman update <epic> with brainstorms [: <slug>, …]`: carries the brainstorms into their stories, at most 8 per run.
-- `epicman resolve <epic> [: <slug>, …]`: carries every answered entry of the epic, of its ACTIVE stories and of their brainstorms, in one run. An answer of the epic goes into each story it concerns, then becomes a dated structuring decision; when one of these stories cannot absorb it, none carries it and it stays in the epic. No other mode carries an answer of the epic into its stories.
-- `epicman update <epic> : <event>`: logs a validated delivery or a decision. A submit moves the story's line to Done.
+- `epicman resolve <epic> [: <slug>, …]`: carries every answered entry of the epic, of its ACTIVE stories and of their brainstorms, in one run. An answer of the epic goes into each story it concerns, then becomes a dated structuring decision; when one of these stories cannot absorb it, none carries it and it stays in the epic. No other mode carries an answer of the epic into its stories. The run also writes what the answers change in the index: a To do line per story to do, the link and status of each written story, the goals corrected, the settled sub-bullets removed, and each wait in the `dependsOn` of the story or the epic that waits.
+- `epicman update <epic> : <event>`: logs a validated delivery or a decision. A submit moves the story's line to Done. The event `follow-ups`, sent by boss, writes into the epic and its stories what answers given elsewhere change.
 - `epicman done <epic>`: moves the SUBMITTED stories of the epic to DONE, each once it passes the Definition of Done, then returns one `Launch: vanadium:donebot <epic>`.
 - `epicman cancel <epic>`: writes `cancelled` on the stories neither DONE nor cancelled, on the epic and on its To do lines, then returns `Launch: vanadium:donebot <epic>`.
 
-In the three modes that write stories:
+With `stories`, `with brainstorms` and `resolve`:
 
 - Slugs limit the run to the stories named. A SUBMITTED or DONE story is not written.
 - A fact met on one story is also written in the other stories of the run whose criteria, Boundaries or dependencies it changes.
 - A question two stories share is one entry of the epic: each story follows its Proposition and cites its key.
 - An answer of a story or of its brainstorm that contradicts a structuring decision of the epic is carried all the same, and the epic gets a dated decision.
-- The report gives one line per story, then the answers not carried, the commands to run on designs and on other stories, and the stories left for another run: launch the same request on them once the run has ended.
+- The report gives one line per story, then the answers not carried, the commands to run on designs and on other stories, the [follow-ups](#open-questions), and the stories left for another run: launch the same request on them once the run has ended.
 
 ### storyman
 
@@ -141,7 +141,7 @@ The bulk format is in `go/internal/bulker/README.md`.
 
 Launched by `storyman done`, `storyman cancel`, or on the `Launch: vanadium:donebot <epic>` line of `epicman done` and `epicman cancel`. On a feature it checks the Definition of Done, moves it into `__done/` (a cancelled one into `__cancelled/`, without the check) and rewrites every path pointing into it. On an epic it archives each finished story with its brainstorm, design file and fix documents, then the epic when no story retains it and its To do is empty: into `__done/`, or `__cancelled/` when no story is DONE. It never commits.
 
-The Definition of Done: the story SUBMITTED, its status commit merged into the integration branch, every design IMPLEMENTED, every Documentation updates bullet delivered, no open entry in the story or the design, the story's line in the epic's Done, and no open fix.
+The Definition of Done: the story SUBMITTED, every design IMPLEMENTED, every Documentation updates bullet delivered, no open entry in the story or the design, the story's line in the epic's Done, no open fix, and checkbot green on HEAD.
 
 ### wkbot
 
@@ -172,7 +172,9 @@ Gaps come first, then the Open Questions. Each entry carries a key, `Gap-<INFIX>
 - `Rloq: true` marks a relevant open question, one that would change the direction of the feature. `Rloq: false` is a call the agent made and signed `lgtm (<agent>)`.
 - `Answer:` is born empty. You fill it, in the document or in the bulk: `lgtm` takes the Proposition, any other text is your arbitration. boss fills it too, `lgtm (boss)` on an entry the Proposition settles, `lgtm (boss atw)` on an RLOQ in atw.
 - The owner agent resolves its document at every run: each answered entry goes into the body, then leaves the section. An empty Answer stays pending and blocks nothing; under boss, a pending RLOQ stops its story before the code, and one of the epic stops each story that cites its key.
-- An answer corrects the criterion its entry puts in question. One that contradicts any other criterion, or another decision, resolves nothing, nor does text that redirects the work: the entry stays and the agent's report names it.
+- An answer corrects the criterion its entry puts in question. One that contradicts any other criterion, or another decision, resolves nothing, nor does text that redirects the work: the entry stays and the agent's report names it. One exception: an entry that names the decision of another epic it overrules, by the slug of that epic and the date of the decision, is carried, and that epic gets a new dated decision naming the one it replaces.
+- What an answer changes on a document the agent may not write is a `Follow-up: <document path> : <key>: <event>` line of the report of epicman, storyman or designman. [`boss resolve`](boss.md#resolve) has it written in the same run; called by hand, the agent leaves it to you.
+- A doubt an agent keeps on what it wrote is an entry or a To do line, named on the `Reservations:` line of its report.
 
 ## Commands
 

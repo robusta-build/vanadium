@@ -14,19 +14,21 @@ claude --agent vanadium:boss "boss <target>"
 
 No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session.
 
-boss launches only storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman and fixman. It never launches donebot nor `storyman done`: done is yours, after your QA and the merge.
+boss launches only storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman and fixman. It never launches donebot nor `storyman done`: done is yours, after your QA.
 
 ## Commands
 
 ```
 boss [atw | all the way | rloq] <target> [until <step>]
 boss [atw | all the way | rloq] <fix target>
-boss [atw | all the way | rloq] resolve <target>
+boss [atw | all the way | rloq] resolve <integration-source>
 boss prepare [<target>] [with <path>, <path>]
 
 <target>     ::= <feature>[, <feature>…] | <story path> | <epic> | new story <name>
 <step>       ::= story | brainstorm | design | code | submit
 <fix target> ::= <fix key>[, <fix key>…] | <fix document path>
+<integration-source> ::= <story> | <epic>[, <epic>…] | <source>
+<source>     ::= a tool server, a URL or a document path
 ```
 
 - `boss landing-page`: runs the story to submit.
@@ -68,7 +70,7 @@ Motive 7, and a motive 4 that concerns one story or one fix entry, stop that sto
 
 ## Pipeline
 
-1. Pre-flight: a clean tree and the expected branch.
+1. Pre-flight: a clean tree, see [Branch and commits](#branch-and-commits).
 2. Target: the story, or the stories of the epic picked on `dependsOn`; where each story stands, read from its files.
 3. Story: the missing stories are written, those without AC completed.
 4. Brainstorm: bsman, once every story of the run is written, then the brainstorms carried into the stories.
@@ -79,12 +81,12 @@ Motive 7, and a motive 4 that concerns one story or one fix entry, stop that sto
 
 One epicman writes, updates and resolves the stories of an epic, one after the other. storyman does it when a step concerns a single story, or a story without epic. The brainstorms run in parallel across the stories, and so do the designs; the code is linear, one story after the other. After each agent that writes a document, boss sorts its new open questions with the skill `relevant-oq`, those of the epic included.
 
-Before picking the stories, every run resolves the answers already written: from the bulk when the epic has one, else from the documents.
+Before picking the stories, every run resolves the answers already written in its target, as [resolve](#resolve) does, without answering the empty entries.
 
 ## Branch and commits
 
 - boss commits on the current branch, whatever it is. It never switches, creates or compares a branch. On a detached HEAD, it commits on HEAD and says so.
-- A dirty tree, a rebase or a merge in progress is refused: commit or discard the paths listed, or run `boss prepare`.
+- A rebase or a merge in progress is refused, and so is a modified file, the Vanadium documents of the target apart: commit or discard the paths listed, or run `boss prepare`. `boss resolve` refuses no modified file.
 - A request `boss <target>` authorizes the commits of that run: one per step, the documents of several stories together, the code and the submit per story. Explicit paths only. Format `type(scope): description`, no AI attribution.
 - boss never pushes, except in pmf.
 
@@ -107,7 +109,8 @@ Then these blocks, each omitted when empty:
 
 - Against the story: an agent's answer that contradicts an AC. You settle it.
 - Grave objections (atw): each grave review objection ruled or found answered in the run, with its path and line, its decision and its signature (`lgtm (boss atw)`, or `user`). A grave objection does not stop the run.
-- Hand-offs: an action left to you on a file outside the agents' reach, such as a global `CLAUDE.md`, or a story outside the run to update.
+- Resolved, Already resolved, Needs you: the resolve that opens the run, see [resolve](#resolve).
+- Hand-offs: an action left to you on a file outside the agents' reach, such as a global `CLAUDE.md`, or, met after the resolve, on a document outside the run.
 - Decided by boss atw: each RLOQ decided in the run, most impactful first.
 - RLOQs (rloq): the pending RLOQs, most impactful first, each with its Proposition; one of the epic is listed once, with the stories that cite it.
 - Not reached (atw): the RLOQs a stop left empty.
@@ -144,13 +147,46 @@ The report gives one line per entry: `<key> — fixed — <sha>`, `<key> — sto
 
 ## resolve
 
-`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: one `epicman resolve <epic>` for the answers of the epic, of its stories and of their brainstorms, or storyman when a single story carries an answer and the epic none; one designman per design that carries an answer or that a carried answer changes, in parallel; then the bulk resynced. An answer that could not be carried stays in its entry, on a `Not resolved:` line of the report. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/routine/SKILL.md` §boss.
+`boss resolve <integration-source>` carries the answers into their documents, in one run over every epic they name, and commits them. It starts no story phase.
 
-`boss atw resolve <target>` first answers the empty entries: an RLOQ gets `lgtm (boss atw)`, any other entry `lgtm (boss)`. Without `atw`, the RLOQs stay empty and the report lists them.
+- An epic, several epics, a story: the answers written in their documents and, for an epic, in its bulk.
+- A source: the main agent reads it and passes its content to boss, see `skills/routine/SKILL.md` §boss. An answer goes to the epic of its question id, `<epic>/<…>#<key>`; one that names no epic goes to the epic the main agent passes, else to the epic of the last commit. Content that is not an answer goes to the owner of the document it lands in.
+
+The epics run one after the other, an untracked folder included. For each:
+
+1. `epicman resolve <epic>` carries the answers of the epic, of its stories and of their brainstorms, and updates the index; for a story, storyman carries them. Then one designman per design that carries an answer or that a carried answer changes, in parallel.
+2. Follow-ups: what an answer changes on a document its agent may not write, another epic or one of its stories included, is written by the owner of that document, or by epicman for several stories of an epic.
+3. The bulk on disk is resynced.
+4. One commit, `docs(<epic>): resolve answers`, or `docs(<story>): resolve answers`: the Vanadium documents of the epic, those modified before the run included, and the documents its follow-ups wrote. No other path is staged.
+
+When the request names an epic or a story, boss first answers the empty entries of its documents: `lgtm (boss atw)` on the RLOQs in atw, `lgtm (boss)` on the others. Without `atw`, the RLOQs stay empty.
+
+An agent BLOCKED or a failed check stops its epic alone: nothing is committed for it, its changes stay in the tree, its follow-ups are not launched, and the next epics run. Once the cause is removed, the same request resumes it. In a full run, that stop ends the run, on motive 7 in atw and pmf.
+
+```
+boss resolve relay — epic/billing-v2
+Resolved:
+    - billing: commit 4f2a9c1 — reservations: Gap-INVOICES-6
+    - search: commit 9b3e1f0 — also wrote vanadium/features/catalog/catalog.epic.md
+Already resolved: OQ-BILLING-2
+Needs you:
+    - Pending: OQ-SEARCH-5 — search.epic.md — Which fields are indexed? — Proposition: title and description
+    - Not carried: OQ-INVOICES-3 — invoices — contradicts AC-INVOICES-2
+    - Not written: vanadium/features/catalog/tags/tags.story.md — SUBMITTED — the invoice tag is a decision
+    - Stopped: payments — epicman BLOCKED: no story could be written — nothing committed
+    - Not staged: rooftop.yaml
+```
+
+- Resolved: per epic, its commit, the documents written outside it, and the doubts its agents kept, each an entry or a To do line.
+- Decided by boss atw (atw): as in the [Report](#report) of a run.
+- Pending: an empty entry of a document the run wrote.
+- Not carried: an answer left in its entry or in the source, with the reason: a criterion or a decision it contradicts and its entry does not put in question, an epic or a key not found, an entry already answered, a story SUBMITTED, DONE or cancelled.
+- Not written: a change left to you, no later run finds it again. Its document is SUBMITTED, DONE, cancelled or archived, or is the one the change started from; its owner is BLOCKED; or its epic stopped.
+- Not staged: the modified files outside the commits.
 
 ## prepare
 
-`boss prepare [<target>] [with <path>, <path>]` makes the repository ready for a run, on the current branch, whatever it is. It commits the modified documents, one commit per epic (`docs(<epic>): prepare`) or per story outside an epic, then the code paths you confirm with `with`. It never switches, stashes, resets or pushes. With a target, it then runs the resolve.
+`boss prepare [<target>] [with <path>, <path>]` makes the repository ready for a run, on the current branch, whatever it is. It commits the modified documents, one commit per epic (`docs(<epic>): prepare`) or per story outside an epic, then the code paths you confirm with `with`. It never switches, stashes, resets or pushes. With a target, it then runs the [resolve](#resolve) on it, without answering the empty entries.
 
 Modified code or configuration not named by `with` stops the run after the document commits, and the report gives the relaunch line. The report then lists each epic: `ready`, `blocked by <items>`, or `pending RLOQ <keys>`.
 
@@ -194,7 +230,7 @@ Rollback: git reset --hard pmf/billing/avant — local branch only
 An atw or pmf run keeps its state in `.harness-state.json` at the root of the worktree, through `vanadium harness`; the file wins over the conversation. An rloq run keeps only its run id there.
 
 - Budgets, set by hand under `budgets` in that file: 5 correction rounds per bug, 3 hook relaunches, 15 minutes without progress. An exhausted budget stops the run on motive 7.
-- Each sub-agent ends on one of four statuses: DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED. boss relaunches an agent at most twice per phase and per story, epicman per phase and per epic; a third need stops the story on motive 7.
+- Each sub-agent ends on one of four statuses: DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED. boss relaunches an agent at most twice per phase and per story, epicman per phase and per epic; a third need stops the story on motive 7. In a resolve, the bound is per agent and per epic, and a third need stops that epic.
 
 The format of the state file is in `go/internal/harness/README.md`.
 

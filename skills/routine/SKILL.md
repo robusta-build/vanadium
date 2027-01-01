@@ -55,7 +55,7 @@ Named with or without the `vanadium:` prefix, each launches its agent with the r
 
 `boss <target>` and `boss atw <target>` (a story, an epic, fix keys or a fix document) launch `vanadium:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>` alone, never with `on <branch>`; never a command line.
 
-`boss resolve <integration-source>` takes an epic, a story, several epics or a source. For a source (a tool server the user connected, a URL, a document path) the main agent reads it with its own tools, then launches `vanadium:boss` with the prompt `boss [atw] resolve <name>`, a `Source: <name>` line, `Landing: <story | epic | path>` when the content is not answers, `Epic: <epic>` when it names the current epic from the conversation, then the content verbatim in a code block. A source it cannot read stops it: boss is not launched.
+`boss resolve <integration-source>` takes an epic, a story, several epics or a source; one run resolves every epic the answers name. The main agent reads a source (a tool server, a URL, a document path), then launches `vanadium:boss` with the prompt `boss [atw] resolve <name>`, a `Source: <name>` line, `Landing: <story | epic | path>` when the content is not answers, `Epic: <epic>` from the conversation for answers naming none, then the content verbatim, question ids included, in a code block. Source unreadable: launch nothing.
 
 rloq is the default of `vanadium:boss`; `atw` makes it decide the RLOQs itself, signed `lgtm (boss atw)`.
 

@@ -67,28 +67,46 @@ Client code: the main session and boss.
 epicman <epic>                                         creates the epic or puts it back in shape, writes no story
 epicman <epic> : stories [<slug>, …]                   writes its stories, one after the other, at most 8 per run
 epicman update <epic> with brainstorms [: <slug>, …]   carries the brainstorms into their stories, at most 8 per run
-epicman resolve <epic> [: <slug>, …]                   carries the answers of the epic, of its stories and of their brainstorms, one after the other, all in one run
+epicman resolve <epic> [: <slug>, …]                   carries the answers of the epic, of its stories and of their brainstorms, one after the other, all in one run, then the index and the waits
+epicman update <epic> : follow-ups                     writes in the epic and its stories what answers given elsewhere imply
+storyman update <story path> : follow-up <key>: <event>   the same, for one story
+designman update <story> : follow-up <key>: <event>       the same, for a design
 storyman resolve <epic>   writes nothing, names `epicman resolve <epic>`
 bulkman resolve <epic>    names `epicman resolve <epic>` once a story or a brainstorm received an answer
-boss                      launches one epicman for two stories or more of an epic to write, update or resolve, one storyman for a single story
-boss resolve <source>     every epic the answers of the source name or change, one after the other, in one run
-    epic of an answer     the <epic> of its relay id <epic>/<…>#<key>, the source passed verbatim
-    report                one line per epic written, then only what needs Nicolas
-boss resolve <epic>       same scope as a source
-bulk resolve              same scope as a source
+boss                      launches one epicman for two stories or more of an epic to write or update, and for the resolve of an epic, one storyman for a single story
+boss [atw] resolve <source>   every epic the answers of the source name or change, one pass and one commit per epic, in one run
+    epic of an answer     the <epic> of its relay id <epic>/<…>#<key>, the source passed verbatim; else the `Epic:` line, else the last commit
+    commit                docs(<epic>): resolve answers, then a paragraph Resolved: <key>, <key>
+    register              Resolve stopped — carried: <key>, <key>   in decisions-and-questions.md of the epic of a stopped pass
+    report                Resolved, Already resolved, Decided by boss atw, then Needs you
+boss [atw] resolve <epic> | <epics> | <story>   same pass and same scope as a source, the answers of an epic's bulk copied first
 boss [atw] <fix key>[, <fix key>…]   runs the fix cycle of each entry up to `Fixed:` and its commit, in the order named
 boss [atw] <fix document path>       its open entries, P0 first
+hand-back lines
+    Follow-up: <document path> : <key>: <event>                   a consequence of an answer on a document the agent may not write
+    Follow-up: <document path> : reservation of <agent>: <what>   a doubt on a document the agent may not write
+    Reservations: <key | To do "<line head>">, …                  the entries and To do lines written for a doubt
 ```
 
-- library API of package `skills/routine` in app `vanadium` — modified (linear-epicman)
+- library API of package `skills/routine` in app `vanadium` — modified (linear-epicman, improve-resolve)
 
 Client code: the main session for `SKILL.md`, epicman and storyman for `story-rules.md`, every agent for the two others.
 
 ```
-SKILL.md                        several stories of an epic go to one epicman, never to several storymen; one story goes to storyman
-references/story-rules.md       new: how a story is written and resolved, and the hierarchy of the agents
+SKILL.md                        several stories of an epic go to one epicman, never to several storymen; one story goes to storyman; the content of a source is passed to boss with its question ids
+references/story-rules.md       new: how a story is written and resolved, and the hierarchy of the agents; an entry may overrule the decision of another epic it names
 references/document-access.md   the redefinition of a Resolve policy binds every agent that resolves that genre
 references/frontmatter.md       `resolved` is written by the agent that carries the answers, storyman or epicman
+```
+
+- library API of package `skills/open-question` in app `vanadium` — modified (linear-epicman, improve-resolve): the criteria an answer corrects, and the decision of another epic its entry may overrule
+- CLI API of package `evals` in app `vanadium` — modified (improve-resolve)
+
+Client code: Nicolas.
+
+```
+evals/improve-resolve-replay/tree.sh <new directory>   builds the tree of 2026-12-22 in a disposable clone, prints the prompt to paste
+evals/improve-resolve-replay/check.sh <tree>           one line per item, ok or missing; exit 0 when nothing is missing
 ```
 
 - CLI API of module `go` — modified (levels-table, boss-fix)
@@ -105,10 +123,10 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 - [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — submitted
 - [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — submitted
 - [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — submitted
+- [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — submitted
 
 ## To do
 
-- [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [skill-evals](skill-evals/skill-evals.story.md) — Each skill is linted at every commit, and commit, relevant-oq, routine and deslop are tested with and without the skill — not-ready
 - levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
   - Found on 2026-12-21, not arbitrated by Nicolas. Reproduced with two valid overrides. No project of the machine had an `vanadium.yaml` on 2026-12-17.
@@ -140,6 +158,7 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 - 2027-01-01 — The limit of 8 stories per run covers writing stories and carrying brainstorms, never a resolve, which carries every answer of the epic in one run. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-6. Decided by bsman. Ref: OQ-LINEAR_EPICMAN-5
 - 2027-01-01 — An answer corrects a criterion its entry puts in question: the entry names the criterion or its rule, or the criterion was written on its Proposition and cites its key. An answer that contradicts any other criterion stays in its entry and is named. Why: a story written on a Proposition always contradicts another answer. Decided by boss atw. Ref: Gap-LINEAR_EPICMAN-6
 - 2027-01-01 — An answer of a story or of its brainstorm that contradicts a structuring decision of the epic is carried into the story, and the epic gets a new dated decision. Why: R-LINEAR_EPICMAN-32 and R-LINEAR_EPICMAN-44 said two things, and the delivered rules follow the first.
+- 2027-01-01 — In the resolve of an epic, a single story that carries the answers goes to epicman too, never to storyman then epicman; storyman keeps `boss resolve <story>` and every step on one story outside the resolve of an epic. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-5, which left any single story to storyman. Why: epicman writes the index in every resolve of an epic, so storyman would only add a launch. Decided by boss atw. Ref: OQ-IMPROVE_RESOLVE-11
 
 ## Out of scope
 

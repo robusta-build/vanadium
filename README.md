@@ -30,7 +30,7 @@ vanadium/                <-- every Vanadium file of the project
     domains.md           <-- the domains of the project
   ubiquitous-language/
     <domain>.ul.md       <-- one UL file per domain
-  vanadium/features/              <-- folder for Vanadium documents
+  features/              <-- folder for Vanadium documents
     benchmark/           <-- first level: epics
       benchmark.epic.md
       insert-speed/      <-- second level: stories 
@@ -124,7 +124,7 @@ epicman benchmark : compare todo-list algorithms
 boss atw benchmark
 ```
 
-`boss resolve <integration-source>` integrates answers, and any other content, from an epic, a story or a source the main agent read (a tool server, a URL, a document path) into the current epic: answers land in their entry, the rest goes to the owner of its landing document.
+`boss resolve <integration-source>` integrates the answers of an epic, a story or a source the main agent read (a tool server, a URL, a document path) into every epic they name, in one run, one commit per epic. What an answer changes in another epic is written too. Content that is not an answer goes to the owner of its landing document.
 
 The merge, `storyman done`, `storyman cancel`, `epicman done` and `epicman cancel` stay yours. boss ships with Vanadium, same version, same license. Modes, stops, commits and report: [docs/boss.md](docs/boss.md).
 
