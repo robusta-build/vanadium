@@ -44,6 +44,8 @@ boss prepare [<target>] [with <path>, <path>]
 
 boss answers `lgtm (boss)` on each entry that the Proposition settles, and leaves you the RLOQs. A pending RLOQ never blocks the documents: the next agents assume its Proposition. Its story goes on to its design DRAFT and stops before the code, until you fill its Answer. Then run the same request again.
 
+A pending RLOQ of the epic stops each story that cites its key the same way. So does an RLOQ whose answer contradicts a criterion or a decision and stays in its entry, until you settle it; in atw, that stop is a motive 4.
+
 The other stops of a story: the `until` of the request, tests still red after two retries (a `wip` commit), an agent BLOCKED, a design that still misses an AC or its Boundaries after one `designman update`. The stories that do not depend on a stopped one go on.
 
 ### atw, all the way
@@ -68,14 +70,14 @@ Motive 7, and a motive 4 that concerns one story or one fix entry, stop that sto
 
 1. Pre-flight: a clean tree and the expected branch.
 2. Target: the story, or the stories of the epic picked on `dependsOn`; where each story stands, read from its files.
-3. Story: storyman creates it, or completes a story without AC.
-4. Brainstorm: bsman, then `storyman update <story> with brainstorm`.
+3. Story: the missing stories are written, those without AC completed.
+4. Brainstorm: bsman, once every story of the run is written, then the brainstorms carried into the stories.
 5. Design: designman writes it in DRAFT, then `designman resolve`. boss approves it when every AC is cited verbatim, the Boundaries are written and, in rloq, no RLOQ is pending. It writes `status: APPROVED`, `statusDate` and `Status note: validated by boss`.
 6. Implement: tddman, or codebot for a story without design. A story is committed only with a green checkbot and a review.
 7. Submit: `storyman submit`, then boss runs the closing commit it proposes.
 8. Report.
 
-Steps 3 to 5 run in parallel across the stories; the code is linear, one story after the other. After each agent that writes a document, boss sorts its new open questions with the skill `relevant-oq`.
+One epicman writes, updates and resolves the stories of an epic, one after the other. storyman does it when a step concerns a single story, or a story without epic. The brainstorms run in parallel across the stories, and so do the designs; the code is linear, one story after the other. After each agent that writes a document, boss sorts its new open questions with the skill `relevant-oq`, those of the epic included.
 
 Before picking the stories, every run resolves the answers already written: from the bulk when the epic has one, else from the documents.
 
@@ -105,9 +107,9 @@ Then these blocks, each omitted when empty:
 
 - Against the story: an agent's answer that contradicts an AC. You settle it.
 - Grave objections (atw): each grave review objection ruled or found answered in the run, with its path and line, its decision and its signature (`lgtm (boss atw)`, or `user`). A grave objection does not stop the run.
-- Hand-offs: an action left to you on a file outside the agents' reach, such as a global `CLAUDE.md`.
+- Hand-offs: an action left to you on a file outside the agents' reach, such as a global `CLAUDE.md`, or a story outside the run to update.
 - Decided by boss atw: each RLOQ decided in the run, most impactful first.
-- RLOQs (rloq): the pending RLOQs, most impactful first, each with its Proposition.
+- RLOQs (rloq): the pending RLOQs, most impactful first, each with its Proposition; one of the epic is listed once, with the stories that cite it.
 - Not reached (atw): the RLOQs a stop left empty.
 
 To continue, answer on the `Answer:` line, or by key in the request, and run the same request again. To contest an atw decision, `storyman update <feature> : <event>` reopens the story, and the next `boss <feature>` resumes from there.
@@ -142,7 +144,7 @@ The report gives one line per entry: `<key> — fixed — <sha>`, `<key> — sto
 
 ## resolve
 
-`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: `storyman resolve`, `designman resolve` per design that carries an answer, `epicman resolve`, then the bulk resynced. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/routine/SKILL.md` §boss.
+`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: one `epicman resolve <epic>` for the answers of the epic, of its stories and of their brainstorms, or storyman when a single story carries an answer and the epic none; one designman per design that carries an answer or that a carried answer changes, in parallel; then the bulk resynced. An answer that could not be carried stays in its entry, on a `Not resolved:` line of the report. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/routine/SKILL.md` §boss.
 
 `boss atw resolve <target>` first answers the empty entries: an RLOQ gets `lgtm (boss atw)`, any other entry `lgtm (boss)`. Without `atw`, the RLOQs stay empty and the report lists them.
 
@@ -174,8 +176,8 @@ pmf lasts until `pmf off` or the end of the session. When boss is the main agent
 
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every `dependsOn` item satisfied (an epic done, a story SUBMITTED, DONE or archived). Among several, the epic whose file was committed last. `boss <epic>` runs that epic; a story target is refused.
 - boss commits the modified documents of the epic first, as `boss prepare` does.
-- It launches only epicman and tddman. Each To do line of the epic, with its sub-bullets and the epic's Boundaries, is the spec of one tddman run. It writes no story, brainstorm or design.
-- It answers every pending RLOQ of the epic as atw does, signed `lgtm (boss atw)`.
+- Once the answers already written are resolved, it launches only epicman and tddman. Each To do line of the epic, with its sub-bullets and the epic's Boundaries, is the spec of one tddman run. It creates no story, brainstorm or design.
+- It answers every pending RLOQ of the epic as atw does, signed `lgtm (boss atw)`, and epicman carries the answers into the existing stories they concern.
 - It commits on the current branch and pushes it, never forced. It switches, creates and merges no branch, and never pulls or rebases. A refused push, no remote or a `wip` commit leaves the commits local, listed on a `Not pushed:` line of the report.
 - The local tag `pmf/<epic>/avant`, on HEAD at the start, is the rollback of the epic: `git reset --hard pmf/<epic>/avant`. Pushed commits need a forced push, which boss never does.
 
@@ -189,10 +191,10 @@ Rollback: git reset --hard pmf/billing/avant — local branch only
 
 ## Run state
 
-An atw or pmf run keeps its state in `.harness-state.json` at the root of the worktree, through `vanadium harness`; the file wins over the conversation. An rloq run writes no state file.
+An atw or pmf run keeps its state in `.harness-state.json` at the root of the worktree, through `vanadium harness`; the file wins over the conversation. An rloq run keeps only its run id there.
 
 - Budgets, set by hand under `budgets` in that file: 5 correction rounds per bug, 3 hook relaunches, 15 minutes without progress. An exhausted budget stops the run on motive 7.
-- Each sub-agent ends on one of four statuses: DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED. boss relaunches an agent at most twice per phase and per story; a third need stops the story on motive 7.
+- Each sub-agent ends on one of four statuses: DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED. boss relaunches an agent at most twice per phase and per story, epicman per phase and per epic; a third need stops the story on motive 7.
 
 The format of the state file is in `go/internal/harness/README.md`.
 

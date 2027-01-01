@@ -47,9 +47,9 @@ Every epic and story has an INFIX, an uppercase tag found in the keys of its doc
 
 Each agent does one job and leaves a file under `vanadium/features/`: the next agent starts from it.
 
-- `epicman create <epic> : context + feature` writes the main goal of the feature and tracks the progress of its stories: `<epic>.epic.md`.
+- `epicman create <epic> : context + feature` writes the main goal of the feature and tracks the progress of its stories: `<epic>.epic.md`. `epicman <epic> : stories` writes these stories, one after the other.
 - `storyman create <story>` writes in more detail what the feature must do, with its acceptance criteria: `<story>.story.md`.
-- `bsman <feature>` challenges the story before any code: `<story>.brainstorm.md`. `storyman resolve` brings the result back into the story.
+- `bsman <feature>` challenges the story before any code: `<story>.brainstorm.md`. `storyman update <feature> with brainstorm` brings the result back into the story.
 - `designman <story>` works out how the feature meets the existing code. It's recommended to keep a light version of the design file in the project documentation. All `R-<INFIX>-n` of the design files are concrete requirements, and the code or tools can track these requirements.
 - `tddman <story>` writes the tests, sees them fail, then writes the code. checkbot runs the build, lint and tests; reviewbot reviews the diff against the story.
 - `storyman submit <story>` runs docman, which rewrites the docs to what shipped, and sets the story SUBMITTED.
@@ -64,7 +64,7 @@ An epic that compares todo-list algorithms, one of its stories:
 epicman create benchmark : compare todo-list algorithms   # benchmark.epic.md, its stories in To do
 storyman create insert-speed                              # insert-speed.story.md
 bsman insert-speed                                 # insert-speed.brainstorm.md
-storyman resolve insert-speed          # the challenged criteria enter the story
+storyman update insert-speed with brainstorm       # the challenged criteria enter the story
 designman insert-speed                             # insert-speed.design.md, DRAFT: you approve it
 tddman insert-speed                                 # the tests, then the code
 storyman submit insert-speed                       # the docs updated, the story SUBMITTED
@@ -104,7 +104,7 @@ An `RLOQ`, a **R**e**L**evant **O**pen **Q**uestion, would change the direction 
 
 The `resolve` action on a document integrates the Answer into the appropriate document and deletes the entry.
 
-`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back, then `storyman resolve <epic>` carries them into the stories.
+`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back, then `epicman resolve <epic>` carries them into the epic and its stories, `designman resolve <story>` into a design.
 
 ## Boss: one command, the whole pipeline
 

@@ -8,7 +8,7 @@ Vanadium, the plugin `vanadium`, holds thirteen agents and boss. This page detai
 
 Type the agent's name and its arguments in a Claude Code session, with or without the `vanadium:` prefix: `storyman insert-speed` or `vanadium:storyman insert-speed`. The session launches the agent `vanadium:<agent>` with the request as typed. An agent or a skill of the same name in your own folders is listed beside the plugin's and keeps the bare name.
 
-Every agent runs on `sonnet` with effort `medium`, except designman, boss and reviewbot, on `opus` with effort `high`, and docman, on `haiku` with effort `low`.
+Every agent runs on the model and effort of the main session, unless `vanadium/vanadium.yaml` sets its own.
 
 Three levels, read from the name:
 
@@ -20,8 +20,8 @@ Three levels, read from the name:
 
 A story is one feature: `vanadium/features/<epic>/<feature>/<feature>.story.md`, or `vanadium/features/<feature>/` outside any epic.
 
-1. Story: `storyman <feature>` writes it ACTIVE, with its acceptance criteria (AC).
-2. Brainstorm: `bsman <feature>`, or `/vanadium:brainstorm` with you, then `storyman update <feature> with brainstorm`.
+1. Story: `storyman <feature>` writes it ACTIVE, with its acceptance criteria (AC); `epicman <epic> : stories` writes those of an epic.
+2. Brainstorm: `bsman <feature>`, or `/vanadium:brainstorm` with you, then `storyman update <feature> with brainstorm`, or `epicman update <epic> with brainstorms` for the stories of an epic.
 3. Design: `designman <feature>` writes `<feature>.design.md` in DRAFT. Code starts on APPROVED only: set its `status` key to `APPROVED` and add `statusDate`.
 4. Code: tddman, test-first, or codebot, code-first.
 5. Commit: yours.
@@ -33,8 +33,8 @@ Every document is optional. The brainstorm and the bulk are throwable.
 
 ## Documents
 
-- `<epic>.epic.md`: an index. Its Done and To do hold one line per story, `[<slug>](<path>) — <goal> — <status>`, a story still to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted` or `done`. Its `dependsOn` key lists the epics and stories it waits for.
-- `<feature>.story.md`: what the feature must do, its AC, its Boundaries, its dependencies and its Documentation updates plan. Status ACTIVE, SUBMITTED or DONE.
+- `<epic>.epic.md`: an index. Its Done and To do hold one line per story, `[<slug>](<path>) — <goal> — <status>`, a story still to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted`, `done` or `cancelled`; `not-ready` is a story without file, or held by a pending [RLOQ](#open-questions), its own or one of the epic whose key it cites. Its `dependsOn` key lists the epics and stories it waits for.
+- `<feature>.story.md`: what the feature must do, its AC, its Boundaries, its dependencies and its Documentation updates plan. Status ACTIVE, SUBMITTED, DONE or cancelled.
 - `<feature>.brainstorm.md`: the challenge of the story.
 - `<feature>.design.md`: the ubiquitous language, the Boundaries, the technical constraints, the requirements `R-<INFIX>-n`, the story's AC cited verbatim and the edge cases to test. No implementation. Status DRAFT, APPROVED or IMPLEMENTED.
 - `<owner>.fix.md`: the bugs of a delivered feature, one entry per bug.
@@ -48,21 +48,31 @@ Stories and epics follow the language of the project, French or English; designs
 
 ### epicman
 
-Writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions.
+Writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions. Writes, updates and resolves the stories of that epic, one after the other. One epic per run.
 
-- `epicman <epic>`: creates the epic, or puts an existing one back in shape.
+- `epicman <epic>`: creates the epic, or puts an existing one back in shape. Writes no story.
+- `epicman <epic> : stories [<slug>, …]`: writes the stories without a finished file, at most 8 per run, each after those it waits for, otherwise in the order of To do. A story is finished and linked in the epic before the next one starts.
+- `epicman update <epic> with brainstorms [: <slug>, …]`: carries the brainstorms into their stories, at most 8 per run.
+- `epicman resolve <epic> [: <slug>, …]`: carries every answered entry of the epic, of its ACTIVE stories and of their brainstorms, in one run. An answer of the epic goes into each story it concerns, then becomes a dated structuring decision; when one of these stories cannot absorb it, none carries it and it stays in the epic. No other mode carries an answer of the epic into its stories.
 - `epicman update <epic> : <event>`: logs a validated delivery or a decision. A submit moves the story's line to Done.
-- `epicman resolve <epic>`: turns the answered entries of the epic into dated structuring decisions.
 - `epicman done <epic>`: moves the SUBMITTED stories of the epic to DONE, each once it passes the Definition of Done, then returns one `Launch: vanadium:donebot <epic>`.
 - `epicman cancel <epic>`: writes `cancelled` on the stories neither DONE nor cancelled, on the epic and on its To do lines, then returns `Launch: vanadium:donebot <epic>`.
 
+In the three modes that write stories:
+
+- Slugs limit the run to the stories named. A SUBMITTED or DONE story is not written.
+- A fact met on one story is also written in the other stories of the run whose criteria, Boundaries or dependencies it changes.
+- A question two stories share is one entry of the epic: each story follows its Proposition and cites its key.
+- An answer of a story or of its brainstorm that contradicts a structuring decision of the epic is carried all the same, and the epic gets a dated decision.
+- The report gives one line per story, then the answers not carried, the commands to run on designs and on other stories, and the stories left for another run: launch the same request on them once the run has ended.
+
 ### storyman
 
-Writes and maintains `<feature>.story.md`, short and actionable, without dialogue.
+Writes and maintains `<feature>.story.md`, short and actionable, without dialogue. One story per run: on a whole epic, it writes nothing and names the epicman command.
 
 - `storyman <feature | path | text>`: creates the story, ACTIVE. On an existing story, same as update.
 - `storyman update <feature> [with brainstorm] [: <event>]`: evolves the story. `with brainstorm` brings the challenged AC and edge cases of the brainstorm into it. An update that changes the scope of a SUBMITTED story reopens it, ACTIVE.
-- `storyman resolve <feature | epic>`: carries the answered entries into the body; for an epic, one pass per story that carries one.
+- `storyman resolve <feature>`: carries the answered entries of the story into its body.
 - `storyman submit <feature>`: closes an implemented and validated feature: docman, design IMPLEMENTED, story SUBMITTED, `epicman update`. It proposes a closing commit and runs none.
 - `storyman done <feature>`: launches checkbot, checks the Definition of Done, writes DONE, then launches donebot.
 - `storyman cancel <story>`: writes `cancelled` on an ACTIVE or READY story, then launches donebot; refused on a DONE, SUBMITTED or LANDED story.
@@ -123,7 +133,7 @@ The fix cycle: fixman captures the entry, you arbitrate it in the fix document, 
 Runs `bulker`, a subcommand of the `vanadium` executable: nothing to install. bulkman never writes a file itself.
 
 - `bulkman <epic>`: gathers the open entries of the epic and of its stories into `<epic>.bulk.md`.
-- `bulkman resolve <epic>`: copies the filled Answers back to their documents and resyncs the bulk. `storyman resolve <epic>` then carries them into the stories.
+- `bulkman resolve <epic>`: copies the filled Answers back to their documents and resyncs the bulk. `epicman resolve <epic>` then carries those of the epic, of its stories and of their brainstorms, `designman resolve <feature>` those of a design.
 
 The bulk format is in `go/internal/bulker/README.md`.
 
@@ -161,8 +171,8 @@ Gaps come first, then the Open Questions. Each entry carries a key, `Gap-<INFIX>
 
 - `Rloq: true` marks a relevant open question, one that would change the direction of the feature. `Rloq: false` is a call the agent made and signed `lgtm (<agent>)`.
 - `Answer:` is born empty. You fill it, in the document or in the bulk: `lgtm` takes the Proposition, any other text is your arbitration. boss fills it too, `lgtm (boss)` on an entry the Proposition settles, `lgtm (boss atw)` on an RLOQ in atw.
-- The owner agent resolves its document at every run: each answered entry goes into the body, then leaves the section. An empty Answer stays pending and blocks nothing; under boss, a pending RLOQ stops its story before the code.
-- An answer the body cannot absorb, or text that redirects the work, resolves nothing: the entry stays and the agent's report names it.
+- The owner agent resolves its document at every run: each answered entry goes into the body, then leaves the section. An empty Answer stays pending and blocks nothing; under boss, a pending RLOQ stops its story before the code, and one of the epic stops each story that cites its key.
+- An answer corrects the criterion its entry puts in question. One that contradicts any other criterion, or another decision, resolves nothing, nor does text that redirects the work: the entry stays and the agent's report names it.
 
 ## Commands
 
@@ -174,6 +184,7 @@ Gaps come first, then the Open Questions. Each entry carries a key, `Gap-<INFIX>
 
 - routine: the routine, pmf mode, the boss launch and its exception for commits. The `SessionStart` hook injects it into every main session; its rules apply on an explicit call only: `boss`, `pmf on|off`, `wk`, the name of an agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the glossary.
+  - `references/story-rules.md`: how a story is written and resolved, read by storyman and epicman.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
   - `references/fix-loop.md`: the correction loop, read by fixman and boss.
   - `references/headers.md`: the French and English marker series, and how the language of a project is read.

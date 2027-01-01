@@ -1,8 +1,9 @@
 ---
 feature: linear-epicman
 infix: LINEAR_EPICMAN
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2027-01-01'
+commit: '99213c9'
 sources: '[story](linear-epicman.story.md), [brainstorm](linear-epicman.brainstorm.md), [epic](../agent-iteration-4.epic.md)'
 ---
 

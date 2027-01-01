@@ -15,6 +15,7 @@ Back to [optimization](README.md). The changes made to Vanadium to cut its cost,
 - 2026-12-08 — boundaries-likec4 (f35a1ea): the boundaries skill is pruned.
 - 2026-12-12 — project-config (b971fe6): the agent levels move to the project configuration file and every agent becomes `model: inherit`, with no effort. No project has that file: from then on every agent runs on the session's model and effort, Opus 5.5 high on the measuring machine.
 - 2026-12-12 — review-security (e6cfc68) and grave-objections (47c341d): reviewbot gives four judgements instead of two.
+- 2027-01-01 — linear-epicman (99213c9): one epicman writes, updates and resolves the stories of an epic, one after the other, instead of one storyman per story in parallel. Starting point, 2026-12-21: about 587,000 tokens for four storymen on the four stories of one epic, after about 153,000 for the epicman that wrote the epic.
 
 ## Measured windows
 

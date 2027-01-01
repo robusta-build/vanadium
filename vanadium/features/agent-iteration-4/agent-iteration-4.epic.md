@@ -26,7 +26,7 @@ Order with [vanadium-rename](../vanadium-rename/vanadium-rename.epic.md), which 
 
 ## Boundaries
 
-Command and file names are sketches, set by designman.
+The names of a story still in To do are sketches, set by designman.
 
 ```likec4
 specification {
@@ -64,11 +64,13 @@ python3 measure.py <start> <end> [--step <days> | --cut <date> ...] [--out <dir>
 Client code: the main session and boss.
 
 ```
-epicman <epic>            creates the epic or puts it back in shape, writes no story
-epicman <epic> : stories  writes its stories, one after the other, at most 8 per run
-epicman resolve <epic>    carries the answers of the epic, of its stories and of their brainstorms, one after the other, all in one run
+epicman <epic>                                         creates the epic or puts it back in shape, writes no story
+epicman <epic> : stories [<slug>, …]                   writes its stories, one after the other, at most 8 per run
+epicman update <epic> with brainstorms [: <slug>, …]   carries the brainstorms into their stories, at most 8 per run
+epicman resolve <epic> [: <slug>, …]                   carries the answers of the epic, of its stories and of their brainstorms, one after the other, all in one run
 storyman resolve <epic>   writes nothing, names `epicman resolve <epic>`
-boss                      launches one epicman per epic for its stories, no longer one storyman per story
+bulkman resolve <epic>    names `epicman resolve <epic>` once a story or a brainstorm received an answer
+boss                      launches one epicman for two stories or more of an epic to write, update or resolve, one storyman for a single story
 boss resolve <source>     every epic the answers of the source name or change, one after the other, in one run
     epic of an answer     the <epic> of its relay id <epic>/<…>#<key>, the source passed verbatim
     report                one line per epic written, then only what needs Nicolas
@@ -80,11 +82,13 @@ boss [atw] <fix document path>       its open entries, P0 first
 
 - library API of package `skills/routine` in app `vanadium` — modified (linear-epicman)
 
-Client code: the main session, epicman and storyman.
+Client code: the main session for `SKILL.md`, epicman and storyman for `story-rules.md`, every agent for the two others.
 
 ```
-SKILL.md                    the stories of an epic go to one epicman, never to storymen in parallel
-references/story-rules.md   new: how a story is written and resolved, and the hierarchy of the agents, read by epicman and storyman
+SKILL.md                        several stories of an epic go to one epicman, never to several storymen; one story goes to storyman
+references/story-rules.md       new: how a story is written and resolved, and the hierarchy of the agents
+references/document-access.md   the redefinition of a Resolve policy binds every agent that resolves that genre
+references/frontmatter.md       `resolved` is written by the agent that carries the answers, storyman or epicman
 ```
 
 - CLI API of module `go` — modified (levels-table, boss-fix)
@@ -100,10 +104,10 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 
 - [review-rounds](review-rounds/review-rounds.story.md) — The cost analytics count reviewbot's objections at each review round of a story — submitted
 - [boss-fix](boss-fix/boss-fix.story.md) — Boss runs the fix cycle of a fix entry or a fix document to the end — submitted
+- [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — submitted
 
 ## To do
 
-- [linear-epicman](linear-epicman/linear-epicman.story.md) — Epicman writes and resolves the stories of its epic itself, one after the other, in one context — brainstorm
 - [improve-resolve](improve-resolve/improve-resolve.story.md) — One boss resolve writes every consequence of its answers, in every epic they name or change — design-file
 - [skill-evals](skill-evals/skill-evals.story.md) — Each skill is linted at every commit, and commit, relevant-oq, routine and deslop are tested with and without the skill — not-ready
 - levels-table — The main session receives the agent levels set in `vanadium.yaml`, even with every agent overridden — not-ready
@@ -134,6 +138,8 @@ vanadium harness stop --fix <key> --motive 4|7 --detail "<text>"   stops one fix
 - 2027-01-01 — A story that cites a pending `Rloq: true` entry of its epic is treated as if it carried it: its line reads `not-ready`, and boss outside atw stops it at design DRAFT. Why: a question asked once in the epic must hold the code as it did in the story. Decided by boss atw. Ref: Gap-LINEAR_EPICMAN-2
 - 2027-01-01 — The stories have a request of their own, `epicman <epic> : stories`; `epicman <epic>` alone creates the epic or puts it back in shape. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-3. Why: a tidy-up of an epic must not write files nobody asked for. Decided by boss atw. Ref: OQ-LINEAR_EPICMAN-4
 - 2027-01-01 — The limit of 8 stories per run covers writing stories and carrying brainstorms, never a resolve, which carries every answer of the epic in one run. Refines the decision of 2026-12-22 on OQ-AGENT_ITER_FOUR-6. Decided by bsman. Ref: OQ-LINEAR_EPICMAN-5
+- 2027-01-01 — An answer corrects a criterion its entry puts in question: the entry names the criterion or its rule, or the criterion was written on its Proposition and cites its key. An answer that contradicts any other criterion stays in its entry and is named. Why: a story written on a Proposition always contradicts another answer. Decided by boss atw. Ref: Gap-LINEAR_EPICMAN-6
+- 2027-01-01 — An answer of a story or of its brainstorm that contradicts a structuring decision of the epic is carried into the story, and the epic gets a new dated decision. Why: R-LINEAR_EPICMAN-32 and R-LINEAR_EPICMAN-44 said two things, and the delivered rules follow the first.
 
 ## Out of scope
 
