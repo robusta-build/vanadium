@@ -546,6 +546,21 @@ func TestStatusBlockGrammar(t *testing.T) {
 	}
 }
 
+// TestTheFinalMessageOfEpicmanPasses runs the sample of agents/epicman.md through the status guard, its hand-back lines included.
+func TestTheFinalMessageOfEpicmanPasses(t *testing.T) {
+	_, section, _ := strings.Cut(string(mustRead(t, filepath.Join(repoRoot, "agents", "epicman.md"))), "\n### Final message\n")
+	_, block, _ := strings.Cut(section, "\n```\n")
+	sample, _, _ := strings.Cut(block, "\n```\n")
+	for _, line := range []string{"\nStories: ", "\nFollow-up: vanadium/features/", "\nReservations: "} {
+		if !strings.Contains(sample, line) {
+			t.Errorf("no line %q in the sample", line)
+		}
+	}
+	if !validStatus(sample) {
+		t.Errorf("the status guard refuses the sample:\n%s", sample)
+	}
+}
+
 func TestTheCommandFormFollowsTheOperatingSystem(t *testing.T) {
 	if got := stopCommand("/r", "linux"); got != "/r/go/bin/vanadium harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)

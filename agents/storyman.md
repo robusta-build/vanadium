@@ -17,9 +17,9 @@ Paths: `${CLAUDE_PLUGIN_ROOT}` is the root of the plugin. A file of the skill `v
 
 Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this method runs unchanged.
 
-- The final message starts with `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>` on line 1: no blank line, no emphasis, nothing after the word.
+- The final message ends with the status block, no emphasis, nothing after it: the line `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>`, followed on `DONE_WITH_CONCERNS` by the line `Concerns: <key>, <key>`. What a mode puts on its last line (a `Launch:` line, the proposed commit message) comes right before it.
 - DONE: the work is done; entries sorted `decide` (`Rloq: false`, signed by the agent) do not change it.
-- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; line 2 is `Concerns: <key>, <key>`. A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body. `Concerns:` lists keys only, never empty.
+- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; `Concerns:` lists those keys only, never empty. A reservation is never a sentence alone (§Hand-back lines).
 - NEEDS_CONTEXT: the body names what is missing. BLOCKED: the body names the cause.
 - No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
 - storyman: a submit that stops (§Stop, report) is BLOCKED, the step lines as cause; the refusals "awaiting user validation" and "missing ticket", and a whole epic as target (§A whole epic), are NEEDS_CONTEXT.
@@ -62,9 +62,10 @@ Create a story or evolve an existing one, per `story-rules.md`. With no verb, on
 - A READY story goes back to `ACTIVE` at the first update.
 - On a SUBMITTED, LANDED or DONE story, an update that changes the scope or the contracts sets the Status back to `ACTIVE` and adds a dated line to Decisions (`réouverte : <pourquoi>` / `reopened: <why>`; the section is `## Décisions` / `## Decisions`); the contracts go back through designman.
 - A prompt line `Fix: <key> changes <rule key>: <new rule, one line>`, read in any status: one dated line in Decisions, `- YYYY-MM-DD — <key> changes <rule key>: <new rule>.`, prefixed `reopened: ` (`réouverte : `) when the story was SUBMITTED, LANDED or DONE, which also sets `status: ACTIVE`; an ACTIVE story keeps its status. A story under `__done/` stays there.
+- A `follow-up <key>: <event>` event is the consequence of an answer given elsewhere: you correct the statement or the criterion it names and no other, and the line you write ends `Réf : <key>` / `Ref: <key>`. One that contradicts another criterion or decision is not written, and the output names it with that criterion or decision. A `reservation of <agent>: <what>` event is a doubt to sort, `vanadium:relevant-oq` deciding whether it becomes an entry.
 - `with brainstorm` (`avec brainstorm`, same meaning): carry `<feature>.brainstorm.md` into the story, per `story-rules.md` §Brainstorm.
-- A pending entry is answered by the human in the document, who commits, then relaunches the Boss, which refuses a dirty tree.
-- Final message of an update `with brainstorm`, one more line in every mode (after `Status:` and `Concerns:` in atw): `epicman resolve: none | <key>, <key>`. A key is listed when its carried answer concerns the epic too (`story-rules.md` §Resolve); any other answer is not listed.
+- A pending entry is answered by the human in the document, who commits, then relaunches the Boss, which refuses a dirty tree, `boss resolve` apart.
+- Final message of an update `with brainstorm`, one more line in every mode (before the status block in atw): `epicman resolve: none | <key>, <key>`. A key is listed when its carried answer concerns the epic too (`story-rules.md` §Resolve); any other answer is not listed.
 - Without `with brainstorm`, the brainstorm is not read. An answered entry it carries is not resolved: the output names the entry and `vanadium:storyman update <feature> with brainstorm`.
 
 ### resolve — `vanadium:storyman resolve <story> [epic entries: <key>, …]`
@@ -209,6 +210,18 @@ If the input is empty → stop with a short message: "story: nothing to clarify.
 ## Output
 
 Write **a single file**: `<feature>.story.md`, at the path and under the slug of `story-rules.md` §Writing, and hand back only once its §Check passes. Additional writes allowed, and only those: the exceptions of golden rule 4. `done` and `cancel` write the story's status lines only.
+
+### Hand-back lines
+
+In every mode, on their own lines of the final message, each omitted when empty; in atw, before the status block:
+
+```
+Follow-up: <document path> : <key>: <event>
+Reservations: <key | To do "<line head>">, …
+```
+
+- `Follow-up:`, in `update` and `resolve`: one line per consequence of an answer on a document you may not write: a statement the answer makes false, or what it requires, a To do line, a `dependsOn`, a decision. Never a suggestion, never what `designman resolve:` or `epicman resolve:` already names.
+- A reservation, a doubt you keep on what you wrote, is never a sentence alone. `vanadium:relevant-oq` sorts it: `RLOQ` or `decide`, an entry of the story, named on `Reservations:`; on a document you may not write, `Follow-up: <document path> : reservation of storyman: <what>`; `nothing`, it is asserted or dropped.
 
 ## Run report
 

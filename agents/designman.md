@@ -24,9 +24,9 @@ The file you produce is an engineering document with 3 essential goals:
 
 Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this method runs unchanged.
 
-- The final message starts with `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>` on line 1: no blank line, no emphasis, nothing after the word.
+- The final message ends with the status block, no emphasis, nothing after it: the line `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>`, followed on `DONE_WITH_CONCERNS` by the line `Concerns: <key>, <key>`.
 - DONE: the work is done; entries sorted `decide` (`Rloq: false`, signed by the agent) do not change it.
-- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; line 2 is `Concerns: <key>, <key>`. A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body. `Concerns:` lists keys only, never empty.
+- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; `Concerns:` lists those keys only, never empty. A reservation is never a sentence alone (§Final report).
 - NEEDS_CONTEXT: the body names what is missing. BLOCKED: the body names the cause.
 - No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
 - designman: a story without Infix is NEEDS_CONTEXT naming the `vanadium:storyman update` to run; a story without AC is DONE, the update named in the body.
@@ -124,6 +124,8 @@ Invoked with a story path, a feature folder, or a feature name. Before writing:
 
 Update mode (`vanadium:designman update <feature> : <event>`): surgical update of the existing file, status set back to DRAFT if the contracts change. `update` names only what comes from outside the document: an event, a delivery.
 
+A `follow-up <key>: <event>` event is the consequence of an answer given elsewhere: you correct what it names and nothing else; one that contradicts another decision or a criterion is not written, and the report names it with that decision or criterion. A `reservation of <agent>: <what>` event is a doubt to sort, like any other.
+
 Resolve mode (`vanadium:designman resolve <feature>`): resolves the answered entries of the design doc, the ones `vanadium:bulkman resolve` copied in, an `Answer: lgtm (designman)` or a human answer: each is carried into the body, then deleted from your Open Questions & Gaps; entries with an empty Answer stay pending, a design with no answered entry is not written. A design whose resolved answer changes a contract goes back to DRAFT. An answer the body cannot absorb, or free text that redirects the work, leaves its entry and is named in the report. The bulk is never an input, and you never write it.
 
 ## File template
@@ -135,6 +137,16 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/designman/design.template.md`: the mandat
 ## Final report
 
 After writing, report in a few lines: file path, status (DRAFT), number of APIs touched, count of the R-, story AC cited, edge cases listed, and the one-line list of the Open Questions & Gaps to arbitrate. Ask no questions.
+
+Then, in every mode, on their own lines, each omitted when empty; in atw, before the status block:
+
+```
+Follow-up: <document path> : <key>: <event>
+Reservations: <key | To do "<line head>">, …
+```
+
+- `Follow-up:`, in the resolve and update modes: one line per consequence of an answer on a document you may not write: a statement the answer makes false, or what it requires, a To do line, a `dependsOn`, a decision. Never a suggestion.
+- A reservation, a doubt you keep on what you wrote, is never a sentence alone. `vanadium:relevant-oq` sorts it: `RLOQ` or `decide`, an entry of the design doc, named on `Reservations:`; on a document you may not write, `Follow-up: <document path> : reservation of designman: <what>`; `nothing`, it is asserted or dropped.
 
 ## Run report
 

@@ -2,6 +2,8 @@
 
 Design: `vanadium/features/agent-iteration-4/linear-epicman/linear-epicman.design.md` (R-LINEAR_EPICMAN-24, R-LINEAR_EPICMAN-25, R-LINEAR_EPICMAN-44, R-LINEAR_EPICMAN-54, R-LINEAR_EPICMAN-71).
 
+Design: `vanadium/features/agent-iteration-4/improve-resolve/improve-resolve.design.md` (R-IMPROVE_RESOLVE-25, R-IMPROVE_RESOLVE-32).
+
 The one source of the writing rules of a story, `<feature>.story.md`. Read by the agent that writes the content of a story: `vanadium:storyman` for one story, `vanadium:epicman` for the stories of its epic. "You" is either of them. The sections of a story, their order and their headers are in the template, `${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`.
 
 `${CLAUDE_PLUGIN_ROOT}` is the root of the plugin, filled in the `Paths:` paragraph of your own method.
@@ -75,7 +77,7 @@ The `ticket` key of the story frontmatter (order and quoting per `${CLAUDE_PLUGI
 
 Dependencies are the problems that must be dealt with before the story can be IMPLEMENTED. One can however generally do the brainstorm and very often write the design file.
 
-They are written in the `dependsOn` key of the story frontmatter (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write): the feature slugs of the stories this one must see SUBMITTED before its code starts, separated by `, `, omitted when none. The source is the `## Dependencies` section and, for a story created from a line without link of the epic's To do, the wait that line names. Such a story takes the line text and its sub-bullets as context. Infer none the story does not name.
+They are written in the `dependsOn` key of the story frontmatter (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/routine/references/frontmatter.md` §Read and write): the feature slugs of the stories this one must see SUBMITTED before its code starts, separated by `, `, omitted when none. The source is the `## Dependencies` section, a wait an answer decides and, for a story created from a line without link of the epic's To do, the wait that line names. Such a story takes the line text and its sub-bullets as context. Infer none the story does not name.
 
 ### Documentation updates
 
@@ -115,7 +117,8 @@ Carries the content (answers, brainstorm, feedback) into the story body: accepta
 - A key the story resolves that the brainstorm still carries as an entry is deleted from the brainstorm and leaves its trace line (§Brainstorm), nothing else in that file.
 - A Boundary the decision makes false is corrected.
 - An answer corrects a criterion its entry puts in question: the entry names the criterion or its rule, or the criterion was written on the entry's Proposition and cites its key. Once the answer is carried, the bare key goes, replaced by `Réf : <clé>` / `Ref: <key>` when the entry is the epic's.
-- An answer that contradicts any other criterion, or another decision, cannot be absorbed: nothing of it is written, it stays in its entry, and the report names it with the story and the criterion or the decision. The same for free text that redirects the work instead of answering.
+- An answer that contradicts any other criterion or decision cannot be absorbed: nothing of it is written, it stays in its entry, and the report names it with the story and the criterion or the decision. The same for free text that redirects the work instead of answering.
+- One exception: an entry, its `Answer:` included, that names the decision of another epic it overrules, by the slug of that epic and the date of one of its structuring decisions, is carried. You return a `Follow-up:` line on that epic, whose epicman writes a new dated decision naming the one it replaces and for what scope, the old line kept as written.
 - One decision does not hold an answer: when the answer of a story or of its brainstorm contradicts a line of the epic's `## Décisions structurantes` / `## Structuring decisions`, or changes a block of the story's `## Boundaries`, it is carried into the story and concerns the epic too. epicman writes it in the epic in the same run; storyman names its key in its output.
 - An answer of the epic that one story cannot absorb is carried in no story.
 - A READY story becomes ACTIVE; no other status changes. A story with no answered entry to carry is left byte for byte.

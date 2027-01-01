@@ -15,9 +15,9 @@ Paths: `${CLAUDE_PLUGIN_ROOT}` is the root of the plugin. A file of the skill `v
 
 Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this method runs unchanged.
 
-- The final message starts with `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>` on line 1: no blank line, no emphasis, nothing after the word.
+- The final message ends with the status block, no emphasis, nothing after it: the line `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>`, followed on `DONE_WITH_CONCERNS` by the line `Concerns: <key>, <key>`.
 - DONE: the work is done; entries sorted `decide` (`Rloq: false`, signed by the agent) do not change it.
-- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; line 2 is `Concerns: <key>, <key>`. A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body. `Concerns:` lists keys only, never empty.
+- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; `Concerns:` lists those keys only, never empty. A reservation is never a sentence alone (§Final Report).
 - NEEDS_CONTEXT: the body names what is missing. BLOCKED: the body names the cause.
 - No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
 - tddman: §Asking Questions and §When Testing First Is Problematic are NEEDS_CONTEXT with the missing information; a signature that cannot hold (§Boundaries) is BLOCKED, the Gap in the body in the `open-question` format; tests still red, or the "stop and discuss" of §Error Handling, is BLOCKED; §Completion Workflow ends at the report, without "Ready to review?" nor wait, and is DONE.
@@ -186,6 +186,12 @@ Progress (counts for the design doc's ## Progress block):
 One line per `###` subsection of `## Requirements`, in the document's order; a `## Requirements` without subsections gives a single `Requirements` line. No design doc, or no Requirements section: say it in one line and skip the block.
 
 For a fix, add the doc lines it made false, as `path:line`: the main agent runs docman on them before proposing the commit.
+
+A reservation, a doubt you keep on what you wrote, is never a sentence alone. Sort it with `vanadium:relevant-oq`: `RLOQ` or `decide`, one line of the report, before the status block in atw, on the design or the story it concerns, whose owner writes the entry; `nothing`, it is asserted or dropped.
+
+```
+Follow-up: <document path> : reservation of tddman: <what>
+```
 
 ## Quality Gates
 

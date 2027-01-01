@@ -171,3 +171,97 @@ func TestTheStoryRulesHaveOneSource(t *testing.T) {
 		}
 	}
 }
+
+// TestOneResolveWritesEveryConsequence checks that the method files state the resolve across epics, and that no sentence of the former one is left.
+func TestOneResolveWritesEveryConsequence(t *testing.T) {
+	stated := map[string][]string{
+		"agents/boss.md": {
+			"vanadium:epicman update <epic> : follow-ups",
+			"vanadium:storyman update <story path> : follow-up <key>: <event>",
+			"vanadium:designman update <story> : follow-up <key>: <event>",
+			"git ls-files --others --exclude-standard -- ",
+			"git add -- <untracked paths>",
+			"boss refused: <name>: no answer placed; pass Epic: <epic> with the source.",
+			"Stopped: run — unsafe <reason> before the commit of <epic>",
+			"Resolve: nothing to resolve",
+			"`Not carried: <key> — <document> — <status>`",
+			"`Not written: <document> — <epic> stopped — <event or command>`",
+			"`Stopped: <epic> — not run`",
+			"when the run wrote a line there, or a stopped run whose answers the pass commits",
+			"one whose answers are all already resolved or not carried gets none",
+			"unless it is the same text in a document that differs from HEAD or is untracked, left by a run cut short",
+			"`Not written: <document> — <epic> not run — <event>`",
+			"or several with no base name to tell which",
+			"those carried by a stopped run included",
+			"\nResolved:\n", "\nAlready resolved: ", "\nNeeds you:\n",
+			"- Pending: ", "- Not carried: ", "- Not written: ", "- Stopped: ", "- Not staged: ",
+			"(modified before the run)",
+		},
+		"agents/epicman.md": {
+			"vanadium:epicman update <epic> : follow-ups",
+			"Replaces, for <scope>, the decision of <date>",
+		},
+		"skills/routine/references/story-rules.md": {"an entry, its `Answer:` included, that names the decision of another epic"},
+		"skills/open-question/SKILL.md":            {"unless its entry, the `Answer:` included, names the decision of another epic"},
+	}
+	for path, phrases := range stated {
+		for _, phrase := range phrases {
+			if !strings.Contains(methodText(t, path), phrase) {
+				t.Errorf("%s does not state %q", path, phrase)
+			}
+		}
+	}
+	gone := map[string][]string{
+		"agents/boss.md": {
+			"its commit and the report", "two epics in one run, but for `<epics>` of",
+			"only the current epic is resolved", "no bulker, no epicman", "of another epic, or in several documents",
+			"when a single story does and the epic none", "exit 0 required", "no commit, no relaunch",
+			"Not resolved:", "Answers: integration", "Resolve: epicman", "Resolve stopped:", "§Resolve steps 1 and 3 to 7",
+			"The `Resolve:` line is", "`Not carried:` and `untouched` lines go to the report", "keyless `atw` line",
+		},
+		"agents/epicman.md": {
+			"and nothing else of that line", "by Modes 1 and 2", "nothing in Modes 1 and 2",
+			"Modes 6 and 7, and Mode 3 once a story has an answer to carry",
+			"its content in Modes 3, 6 and 7, its status keys", "the decision of another epic",
+		},
+		"agents/storyman.md":                       {"the decision of another epic"},
+		"skills/routine/references/story-rules.md": {"or another decision, cannot be absorbed"},
+		"skills/open-question/SKILL.md":            {"(it contradicts another decision,"},
+	}
+	for path, phrases := range gone {
+		for _, phrase := range phrases {
+			if strings.Contains(methodText(t, path), phrase) {
+				t.Errorf("%s still holds %q", path, phrase)
+			}
+		}
+	}
+}
+
+// TestNoReservationEndsAsASentence checks the hand-back lines of the agents boss launches, placed before the status block.
+func TestNoReservationEndsAsASentence(t *testing.T) {
+	const consequence = "Follow-up: <document path> : <key>: <event>"
+	const reservations = "Reservations: <key | To do \"<line head>\">, …"
+	lines := map[string][]string{
+		"epicman":   {consequence, reservations},
+		"storyman":  {consequence, reservations},
+		"designman": {consequence, reservations},
+		"bsman":     {reservations},
+		"tddman":    {"Follow-up: <document path> : reservation of tddman: <what>"},
+	}
+	for agent, wanted := range lines {
+		text := methodText(t, "agents/"+agent+".md")
+		for _, line := range wanted {
+			if !strings.Contains(text, line) {
+				t.Errorf("%s does not hand back %q", agent, line)
+			}
+		}
+		for _, phrase := range []string{"A reservation that is not an entry", "The final message starts with `Status:"} {
+			if strings.Contains(text, phrase) {
+				t.Errorf("%s still holds %q", agent, phrase)
+			}
+		}
+		if !strings.Contains(text, "The final message ends with the status block") {
+			t.Errorf("%s does not end its final message with the status block", agent)
+		}
+	}
+}
